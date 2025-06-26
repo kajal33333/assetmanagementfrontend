@@ -299,7 +299,7 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
   // States
   const [formData, setFormData] = useState(initialData)
   const [parentLocations, setParentLocations] = useState([])
-  const instance = axiosInstance()
+  // const instance = axiosInstance()
 
   // Fetch parent locations
   useEffect(() => {
@@ -325,7 +325,7 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
     if (open) {
       fetchParentLocations()
     }
-  }, [open, instance])
+  }, [open])
 
   // Fetch location details
   useEffect(() => {
@@ -363,7 +363,7 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
       }
     }
     fetchLocation()
-  }, [open, categoryId, instance])
+  }, [open, categoryId])
 
   const handleReset = () => {
     setFormData(initialData)

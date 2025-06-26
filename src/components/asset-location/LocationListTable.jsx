@@ -449,7 +449,7 @@ const NoRowsOverlay = () => (
 )
 
 const LocationListTable = () => {
-  const instance = axiosInstance()
+  // const instance = axiosInstance()
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')

@@ -227,7 +227,7 @@ const LocationEditDrawer = ({ open, handleClose, setData, customerData, category
   } = useForm({
     defaultValues: initialData
   })
-  const instance = axiosInstance()
+  // const instance = axiosInstance()
   // Fetch parent locations
   useEffect(() => {
     const fetchParentLocations = async () => {

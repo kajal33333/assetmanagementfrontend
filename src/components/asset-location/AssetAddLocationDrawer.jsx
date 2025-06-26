@@ -269,7 +269,7 @@ const AssetAddLocationDrawer = ({ open, handleClose, setData, customerData, refr
   } = useForm({
     defaultValues: initialData
   })
-  const instance = axiosInstance()
+  // const instance = axiosInstance()
   // Fetch parent locations
   useEffect(() => {
     const fetchParentLocations = async () => {
