@@ -149,16 +149,22 @@ const ConditionEditDrawer = ({ open, handleClose, setData, customerData, categor
               control={control}
               rules={{ required: 'Condition name is required' }}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Condition Name'
-                  placeholder='Enter condition name'
-                  error={Boolean(errors.conditionName)}
-                  helperText={errors.conditionName?.message}
-                  aria-describedby={errors.conditionName ? 'conditionName-error' : undefined}
-                  id='conditionName'
-                />
+               <FormControl fullWidth error={Boolean(errors.conditionName)}>
+                  <InputLabel id='conditionName-select'>Condition Name</InputLabel>
+                  <Select
+                    {...field}
+                    id='select-conditionName'
+                    label='Condition Name'
+                    labelId='conditionName-select'
+                    aria-describedby={errors.conditionName ? 'conditionName-error' : undefined}
+                  >
+                    <MenuItem value='good'>Good</MenuItem>
+                    <MenuItem value='poor'>Poor</MenuItem>
+                    <MenuItem value='new'>New</MenuItem>
+                    <MenuItem value='damaged'>Damaged</MenuItem>
+                  </Select>
+                  {errors.conditionName && <FormHelperText id='conditionName-error'>{errors.conditionName.message}</FormHelperText>}
+                </FormControl>
               )}
             />
             <Controller

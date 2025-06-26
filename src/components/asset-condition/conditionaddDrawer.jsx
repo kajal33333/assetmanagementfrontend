@@ -99,14 +99,27 @@ const ConditionAddDrawer = ({ open, handleClose, setData,refreshData }) => {
               name='condition'
               control={control}
               rules={{ required: true }}
+
+              
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Condition Name'
-                  placeholder='Enter condition name'
-                  {...(errors.condition && { error: true, helperText: 'This field is required.' })}
-                />
+                <FormControl fullWidth>
+
+                  <InputLabel id='condition-select'>condition</InputLabel>
+                  <Select
+                    {...field}
+                    fullWidth
+                    id='select-condition'
+                    label='Condition'
+                    labelId='condition-select'
+                    {...(errors.condition && { error: true })}
+                  >
+                    <MenuItem value='good'>Good</MenuItem>
+                    <MenuItem value='poor'>Poor</MenuItem>
+                    <MenuItem value='new'>New</MenuItem>
+                    <MenuItem value='damaged'>Damaged</MenuItem>
+                  </Select>
+                  {errors.condition && <FormHelperText error>This field is required.</FormHelperText>}
+                </FormControl>
               )}
             />
             <Controller
