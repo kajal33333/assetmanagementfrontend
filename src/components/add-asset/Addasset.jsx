@@ -1,13 +1,12 @@
 'use client'
 
 // React Imports
-import { useState, React } from 'react'
-
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
-import Grid from '@mui/material/Grid2'
+import Grid from '@mui/material/Grid'
 import Button from '@mui/material/Button'
 import Tab from '@mui/material/Tab'
 import FormControl from '@mui/material/FormControl'
@@ -21,297 +20,384 @@ import TextField from '@mui/material/TextField'
 import CardContent from '@mui/material/CardContent'
 import CardActions from '@mui/material/CardActions'
 import Divider from '@mui/material/Divider'
-import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
-import { styled } from '@mui/material/styles'
-
-// Styled Component Imports
-
-import { FormLabel, RadioGroup, FormControlLabel, Radio, Typography } from '@mui/material'
-
+import Typography from '@mui/material/Typography'
+import { FormLabel, RadioGroup, FormControlLabel, Radio } from '@mui/material'
 import { CloudUpload } from 'lucide-react'
 
+// Toastify Imports
+import { ToastContainer, toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+
+// Axios Import
+import axiosInstance from '@/utils/axiosinstance'
+
+// Component Imports
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 const AddAsset = () => {
   const router = useRouter()
-
   const [value, setValue] = useState('asset_master')
+  const [categories, setCategories] = useState([])
+  const [locations, setLocations] = useState([])
+  const [statuses, setStatuses] = useState([])
+  const [brands, setBrands] = useState([])
+  const [conditions, setConditions] = useState([])
+  const [users, setUsers] = useState([])
+  const [model, setModel] = useState([])
+  const [vendor, setVendor] = useState([])
+  const [department, setDepartment] = useState([])
+  const [loading, setLoading] = useState(false)
 
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    country: '',
-    language: [],
-    date: null,
-    phoneNumber: '',
-    username: '',
-    email: '',
-    password: '',
-    isPasswordShown: false,
-    confirmPassword: '',
-    setIsConfirmPasswordShown: false,
-    twitter: '',
-    facebook: '',
-    google: '',
-    linkedin: '',
-    instagram: '',
-    quora: '',
-    assetId: '',
+    assetName: '',
+    serialNo: '',
+    description: '',
+    category: '',
+    location: '',
+    status: '',
+    brand: '',
+    model: '',
+    condition: '',
     file: null,
-    amcOrWarranty: ''
+    vendorName: '',
+    invoiceNo: '',
+    invoiceDate: null,
+    purchaseDate: null,
+    purchasePrice: '',
+    capitalizationPrice: '',
+    capitalizationDate: null,
+    endOfLife: null,
+    depreciation: '',
+    incomeTaxDepreciation: '',
+    departmentId: '',
+    allotedTo: '',
+    allotedUpTo: null,
+    amcVendor: '',
+    amcStartDate: null,
+    amcEndDate: null,
+    warrantyStartDate: null,
+    warrantyEndDate: null,
+    createdDate: null,
+    warrantyStatus: ''
   })
 
-  const handleClickShowPassword = () => setFormData(show => ({ ...show, isPasswordShown: !show.isPasswordShown }))
+  // Fetch data for dropdowns
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const categoryResponse = await axiosInstance.get('category/all')
+        setCategories(categoryResponse.data.data || [])
 
-  const handleClickShowConfirmPassword = () =>
-    setFormData(show => ({ ...show, setIsConfirmPasswordShown: !show.setIsConfirmPasswordShown }))
+        const locationResponse = await axiosInstance.get('location/all')
+        setLocations(locationResponse.data.data || []) // Fixed typo: locationResponseremos -> locationResponse
 
-  const handleTabChange = (event, newValue) => {
-    setValue(newValue)
+        const statusResponse = await axiosInstance.get('status/all')
+        setStatuses(statusResponse.data.data || [])
+
+        const brandResponse = await axiosInstance.get('brand/all')
+        setBrands(brandResponse.data.data || [])
+
+        const modelResponse = await axiosInstance.get('model/all')
+        setModel(modelResponse.data.data || [])
+
+        const conditionResponse = await axiosInstance.get('condition/all')
+        setConditions(conditionResponse.data.data || [])
+
+        const vendorResponse = await axiosInstance.get('vendor/all')
+        setVendor(vendorResponse.data.data || [])
+
+        const usersResponse = await axiosInstance.get('user/all')
+        setUsers(usersResponse.data.data || [])
+
+        const departmentResponse = await axiosInstance.get('dept/all')
+        setDepartment(departmentResponse.data.data || [])
+      } catch (error) {
+        console.error('Error fetching data:', error)
+        toast.error('Failed to fetch dropdown data')
+      }
+    }
+    fetchData()
+  }, [])
+
+  const tabs = ['asset_master', 'purchase_info', 'finance_info', 'alloted_info', 'warranty_info']
+
+  const handleNextClick = () => {
+    const currentIndex = tabs.indexOf(value)
+    if (currentIndex < tabs.length - 1) {
+      setValue(tabs[currentIndex + 1])
+    }
   }
 
   const handleBackClick = () => {
     router.push('/asset-managements/asset-list')
   }
 
-  const handleReset = () => {
-    setFormData({
-      firstName: '',
-      lastName: '',
-      country: '',
-      language: [],
-      date: null,
-      phoneNumber: '',
-      username: '',
-      email: '',
-      password: '',
-      isPasswordShown: false,
-      confirmPassword: '',
-      setIsConfirmPasswordShown: false,
-      twitter: '',
-      facebook: '',
-      google: '',
-      linkedin: '',
-      instagram: '',
-      quora: '',
-      assetId: '',
-      file: null,
-      amcOrWarranty: ''
-    })
-  }
-
-  // const VisuallyHiddenInput = styled('input')({
-  //   // clip: 'rect(0 0 0 0)',
-  //   clipPath: 'inset(50%)',
-
-  //   overflow: 'hidden',
-
-  //   // bottom: 0,
-  //   // left: 0,
-  //   whiteSpace: 'nowrap',
-
-  //   size: 'xs: 12, sm: 4'
-  // })
   const handleFileChange = e => {
     if (e.target.files && e.target.files.length > 0) {
       setFormData({ ...formData, file: e.target.files[0] })
     }
   }
-  return (
-    <Card>
-      <TabContext value={value}>
-        <TabList variant='scrollable' onChange={handleTabChange} className='border-be mt-6'>
-          <Tab label='Asset Master' value='asset_master' />
-          <Tab label='Purchase Info' value='purchase_info' />
-          <Tab label='Finance Info' value='finance_info' />
-          <Tab label='Alloted Info' value='alloted_info' />
-          <Tab label='Warranty Info' value='warranty_info' />
-         
-        </TabList>
 
-        <form onSubmit={e => e.preventDefault()}>
-          <CardContent>
+  const formatDate = date => {
+    if (!date) return null
+    const d = new Date(date)
+    const year = d.getFullYear()
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+  }
+
+  const handleSubmit = async e => {
+    e.preventDefault()
+    setLoading(true)
+
+    if (!formData.assetName || !formData.category || !formData.location) {
+      toast.error('Please fill in all required fields')
+      setLoading(false)
+      return
+    }
+
+    try {
+      const formDataToSend = new FormData()
+      formDataToSend.append('asset_name', formData.assetName)
+      formDataToSend.append('category', formData.category)
+      formDataToSend.append('location', formData.location)
+      formDataToSend.append('status', formData.status)
+      formDataToSend.append('model', formData.model)
+      formDataToSend.append('brand', formData.brand)
+      formDataToSend.append('serial_no', formData.serialNo)
+      formDataToSend.append('description', formData.description)
+      formDataToSend.append('condition', formData.condition)
+
+      if (formData.file) {
+        formDataToSend.append('file_attached', formData.file)
+      }
+
+      formDataToSend.append('vendor', formData.vendorName)
+      formDataToSend.append('invoice_no', formData.invoiceNo)
+
+      if (formData.invoiceDate) {
+        formDataToSend.append('invoice_date', formatDate(formData.invoiceDate))
+      }
+      if (formData.purchaseDate) {
+        formDataToSend.append('purchase_date', formatDate(formData.purchaseDate))
+      }
+
+      formDataToSend.append('purchase_price', formData.purchasePrice)
+      formDataToSend.append('capitalization_price', formData.capitalizationPrice)
+
+      if (formData.capitalizationDate) {
+        formDataToSend.append('capitalization_date', formatDate(formData.capitalizationDate))
+      }
+      if (formData.endOfLife) {
+        formDataToSend.append('end_of_life', formatDate(formData.endOfLife))
+      }
+
+      formDataToSend.append('depreciation_perc', formData.depreciation)
+      formDataToSend.append('incometaxdepreciation_per', formData.incomeTaxDepreciation)
+      formDataToSend.append('dept', formData.departmentId)
+      formDataToSend.append('alloted_to', formData.allotedTo)
+
+      if (formData.allotedUpTo) {
+        formDataToSend.append('alloted_upto', formatDate(formData.allotedUpTo))
+      }
+
+      formDataToSend.append('warranty', formData.warrantyStatus)
+
+      if (formData.warrantyStatus === 'amc') {
+        formDataToSend.append('amc_vendor', formData.amcVendor)
+        if (formData.amcStartDate) {
+          formDataToSend.append('amc_startdate', formatDate(formData.amcStartDate))
+        }
+        if (formData.amcEndDate) {
+          formDataToSend.append('amc_enddate', formatDate(formData.amcEndDate))
+        }
+      } else if (formData.warrantyStatus === 'under warranty') {
+        if (formData.warrantyStartDate) {
+          formDataToSend.append('warranty_startdate', formatDate(formData.warrantyStartDate))
+        }
+        if (formData.warrantyEndDate) {
+          formDataToSend.append('warranty_enddate', formatDate(formData.warrantyEndDate))
+        }
+      }
+
+      const response = await axiosInstance.post('/asset', formDataToSend, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      if (response.data.status === 200) {
+        toast.success(response.data.message || 'Asset created successfully!') // Show success toast
+        router.push('/asset-managements/asset-list')
+      } else {
+        toast.error(response.data.message || 'Failed to create asset')
+      }
+    } catch (error) {
+      console.error('Error submitting form:', error)
+      toast.error('An error occurred while submitting the form. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <>
+     <ToastContainer position='top-right' autoClose={3000} />
+      <Card>
+        <TabContext value={value}>
+          <TabList
+            variant='scrollable'
+            className='border-be mt-6'
+            TabIndicatorProps={{ style: { display: 'none' } }}
+          >
+            {tabs.map(tab => (
+              <Tab
+                key={tab}
+                label={
+                  tab === 'asset_master' ? 'Asset Master' :
+                  tab === 'purchase_info' ? 'Purchase Info' :
+                  tab === 'finance_info' ? 'Finance Info' :
+                  tab === 'alloted_info' ? 'Alloted Info' :
+                  'Warranty Info'
+                }
+                value={tab}
+                disabled
+              />
+            ))}
+          </TabList>
+
+          <form onSubmit={handleSubmit}>
+            <CardContent>
             <TabPanel value='asset_master'>
               <Grid container spacing={5}>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormControl fullWidth>
-                    <InputLabel>Asset Id</InputLabel>
-                    <Select
-                      label='Asset Id'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
-                    >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
-                    </Select>
-                  </FormControl>
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Asset Name'
-                    placeholder='asset name'
-                    value={formData.lastName}
-                    onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+                    placeholder='Asset name'
+                    value={formData.assetName}
+                    onChange={e => setFormData({ ...formData, assetName: e.target.value })}
+                    required
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField
-                    fullWidth
-                    label='Asset Code'
-                    placeholder='asset code '
-                    value={formData.lastName}
-                    onChange={e => setFormData({ ...formData, lastName: e.target.value })}
-                  />
-                </Grid>
+                <Grid item xs={12} sm={4}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Asset Category</InputLabel>
+                    <Select
+                      label='Asset Category'
+                      value={formData.category}
+                      onChange={e => setFormData({ ...formData, category: e.target.value })}
+                    >
+                      {categories.map(category => (
+                        <MenuItem key={category._id} value={category._id}>
+                          {category.category_name}
+                        </MenuItem>
+                      ))}
+                    </Select>
 
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormControl fullWidth>
-                    <InputLabel>Asset Category Id</InputLabel>
+
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={4}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Asset Location</InputLabel>
                     <Select
-                      label='Asset Category Id'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
+                      label='Asset Location'
+                      value={formData.location}
+                      onChange={e => setFormData({ ...formData, location: e.target.value })}
                     >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
+                      {locations.map(location => (
+                        <MenuItem key={location._id} value={location._id}>
+                          {location.location}
+                        </MenuItem>
+                      ))}
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormControl fullWidth>
-                    <InputLabel>Asset Location Id</InputLabel>
-                    <Select
-                      label='Asset Location Id'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
-                    >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <FormControl fullWidth>
                     <InputLabel>Status</InputLabel>
                     <Select
                       label='Status'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
+                      value={formData.status}
+                      onChange={e => setFormData({ ...formData, status: e.target.value })}
                     >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
+                      {statuses.map(status => (
+                        <MenuItem key={status._id} value={status._id}>
+                          {status.status}
+                        </MenuItem>
+                      ))}
                     </Select>
                   </FormControl>
                 </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <FormControl fullWidth>
-                    <InputLabel>Model Id</InputLabel>
+                    <InputLabel>Brand</InputLabel>
                     <Select
-                      label='Model Id'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
+                      label='Brand'
+                      value={formData.brand}
+                      onChange={e => setFormData({ ...formData, brand: e.target.value })}
                     >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
+                      {brands.map(brand => (
+                        <MenuItem key={brand._id} value={brand._id}>
+                          {brand.name}
+                        </MenuItem>
+                      ))}
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <FormControl fullWidth>
-                    <InputLabel>Brand Id</InputLabel>
+                    <InputLabel>Model</InputLabel>
                     <Select
-                      label='Brand Id'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
+                      label='Model'
+                      value={formData.model}
+                      onChange={e => setFormData({ ...formData, model: e.target.value })}
                     >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
+                      {model.map(model => (
+                        <MenuItem key={model._id} value={model._id}>
+                          {model.model_name}
+                        </MenuItem>
+                      ))}
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Serial No'
-                    placeholder='serial no'
-                    value={formData.lastName}
-                    onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+                    placeholder='Serial number'
+                    value={formData.serialNo}
+                    onChange={e => setFormData({ ...formData, serialNo: e.target.value })}
                   />
                 </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Description'
-                    placeholder='description'
-                    value={formData.lastName}
-                    onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+                    placeholder='Description'
+                    value={formData.description}
+                    onChange={e => setFormData({ ...formData, description: e.target.value })}
                   />
                 </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <FormControl fullWidth>
                     <InputLabel>Condition</InputLabel>
                     <Select
                       label='Condition'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
+                      value={formData.condition}
+                      onChange={e => setFormData({ ...formData, condition: e.target.value })}
                     >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
+                      {conditions.map(condition => (
+                        <MenuItem key={condition._id} value={condition._id}>
+                          {condition.condition}
+                        </MenuItem>
+                      ))}
                     </Select>
                   </FormControl>
                 </Grid>
-                {/* <Grid size={{ xs: 12, sm: 4 }}>
-                  <Button
-                    component='label'
-                    variant='outlined'
-                    fullWidth
-                    startIcon={<CloudUpload />}
-                    sx={{
-                      height: '56px',
-                      fontSize: '0.86rem',
-                      color: '#6b7280',
-                      borderColor: '#d1d5db',
-                      borderRadius: '8px',
-                      textTransform: 'none',
-                      justifyContent: 'flex-start'
-                    }}
-                  >
-                    Upload Files
-                    <input
-                      hidden
-                      type='file'
-                      multiple
-                      onChange={event => {
-                        const files = event.target.files
-
-                        if (files.length > 0) {
-                          console.log('Selected files:', files)
-                        }
-                      }}
-                    />
-                  </Button>
-                </Grid> */}
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <Button
                     variant='outlined'
                     component='label'
@@ -319,8 +405,8 @@ const AddAsset = () => {
                     className='h-[56px] text-gray-500 border-gray-300'
                   >
                     <CloudUpload className='text-gray-500' />
-                    Upload File
-                    <input type='file' hidden onChange={handleFileChange} className='text-gray-500' />
+                    Asset pic
+                    <input type='file' hidden onChange={handleFileChange} />
                   </Button>
                   {formData.file && (
                     <Typography variant='body2' mt={1}>
@@ -330,255 +416,287 @@ const AddAsset = () => {
                 </Grid>
               </Grid>
             </TabPanel>
+
             <TabPanel value='purchase_info'>
               <Grid container spacing={5}>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField
-                    fullWidth
-                    label='Vendor Name'
-                    placeholder='vendor name'
-                    value={formData.firstName}
-                    onChange={e => setFormData({ ...formData, firstName: e.target.value })}
-                  />
+                <Grid item xs={12} sm={4}>
+                  <FormControl fullWidth>
+                    <InputLabel>Vendor name</InputLabel>
+                    <Select
+                      label='Vendor name'
+                      value={formData.vendorName}
+                      onChange={e => setFormData({ ...formData, vendorName: e.target.value })}
+                    >
+                      {vendor.map(vendor => (
+                        <MenuItem key={vendor._id} value={vendor._id}>
+                          {vendor.vendor_name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
                 </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Invoice No'
                     type='number'
-                    placeholder='invoice no'
-                    value={formData.phoneNumber}
-                    onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}
+                    placeholder='Invoice number'
+                    value={formData.invoiceNo}
+                    onChange={e => setFormData({ ...formData, invoiceNo: e.target.value })}
                   />
                 </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <AppReactDatepicker
-                    selected={formData.date}
+                    selected={formData.invoiceDate}
                     showYearDropdown
                     showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
+                    dateFormat='dd-MM-yyyy'
+                    onChange={date => setFormData({ ...formData, invoiceDate: date })}
+                    placeholderText='DD/MM/YYYY'
                     customInput={<TextField fullWidth label='Invoice Date' placeholder='MM-DD-YYYY' />}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <AppReactDatepicker
-                    selected={formData.date}
+                    selected={formData.purchaseDate}
                     showYearDropdown
                     showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='Purchase Date' placeholder='MM-DD-YYYY' />}
+                    dateFormat='dd-MM-yyyy'
+                    onChange={date => setFormData({ ...formData, purchaseDate: date })}
+                    placeholderText='DD/MM/YYYY'
+                    customInput={<TextField fullWidth label='Purchase Date' placeholder='DD-MM-YYYY' />}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Purchase Price'
                     type='number'
-                    placeholder='purchase price'
-                    value={formData.phoneNumber}
-                    onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}
+                    placeholder='Purchase price'
+                    value={formData.purchasePrice}
+                    onChange={e => setFormData({ ...formData, purchasePrice: e.target.value })}
                   />
                 </Grid>
               </Grid>
             </TabPanel>
+
             <TabPanel value='finance_info'>
               <Grid container spacing={5}>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Capitalization Price'
                     type='number'
-                    placeholder='capitalization price'
-                    value={formData.phoneNumber}
-                    onChange={e => setFormData({ ...formData, phoneNumber: e.target.value })}
+                    placeholder='Capitalization price'
+                    value={formData.capitalizationPrice}
+                    onChange={e => setFormData({ ...formData, capitalizationPrice: e.target.value })}
                   />
                 </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <AppReactDatepicker
-                    selected={formData.date}
+                    selected={formData.capitalizationDate}
                     showYearDropdown
                     showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='Capitalization Date' placeholder='MM-DD-YYYY' />}
+                    dateFormat='dd-MM-yyyy'
+                    onChange={date => setFormData({ ...formData, capitalizationDate: date })}
+                    placeholderText='DD/MM/YYYY'
+                    customInput={<TextField fullWidth label='Capitalization Date' placeholder='DD-MM-YYYY' />}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <AppReactDatepicker
-                    selected={formData.date}
+                    selected={formData.endOfLife}
                     showYearDropdown
                     showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='End Of Life' placeholder='MM-DD-YYYY' />}
+                    dateFormat='dd-MM-yyyy'
+                    onChange={date => setFormData({ ...formData, endOfLife: date })}
+                    placeholderText='DD/MM/YYYY'
+                    customInput={<TextField fullWidth label='End Of Life' placeholder='DD-MM-YYYY' />}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Depreciation%'
-                    placeholder='depreciation%'
-                    value={formData.lastName}
-                    onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+                    placeholder='Depreciation%'
+                    value={formData.depreciation}
+                    onChange={e => setFormData({ ...formData, depreciation: e.target.value })}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <TextField
                     fullWidth
                     label='Income Tax Depreciation%'
-                    placeholder='income tax depreciation'
-                    value={formData.lastName}
-                    onChange={e => setFormData({ ...formData, lastName: e.target.value })}
+                    placeholder='Income tax depreciation%'
+                    value={formData.incomeTaxDepreciation}
+                    onChange={e => setFormData({ ...formData, incomeTaxDepreciation: e.target.value })}
                   />
                 </Grid>
               </Grid>
             </TabPanel>
+
             <TabPanel value='alloted_info'>
               <Grid container spacing={5}>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <FormControl fullWidth>
-                    <InputLabel>Department Id</InputLabel>
+                    <InputLabel>Department</InputLabel>
                     <Select
                       label='Department Id'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
+                      value={formData.departmentId}
+                      onChange={e => setFormData({ ...formData, departmentId: e.target.value })}
                     >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
+                      {department.map(department => (
+                        <MenuItem key={department._id} value={department._id}>
+                          {department.department}
+                        </MenuItem>
+                      ))}
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <FormControl fullWidth>
                     <InputLabel>Alloted To</InputLabel>
                     <Select
                       label='Alloted To'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
+                      value={formData.allotedTo}
+                      onChange={e => setFormData({ ...formData, allotedTo: e.target.value })}
                     >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
+                      {users.map(user => (
+                        <MenuItem key={user._id} value={user._id}>
+                          {user.user_name}
+                        </MenuItem>
+                      ))}
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
+                <Grid item xs={12} sm={4}>
                   <AppReactDatepicker
-                    selected={formData.date}
+                    selected={formData.allotedUpTo}
                     showYearDropdown
                     showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='Alloted UpTo' placeholder='MM-DD-YYYY' />}
+                    dateFormat='dd-MM-yyyy'
+                    onChange={date => setFormData({ ...formData, allotedUpTo: date })}
+                    placeholderText='DD/MM/YYYY'
+                    customInput={<TextField fullWidth label='Alloted UpTo' placeholder='DD-MM-YYYY' />}
                   />
                 </Grid>
               </Grid>
             </TabPanel>
+
             <TabPanel value='warranty_info'>
               <Grid container spacing={5}>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormControl fullWidth>
-                    <InputLabel>AMC Vendor</InputLabel>
-                    <Select
-                      label='AMC Vendor'
-                      value={formData.assetId}
-                      onChange={e => setFormData({ ...formData, assetId: e.target.value })}
-                    >
-                      <MenuItem value='UK'>UK</MenuItem>
-                      <MenuItem value='USA'>USA</MenuItem>
-                      <MenuItem value='Australia'>Australia</MenuItem>
-                      <MenuItem value='Germany'>Germany</MenuItem>
-                    </Select>
-                  </FormControl>
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppReactDatepicker
-                    selected={formData.date}
-                    showYearDropdown
-                    showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='AMC Start Date' placeholder='MM-DD-YYYY' />}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppReactDatepicker
-                    selected={formData.date}
-                    showYearDropdown
-                    showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='AMC End Date' placeholder='MM-DD-YYYY' />}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppReactDatepicker
-                    selected={formData.date}
-                    showYearDropdown
-                    showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='Warranty Start Date' placeholder='MM-DD-YYYY' />}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppReactDatepicker
-                    selected={formData.date}
-                    showYearDropdown
-                    showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='Warranty End Date' placeholder='MM-DD-YYYY' />}
-                  />
-                </Grid>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <AppReactDatepicker
-                    selected={formData.date}
-                    showYearDropdown
-                    showMonthDropdown
-                    onChange={date => setFormData({ ...formData, date })}
-                    placeholderText='MM/DD/YYYY'
-                    customInput={<TextField fullWidth label='Created Date' placeholder='MM-DD-YYYY' />}
-                  />
-                </Grid>
                 <Grid item xs={12} sm={4}>
-                  <FormControl component='fieldset' fullWidth>
-                    <FormLabel className='text-textPrimary'>AMC or Out Of Warranty</FormLabel>
+                  <FormControl component='fieldset' fullWidth required>
+                    <FormLabel className='text-textPrimary'>Warranty Status</FormLabel>
                     <RadioGroup
                       row
-                      name='amcOrWarranty'
-                      value={formData.amcOrWarranty}
-                      onChange={e => setFormData({ ...formData, amcOrWarranty: e.target.value })}
+                      name='warrantyStatus'
+                      value={formData.warrantyStatus}
+                      onChange={e => setFormData({ ...formData, warrantyStatus: e.target.value })}
                     >
                       <FormControlLabel value='amc' control={<Radio />} label='AMC' />
-                      <FormControlLabel value='warranty' control={<Radio />} label='Warranty' />
+                      <FormControlLabel value='under warranty' control={<Radio />} label='Warranty' />
                     </RadioGroup>
                   </FormControl>
                 </Grid>
+
+                {formData.warrantyStatus === 'amc' && (
+                  <>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        fullWidth
+                        label='AMC Vendor'
+                        placeholder='AMC Vendor'
+                        value={formData.amcVendor}
+                        onChange={e => setFormData({ ...formData, amcVendor: e.target.value })}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <AppReactDatepicker
+                        selected={formData.amcStartDate}
+                        showYearDropdown
+                        showMonthDropdown
+                        dateFormat='dd-MM-yyyy'
+                        onChange={date => setFormData({ ...formData, amcStartDate: date })}
+                        placeholderText='DD-MM-YYYY'
+                        customInput={<TextField fullWidth label='AMC Start Date' placeholder='DD-MM-YYYY' />}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <AppReactDatepicker
+                        selected={formData.amcEndDate}
+                        showYearDropdown
+                        showMonthDropdown
+                        dateFormat='dd-MM-yyyy'
+                        onChange={date => setFormData({ ...formData, amcEndDate: date })}
+                        placeholderText='DD-MM-YYYY'
+                        customInput={<TextField fullWidth label='AMC End Date' placeholder='DD-MM-YYYY' />}
+                      />
+                    </Grid>
+                  </>
+                )}
+
+                {formData.warrantyStatus === 'under warranty' && (
+                  <>
+                    <Grid item xs={12} sm={4}>
+                      <AppReactDatepicker
+                        selected={formData.createdDate}
+                        showYearDropdown
+                        showMonthDropdown
+                        dateFormat='dd-MM-yyyy'
+                        onChange={date => setFormData({ ...formData, createdDate: date })}
+                        placeholderText='DD-MM-YYYY'
+                        customInput={<TextField fullWidth label='Created Date' placeholder='DD-MM-YYYY' />}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <AppReactDatepicker
+                        selected={formData.warrantyStartDate}
+                        showYearDropdown
+                        showMonthDropdown
+                        dateFormat='dd-MM-yyyy'
+                        onChange={date => setFormData({ ...formData, warrantyStartDate: date })}
+                        placeholderText='DD-MM-YYYY'
+                        customInput={<TextField fullWidth label='Warranty Start Date' placeholder='DD-MM-YYYY' />}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <AppReactDatepicker
+                        selected={formData.warrantyEndDate}
+                        showYearDropdown
+                        showMonthDropdown
+                        dateFormat='dd-MM-yyyy'
+                        onChange={date => setFormData({ ...formData, warrantyEndDate: date })}
+                        placeholderText='DD-MM-YYYY'
+                        customInput={<TextField fullWidth label='Warranty End Date' placeholder='DD-MM-YYYY' />}
+                      />
+                    </Grid>
+                  </>
+                )}
               </Grid>
             </TabPanel>
           </CardContent>
-          <Divider />
-          <CardActions>
-            <Button type='submit' variant='contained'>
-              Submit
-            </Button>
-             <Button variant='outlined' color='secondary' onClick={() => window.history.back()}>
-                        Cancel
-                      </Button>
-          </CardActions>
-        </form>
-      </TabContext>
-    </Card>
+            <Divider />
+            <CardActions>
+              <Button variant='outlined' color='secondary' onClick={handleBackClick} disabled={loading}>
+                Cancel
+              </Button>
+              {value !== 'warranty_info' && (
+                <Button type='button' variant='contained' onClick={handleNextClick} disabled={loading}>
+                  Next
+                </Button>
+              )}
+              {value === 'warranty_info' && (
+                <Button type='submit' variant='contained' disabled={loading}>
+                  {loading ? 'Submitting...' : 'Submit'}
+                </Button>
+              )}
+            </CardActions>
+          </form>
+        </TabContext>
+      </Card>
+      <ToastContainer /> {/* Add ToastContainer to render toasts */}
+    </>
   )
 }
 

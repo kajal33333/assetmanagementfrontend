@@ -216,6 +216,7 @@ const CategoryListTable = () => {
         toast.success('Category deleted successfully!')
       } else {
         toast.error('Failed to delete category. Try again.')
+        // can't delete: active asset exists
       }
     } catch (error) {
       console.error('Error deleting category:', error)
