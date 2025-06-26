@@ -1,4 +1,3 @@
-
 // import { useRouter } from 'next/navigation';
 
 // import axios from 'axios';
@@ -6,8 +5,6 @@
 // import { toast } from 'react-toastify';
 
 // import { Baseurl } from './constants';
-
-
 
 // const axiosInstance = () => {
 //   // Retrieve the token from cookies
@@ -41,7 +38,7 @@
 //   instance.interceptors.response.use(
 //     (response) => response,
 //     (error) => {
-      
+
 //       if (error.response) {
 //         const statusCode = error.response.status;
 //         const errorData = error.response.data;
@@ -55,7 +52,7 @@
 //           toast.error(errorData?.message || 'Resource not found!');
 //         } else if (statusCode === 500) {
 //           toast.error(errorData?.message || 'Internal server error. Please try again later.');
-//         }else if (statusCode === 403) {          
+//         }else if (statusCode === 403) {
 //           toast.error(errorData?.message || 'Access Denied!!!');
 //         }else {
 //           toast.error(`${errorData?.message || 'Something went wrong!'}`);
@@ -76,9 +73,9 @@
 // export default axiosInstance;
 // utils/axiosInstance.js
 // utils/axiosInstance.js
-import axios from 'axios';
-import { deleteCookie, getCookie } from 'cookies-next';
-import { toast } from 'react-toastify';
+import axios from 'axios'
+import { deleteCookie, getCookie } from 'cookies-next'
+import { toast } from 'react-toastify'
 
 //const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://asset.cybermatrixsolutions.com/backend/api';
 const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://192.168.1.6:5000/api/'
@@ -86,62 +83,63 @@ const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://192.168.1.6:5000
 const axiosInstance = axios.create({
   baseURL: Baseurl,
   headers: {
-    Accept: "application/json",
+    Accept: 'application/json',
     'Content-Type': 'application/json'
   }
-});
+})
 
 // Request interceptor
-axiosInstance.interceptors.request.use((config) => {
-//   const token = getCookie('token');
+axiosInstance.interceptors.request.use(
+  config => {
+    //   const token = getCookie('token');
 
-const token='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImhwQHRlc3R1c2VyLmNvbSIsImlkIjoiNjg1OGQ3ZmM4ODcxZmE0NjcwZDE2NWE3IiwiaWF0IjoxNzUwNjUyOTc4LCJleHAiOjE3NTEyNTc3Nzh9.ANBsuf6sPLT55NZX9uYK2gLSADMvFZzg9WIuxW-8bDc'
+    const token =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImhwQHRlc3R1c2VyLmNvbSIsImlkIjoiNjg1OGQ3ZmM4ODcxZmE0NjcwZDE2NWE3IiwiaWF0IjoxNzUwNjUyOTc4LCJleHAiOjE3NTEyNTc3Nzh9.ANBsuf6sPLT55NZX9uYK2gLSADMvFZzg9WIuxW-8bDc'
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+
+    return config
+  },
+  error => {
+    return Promise.reject(error)
   }
-
- 
-
-  return config;
-}, (error) => {
-  return Promise.reject(error);
-});
+)
 
 // // Response interceptor
 axiosInstance.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  response => response,
+  error => {
     if (error.response) {
-      const statusCode = error.response.status;
-      const errorData = error.response.data;
+      const statusCode = error.response.status
+      const errorData = error.response.data
 
       if (statusCode === 401) {
-        toast.error(errorData?.message || 'Session expired! Please login again.');
-        deleteCookie("token");
-        deleteCookie("user");
+        toast.error(errorData?.message || 'Session expired! Please login again.')
+        deleteCookie('token')
+        deleteCookie('user')
 
         if (typeof window !== 'undefined') {
-          window.location.href = '/login';
+          window.location.href = '/login'
         }
-
       } else if (statusCode === 403) {
-        toast.error(errorData?.message || 'Access Denied!');
+        toast.error(errorData?.message || 'Access Denied!')
       } else if (statusCode === 404) {
-        toast.error(errorData?.message || 'Resource not found!');
+        // toast.error(errorData?.message || 'Resource not found!')
       } else if (statusCode === 500) {
-        toast.error(errorData?.message || 'Server error. Please try again later.');
+        toast.error(errorData?.message || 'Server error. Please try again later.')
       } else {
-        toast.error(errorData?.message || 'An error occurred');
+        toast.error(errorData?.message || 'An error occurred')
       }
     } else if (error.request) {
-      toast.error('No response from server. Check your connection.');
+      toast.error('No response from server. Check your connection.')
     } else {
-      toast.error(error.message || 'Request failed');
+      toast.error(error.message || 'Request failed')
     }
 
-    return Promise.reject(error);
+    return Promise.reject(error)
   }
-);
+)
 
-export default axiosInstance;
+export default axiosInstance

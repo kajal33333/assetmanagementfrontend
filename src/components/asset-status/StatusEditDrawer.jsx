@@ -721,12 +721,12 @@ const StatusEditDrawer = ({ open, handleClose, setData, customerData, categoryId
         }
 
         setData(updatedItem)
-        toast.success('Status updated successfully!')
+        toast.success(response.data.message)
         resetForm()
         setOriginalStatus(resData.status)
         handleClose()
       } else {
-        toast.error('Failed to update status. Please try again.')
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error('Error updating status:', error)

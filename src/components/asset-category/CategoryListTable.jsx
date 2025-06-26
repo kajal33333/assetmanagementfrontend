@@ -1,12 +1,19 @@
-
 'use client'
 
 import { useEffect, useMemo, useState, useCallback } from 'react'
-import { useParams, useSearchParams } from 'next/navigation'
-
 import {
-  Card, CardHeader, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle,
-  TextField, Typography, Divider, IconButton, CircularProgress
+  Card,
+  CardHeader,
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  Divider,
+  IconButton,
+  CircularProgress
 } from '@mui/material'
 
 import { AgGridReact } from 'ag-grid-react'
@@ -19,10 +26,7 @@ import axiosInstance from '@/utils/axiosinstance'
 import AssetViewCustomerDrawer from './CategoryViewDrawer'
 import AssetEditCustomerDrawer from './CategoryEditDrawer'
 import AssetAddCustomerDrawer from './AddcategoryDrawer'
-import AssetTableFilters from './CategoryTableFilters'
-
 import { toast, ToastContainer } from 'react-toastify'
-
 import 'react-toastify/dist/ReactToastify.css'
 
 ModuleRegistry.registerModules([AllCommunityModule])
@@ -35,17 +39,11 @@ const productStatusObj = {
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
+  useEffect(() => setValue(initialValue), [initialValue])
   useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
-
+    const timeout = setTimeout(() => onChange(value), debounce)
     return () => clearTimeout(timeout)
-  }, [value, onChange, debounce])
+  }, [value, debounce, onChange])
 
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
@@ -77,13 +75,14 @@ const CategoryListTable = () => {
           createdBy: item.created_by?.user_name || 'Unknown',
           createdDate: item.created_date || new Date().toISOString()
         }))
-
         setData(mappedData)
         setFilteredData(mappedData)
+        toast.success(response.data.message || 'Data fetched successfully')
+      } else {
+        toast.error(response.data.message || 'Failed to fetch category data.')
       }
     } catch (error) {
-      console.error('Error fetching data:', error)
-      toast.error('Error fetching categories. Please try again.')
+      toast.error(error.response?.data?.message || 'Error fetching categories.')
     } finally {
       setLoading(false)
     }
@@ -93,115 +92,104 @@ const CategoryListTable = () => {
     fetchData()
   }, [fetchData])
 
-  const columnDefs = useMemo(() => [
-    {
-  headerName: '',
-  checkboxSelection: true,
-  headerCheckboxSelection: true,
-  width: 60,
-  maxWidth: 60,
-  headerClass: 'header-spacing',
-  cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    paddingLeft: '10px'
-  },
-  suppressMenu: true
-},
-
-    {
-      headerName: 'Actions',
-      field: 'actions',
-      width: 150,
-      sortable: false,
-      filter: false,
-      cellRenderer: params => (
-        <div className='flex items-center gap-1 h-full'>
-          <IconButton size='small' onClick={() => { setSelectedRow(params.data); setCategoryEditOpen(true) }}>
-            <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
-          </IconButton>
-          <IconButton size='small' onClick={() => { setSelectedRow(params.data); setCategoryViewOpen(true) }}>
-            <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-          </IconButton>
-          <IconButton size='small' onClick={() => { setSelectedRow(params.data); setOpenConfirm(true) }}>
-            <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
-          </IconButton>
-        </div>
-      ),
-      headerClass: 'header-spacing',
-      cellStyle: {
-        display: 'flex',
-        alignItems: 'center'
+  const columnDefs = useMemo(
+    () => [
+      {
+        headerName: '',
+        checkboxSelection: true,
+        headerCheckboxSelection: true,
+        width: 60,
+        maxWidth: 60,
+        cellStyle: { display: 'flex', alignItems: 'center', paddingLeft: '10px' },
+        suppressMenu: true
+      },
+      {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 150,
+        sortable: false,
+        filter: false,
+        cellRenderer: params => (
+          <div className='flex items-center gap-1 h-full'>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setCategoryEditOpen(true)
+              }}
+            >
+              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setCategoryViewOpen(true)
+              }}
+            >
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setOpenConfirm(true)
+              }}
+            >
+              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
+            </IconButton>
+          </div>
+        )
+      },
+      {
+        headerName: 'Category Name',
+        field: 'categoryName',
+        width: 200,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+      },
+      {
+        headerName: 'Parent Category',
+        field: 'parentCategory',
+        width: 200,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        width: 150,
+        filter: 'agSetColumnFilter',
+        cellRenderer: params => (
+          <Chip
+            label={productStatusObj[params.data.status]?.title}
+            variant='tonal'
+            color={productStatusObj[params.data.status]?.color}
+            size='small'
+          />
+        ),
+        cellStyle: { display: 'flex', alignItems: 'center' }
+      },
+      {
+        headerName: 'Created By',
+        field: 'createdBy',
+        width: 180,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+      },
+      {
+        headerName: 'Created Date',
+        field: 'createdDate',
+        width: 180,
+        valueFormatter: params => {
+          const date = new Date(params.value)
+          return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
+        },
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
       }
-    },
-    {
-      headerName: 'Category Name',
-      field: 'categoryName',
-      width: 200,
-      filter: 'agTextColumnFilter',
-      headerClass: 'header-spacing',
-      cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-    },
-    {
-      headerName: 'Parent Category',
-      field: 'parentCategory',
-      width: 200,
-      filter: 'agTextColumnFilter',
-      headerClass: 'header-spacing',
-      cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 150,
-      filter: 'agSetColumnFilter',
-      cellRenderer: params => (
-        <Chip
-          label={productStatusObj[params.data.status]?.title}
-          variant='tonal'
-          color={productStatusObj[params.data.status]?.color}
-          size='small'
-        />
-      ),
-      headerClass: 'header-spacing',
-      cellStyle: {
-        display: 'flex',
-        alignItems: 'center'
-      }
-    },
-    {
-      headerName: 'Created By',
-      field: 'createdBy',
-      width: 180,
-      filter: 'agTextColumnFilter',
-      headerClass: 'header-spacing',
-      cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-    },
-    {
-      headerName: 'Created Date',
-      field: 'createdDate',
-      width: 180,
-      valueFormatter: params => new Date(params.value).toLocaleDateString(),
-      headerClass: 'header-spacing',
-      cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-    }
-  ], [])
+    ],
+    []
+  )
 
   const handleDeleteConfirm = useCallback(async () => {
     if (!selectedRow) return
@@ -213,14 +201,12 @@ const CategoryListTable = () => {
       if (response.data?.status === 200) {
         setData(prev => prev.filter(item => item.id !== selectedRow.id))
         setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
-        toast.success('Category deleted successfully!')
+        toast.success(response.data.message || 'Category deleted successfully!')
       } else {
-        toast.error('Failed to delete category. Try again.')
-        // can't delete: active asset exists
+        toast.error(response.data.message || 'Failed to delete category.')
       }
     } catch (error) {
-      console.error('Error deleting category:', error)
-      toast.error(error.response?.data?.message || 'An error occurred while deleting the category.')
+      toast.error(error.response?.data?.message || 'Error deleting category.')
     } finally {
       setOpenConfirm(false)
       setSelectedRow(null)
@@ -228,21 +214,24 @@ const CategoryListTable = () => {
     }
   }, [selectedRow])
 
-  const handleFilterChange = useCallback(value => {
-    setGlobalFilter(value)
-
-    if (value) {
-      const filtered = data.filter(item =>
-        item.categoryName.toLowerCase().includes(value.toLowerCase()) ||
-        item.parentCategory.toLowerCase().includes(value.toLowerCase()) ||
-        item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
-        new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
-      )
-      setFilteredData(filtered)
-    } else {
-      setFilteredData(data)
-    }
-  }, [data])
+  const handleFilterChange = useCallback(
+    value => {
+      setGlobalFilter(value)
+      if (value) {
+        const filtered = data.filter(
+          item =>
+            item.categoryName.toLowerCase().includes(value.toLowerCase()) ||
+            item.parentCategory.toLowerCase().includes(value.toLowerCase()) ||
+            item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
+            new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
+        )
+        setFilteredData(filtered)
+      } else {
+        setFilteredData(data)
+      }
+    },
+    [data]
+  )
 
   const handleCategoryUpdate = useCallback(updatedCategory => {
     const updatedItem = {
@@ -260,7 +249,11 @@ const CategoryListTable = () => {
   }, [])
 
   if (loading) {
-    return <div className='flex justify-center items-center h-64'><CircularProgress /></div>
+    return (
+      <div className='flex justify-center items-center h-64'>
+        <CircularProgress />
+      </div>
+    )
   }
 
   return (
@@ -269,14 +262,22 @@ const CategoryListTable = () => {
 
       <Card className='flex flex-col'>
         <CardHeader title='Asset Category' />
-        {/* <AssetTableFilters setData={setFilteredData} productData={data} /> */}
         <Divider />
 
         <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search category' />
           <div className='flex gap-4'>
-            <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>Export</Button>
-            <Button variant='contained' color='primary' startIcon={<i className='ri-add-line' />} onClick={() => setCustomerUserOpen(true)}>Add Category</Button>
+            <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
+              Export
+            </Button>
+            <Button
+              variant='contained'
+              color='primary'
+              startIcon={<i className='ri-add-line' />}
+              onClick={() => setCustomerUserOpen(true)}
+            >
+              Add Category
+            </Button>
           </div>
         </div>
 
@@ -285,31 +286,44 @@ const CategoryListTable = () => {
             <AgGridReact
               rowData={filteredData}
               columnDefs={columnDefs}
-              pagination={true}
+              pagination
               paginationPageSize={10}
               getRowHeight={() => 50}
               headerHeight={50}
               rowSelection='multiple'
               domLayout='autoHeight'
-              defaultColDef={{
-                filter: true,
-                sortable: true,
-                resizable: true
-              }}
+              defaultColDef={{ filter: true, sortable: true, resizable: true }}
               floatingFilter
             />
           </div>
         </div>
 
-        <AssetAddCustomerDrawer open={customerUserOpen} handleClose={() => setCustomerUserOpen(false)} setData={setData} customerData={data} />
-        <AssetEditCustomerDrawer open={categoryEditOpen} handleClose={() => setCategoryEditOpen(false)} setData={handleCategoryUpdate} customerData={data} categoryId={selectedRow?.id} />
-        <AssetViewCustomerDrawer open={categoryViewOpen} handleClose={() => setCategoryViewOpen(false)} categoryData={selectedRow} />
+        <AssetAddCustomerDrawer
+          open={customerUserOpen}
+          handleClose={() => setCustomerUserOpen(false)}
+          setData={setData}
+          customerData={data}
+        />
+        <AssetEditCustomerDrawer
+          open={categoryEditOpen}
+          handleClose={() => setCategoryEditOpen(false)}
+          setData={handleCategoryUpdate}
+          customerData={data}
+          categoryId={selectedRow?.id}
+        />
+        <AssetViewCustomerDrawer
+          open={categoryViewOpen}
+          handleClose={() => setCategoryViewOpen(false)}
+          categoryData={selectedRow}
+        />
 
         <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
           <DialogTitle>Confirm</DialogTitle>
           <DialogContent>Are you sure you want to delete this category?</DialogContent>
           <DialogActions>
-            <Button onClick={() => setOpenConfirm(false)} color='inherit'>Cancel</Button>
+            <Button onClick={() => setOpenConfirm(false)} color='inherit'>
+              Cancel
+            </Button>
             <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleteLoading}>
               {deleteLoading ? <CircularProgress size={24} /> : 'Delete'}
             </Button>

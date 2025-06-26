@@ -54,7 +54,7 @@ const DepartmentAddDrawer = ({ open, handleClose, setData }) => {
 
         //setData(prevData => [...(prevData ?? []), newDepartment])
         setData(prev => [newDepartment,...(prev ?? [])])
-        toast.success('Department added successfully!')
+        toast.success(response.data.message)
         resetForm()
         handleClose()
       } else {

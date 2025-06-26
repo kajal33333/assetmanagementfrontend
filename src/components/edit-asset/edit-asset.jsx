@@ -186,7 +186,12 @@ const EditAsset = () => {
       setValue(tabs[currentIndex + 1])
     }
   }
-
+const handlePrevClick = () => {
+    const currentIndex = tabs.indexOf(value)
+    if (currentIndex > 0) {
+      setValue(tabs[currentIndex - 1])
+    }
+  }
   const handleBackClick = () => {
     router.push('/asset-managements/asset-list')
   }
@@ -740,6 +745,11 @@ const EditAsset = () => {
               <Button variant='outlined' color='secondary' onClick={handleBackClick} disabled={loading}>
                 Cancel
               </Button>
+              {value !== 'asset_master' && (
+                              <Button type='button' variant='outlined' onClick={handlePrevClick} disabled={loading}>
+                                Previous
+                              </Button>
+                            )}
               {value !== 'warranty_info' && (
                 <Button type='button' variant='contained' onClick={handleNextClick} disabled={loading}>
                   Next

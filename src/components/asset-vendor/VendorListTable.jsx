@@ -47,6 +47,14 @@ const productStatusObj = {
   false: { title: 'Inactive', color: 'error' }
 }
 
+const formatDate = isoString => {
+  if (!isoString) return ''
+  const date = new Date(isoString)
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const year = date.getFullYear()
+  return `${day}-${month}-${year}`
+}
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
 
@@ -241,7 +249,7 @@ const VendorListTable = () => {
         field: 'createdDate',
         width: 180,
         filter: 'agDateColumnFilter',
-        valueFormatter: params => new Date(params.value).toLocaleDateString(),
+        valueFormatter: params => formatDate(params.value),
         headerClass: 'header-spacing',
         suppressMenu: true,
         cellStyle: {
@@ -265,7 +273,7 @@ const VendorListTable = () => {
       if (response.data?.status === 200) {
         setData(prev => prev.filter(item => item.id !== selectedRow.id))
         setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
-        toast.success('Vendor deleted successfully.')
+        toast.success(response.data.message)
       } else {
         toast.error(response.data?.message || 'Failed to delete vendor.')
       }

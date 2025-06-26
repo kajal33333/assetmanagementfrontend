@@ -232,7 +232,7 @@ const BrandEditDrawer = ({ open, handleClose, setData, customerData, categoryId 
 
   const onSubmit = async data => {
     if (!data.name || !data.status) {
-      toast.error('Brand name and status are required.')
+      toast.error(response.data.message)
       return
     }
 
@@ -267,7 +267,7 @@ const BrandEditDrawer = ({ open, handleClose, setData, customerData, categoryId 
         }
 
         setData(updatedBrand)
-        toast.success('Brand updated successfully!')
+        toast.success(response.data.message)
         resetForm()
         setOriginalData(null)
         handleClose()

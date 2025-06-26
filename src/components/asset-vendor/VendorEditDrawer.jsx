@@ -155,7 +155,7 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
         }
 
         setData(prev => prev.map(item => item.id === vendorId ? updatedVendor : item))
-        toast.success('Vendor updated successfully!')
+        toast.success(response.data.message)
         handleClose()
       } else {
         toast.error(response.data?.message || 'Failed to update vendor')

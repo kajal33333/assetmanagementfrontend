@@ -373,7 +373,7 @@ const BrandAddDrawer = ({ open, handleClose, setData, setFilteredData }) => {
         setFilteredData(prev => [...prev, newBrand])
         reset()
         handleClose()
-        toast.success('Brand added successfully!')
+        toast.success(response.data.message)
       } else {
         toast.error(response.data?.message || 'Failed to add brand.')
       }

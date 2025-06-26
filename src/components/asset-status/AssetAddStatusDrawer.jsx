@@ -378,7 +378,7 @@ const AssetAddStatusDrawer = ({ open, handleClose, setData, customerData, catego
         resetForm()
         handleClose()
       } else {
-        toast.error('Failed to save status. Please try again.')
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error('Error saving status:', error)

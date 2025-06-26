@@ -100,7 +100,7 @@ const AssetAddVendorDrawer = ({ open, handleClose, setData, customerData }) => {
     const validationErrors = validate()
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
-      toast.error('Please fix validation errors.')
+      toast.error(response.data.message)
       return
     }
 
@@ -133,7 +133,7 @@ const AssetAddVendorDrawer = ({ open, handleClose, setData, customerData }) => {
 ])
 
       
-        toast.success('Vendor added successfully!')
+        toast.success(response.data.message)
         setFormData(initialValues)
         handleClose()
       } else {

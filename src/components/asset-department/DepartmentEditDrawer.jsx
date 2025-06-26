@@ -280,11 +280,11 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
         }
 
         setData(updatedDepartment)
-        toast.success('Department updated successfully!')
+        toast.success(response.data.message)
         resetForm()
         handleClose()
       } else {
-        toast.error('Failed to update department. Please try again.')
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error('Error updating department:', error)

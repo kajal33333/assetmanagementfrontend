@@ -62,7 +62,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
         }
 
         setData(prev => [newCategory,...(prev ?? [])])
-        toast.success('Category added successfully!')
+        toast.success(response.data.message)
         
 
         resetForm()

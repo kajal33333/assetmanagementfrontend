@@ -543,21 +543,33 @@ const AssetListTable = () => {
   field: 'assetphoto',
   cellRenderer: params => (
     params.value ? (
-      <img
-        src={params.value}
-        alt='Asset'
-        style={{ height: '14px', objectFit: 'contain' }}
-        onError={e => {
-          e.target.onerror = null
-          e.target.src = '/images/placeholder.png'
-        }}
-      />
+      <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+        <img
+          src={params.value}
+          alt='Asset'
+          style={{ 
+            height: '50px', 
+            width: '50px',
+            objectFit: 'cover',
+            borderRadius: '4px'
+          }}
+          onError={e => {
+            e.target.onerror = null;
+            e.target.src = '/images/placeholder.png';
+            e.target.style.objectFit = 'contain';
+            e.target.style.padding = '8px';
+          }}
+        />
+      </div>
     ) : (
       <Typography variant='caption' color='text.secondary'>
         No Photo
       </Typography>
     )
-  )
+  ),
+  width: 100,
+  filter: false,
+  sortable: false
 },
 
 
