@@ -101,6 +101,7 @@ const ConditionAddDrawer = ({ open, handleClose, setData,refreshData }) => {
               rules={{ required: true }}
               render={({ field }) => (
                 <FormControl fullWidth>
+                  
                   <InputLabel id='condition-select'>condition</InputLabel>
                   <Select
                     {...field}
