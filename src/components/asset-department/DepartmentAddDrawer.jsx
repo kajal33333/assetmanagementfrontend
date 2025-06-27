@@ -152,8 +152,7 @@ const DepartmentAddDrawer = ({ open, handleClose, setData }) => {
         </PerfectScrollbar>
       </Drawer>
 
-      {/* Toast container */}
-      <ToastContainer position='top-right' autoClose={3000} hideProgressBar={false} />
+      
     </>
   )
 }

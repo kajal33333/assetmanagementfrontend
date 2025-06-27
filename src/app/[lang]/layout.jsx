@@ -1,4 +1,4 @@
-// Next Imports
+
 import { headers } from 'next/headers'
 
 // MUI Imports
@@ -6,6 +6,8 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript'
 
 // Third-party Imports
 import 'react-perfect-scrollbar/dist/css/styles.css'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 // Component Imports
 
@@ -24,6 +26,7 @@ import '@/app/globals.css'
 // Generated Icon CSS Imports
 import '@assets/iconify-icons/generated-icons.css'
 
+// Metadata
 export const metadata = {
   title: 'Materialize - Material Next.js Admin Template',
   description: 'Materialize - Material Next.js Admin Template'
@@ -43,7 +46,23 @@ const RootLayout = async props => {
       <html id='__next' lang={params.lang} dir={direction} suppressHydrationWarning>
         <body className='flex is-full min-bs-full flex-auto flex-col'>
           <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
+
+
           {children}
+
+          {/* Toast notifications */}
+          <ToastContainer
+            position='top-right'
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={direction === 'rtl'}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme='light'
+          />
         </body>
       </html>
     </TranslationWrapper>

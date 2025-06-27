@@ -24,7 +24,7 @@ const LayoutContent = ({ children }) => {
     <StyledMain
       isContentCompact={contentCompact}
       className={classnames(verticalLayoutClasses.content, 'flex-auto', {
-        [`${verticalLayoutClasses.contentCompact} is-full`]: contentCompact,
+        [`${verticalLayoutClasses.contentCompact} is-full p-0`]: contentCompact,
         [verticalLayoutClasses.contentWide]: contentWide
       })}
     >

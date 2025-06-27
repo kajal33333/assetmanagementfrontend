@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState, useCallback } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Card,
   CardHeader,
@@ -13,23 +13,21 @@ import {
   TextField,
   Divider,
   IconButton,
-  CircularProgress
+  CircularProgress,
+  Pagination,
+  MenuItem
 } from '@mui/material'
-
-import { AgGridReact } from 'ag-grid-react'
-import 'ag-grid-community/styles/ag-grid.css'
-import 'ag-grid-community/styles/ag-theme-alpine.css'
-import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
 
 import AssetViewCustomerDrawer from './CategoryViewDrawer'
 import AssetEditCustomerDrawer from './CategoryEditDrawer'
 import AssetAddCustomerDrawer from './AddcategoryDrawer'
+
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
-ModuleRegistry.registerModules([AllCommunityModule])
+import AgGridWrapper from '../agGrid/AgGridWrapper'
 
 const productStatusObj = {
   true: { title: 'Active', color: 'success' },
@@ -49,6 +47,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const CategoryListTable = () => {
+  const defaultPageSize = parseInt(localStorage.getItem('categoryPageSize')) || 10
+
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -60,10 +60,20 @@ const CategoryListTable = () => {
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [selectedRow, setSelectedRow] = useState(null)
 
-  const fetchData = useCallback(async () => {
+  const [pagination, setPagination] = useState({
+    totalItems: 0,
+    totalPages: 1,
+    currentPage: 1,
+    pageSize: defaultPageSize
+  })
+
+  // ✅ NO useCallback here — allow fresh reference
+  const fetchData = async (page = 1, pageSize = 10) => {
     try {
       setLoading(true)
-      const response = await axiosInstance.get('category/all')
+      const response = await axiosInstance.get('category/all', {
+        params: { page, pageSize }
+      })
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
         const mappedData = response.data.data.map(item => ({
@@ -75,9 +85,18 @@ const CategoryListTable = () => {
           createdBy: item.created_by?.user_name || 'Unknown',
           createdDate: item.created_date || new Date().toISOString()
         }))
+
         setData(mappedData)
         setFilteredData(mappedData)
-        toast.success(response.data.message || 'Data fetched successfully')
+
+        if (response.data.pagination) {
+          setPagination(prev => ({
+            ...prev,
+            totalItems: response.data.pagination.totalItems,
+            totalPages: response.data.pagination.totalPages,
+            currentPage: response.data.pagination.currentPage
+          }))
+        }
       } else {
         toast.error(response.data.message || 'Failed to fetch category data.')
       }
@@ -86,22 +105,59 @@ const CategoryListTable = () => {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    fetchData(pagination.currentPage, pagination.pageSize)
+  }, [pagination.currentPage, pagination.pageSize])
 
   const columnDefs = useMemo(
     () => [
       {
-        headerName: '',
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        width: 60,
-        maxWidth: 60,
-        cellStyle: { display: 'flex', alignItems: 'center', paddingLeft: '10px' },
-        suppressMenu: true
+        headerName: 'Category Name',
+        field: 'categoryName',
+        width: 200,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+      },
+      {
+        headerName: 'Parent Category',
+        field: 'parentCategory',
+        width: 200,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        width: 150,
+        filter: 'agTextColumnFilter',
+        cellRenderer: params => (
+          <Chip
+            label={productStatusObj[params.data.status]?.title}
+            variant='tonal'
+            color={productStatusObj[params.data.status]?.color}
+            size='small'
+          />
+        ),
+        cellStyle: { display: 'flex', alignItems: 'center' }
+      },
+      {
+        headerName: 'Created By',
+        field: 'createdBy',
+        width: 180,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+      },
+      {
+        headerName: 'Created Date',
+        field: 'createdDate',
+        width: 180,
+        valueFormatter: params => {
+          const date = new Date(params.value)
+          return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
+        },
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
       },
       {
         headerName: 'Actions',
@@ -140,67 +196,18 @@ const CategoryListTable = () => {
             </IconButton>
           </div>
         )
-      },
-      {
-        headerName: 'Category Name',
-        field: 'categoryName',
-        width: 200,
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-      },
-      {
-        headerName: 'Parent Category',
-        field: 'parentCategory',
-        width: 200,
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-      },
-      {
-        headerName: 'Status',
-        field: 'status',
-        width: 150,
-        filter: 'agSetColumnFilter',
-        cellRenderer: params => (
-          <Chip
-            label={productStatusObj[params.data.status]?.title}
-            variant='tonal'
-            color={productStatusObj[params.data.status]?.color}
-            size='small'
-          />
-        ),
-        cellStyle: { display: 'flex', alignItems: 'center' }
-      },
-      {
-        headerName: 'Created By',
-        field: 'createdBy',
-        width: 180,
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-      },
-      {
-        headerName: 'Created Date',
-        field: 'createdDate',
-        width: 180,
-        valueFormatter: params => {
-          const date = new Date(params.value)
-          return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
-        },
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
       }
     ],
     []
   )
 
-  const handleDeleteConfirm = useCallback(async () => {
+  const handleDeleteConfirm = async () => {
     if (!selectedRow) return
-
     try {
       setDeleteLoading(true)
       const response = await axiosInstance.delete(`category/${selectedRow.id}`)
-
       if (response.data?.status === 200) {
-        setData(prev => prev.filter(item => item.id !== selectedRow.id))
-        setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
+        fetchData(pagination.currentPage, pagination.pageSize)
         toast.success(response.data.message || 'Category deleted successfully!')
       } else {
         toast.error(response.data.message || 'Failed to delete category.')
@@ -212,28 +219,29 @@ const CategoryListTable = () => {
       setSelectedRow(null)
       setDeleteLoading(false)
     }
-  }, [selectedRow])
+  }
 
-  const handleFilterChange = useCallback(
-    value => {
-      setGlobalFilter(value)
-      if (value) {
-        const filtered = data.filter(
-          item =>
-            item.categoryName.toLowerCase().includes(value.toLowerCase()) ||
-            item.parentCategory.toLowerCase().includes(value.toLowerCase()) ||
-            item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
-            new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
-        )
-        setFilteredData(filtered)
-      } else {
-        setFilteredData(data)
-      }
-    },
-    [data]
-  )
+  const handlePageChange = (event, newPage) => {
+    setPagination(prev => ({ ...prev, currentPage: newPage }))
+  }
 
-  const handleCategoryUpdate = useCallback(updatedCategory => {
+  const handleFilterChange = value => {
+    setGlobalFilter(value)
+    if (value) {
+      const filtered = data.filter(
+        item =>
+          item.categoryName.toLowerCase().includes(value.toLowerCase()) ||
+          item.parentCategory.toLowerCase().includes(value.toLowerCase()) ||
+          item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
+          new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
+      )
+      setFilteredData(filtered)
+    } else {
+      setFilteredData(data)
+    }
+  }
+
+  const handleCategoryUpdate = updatedCategory => {
     const updatedItem = {
       id: updatedCategory.id,
       categoryName: updatedCategory.categoryName,
@@ -246,7 +254,7 @@ const CategoryListTable = () => {
 
     setData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)))
     setFilteredData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)))
-  }, [])
+  }
 
   if (loading) {
     return (
@@ -282,20 +290,41 @@ const CategoryListTable = () => {
         </div>
 
         <div className='px-6'>
-          <div className='ag-theme-alpine w-full'>
-            <AgGridReact
-              rowData={filteredData}
-              columnDefs={columnDefs}
-              pagination
-              paginationPageSize={10}
-              getRowHeight={() => 50}
-              headerHeight={50}
-              rowSelection='multiple'
-              domLayout='autoHeight'
-              defaultColDef={{ filter: true, sortable: true, resizable: true }}
-              floatingFilter
-            />
+          <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
+        </div>
+
+        <div className='flex justify-between items-center px-6 py-4 flex-wrap gap-4'>
+          <div className='flex items-center gap-2'>
+            <span className='text-sm font-medium'>Rows per page:</span>
+            <TextField
+              select
+              size='small'
+              value={pagination.pageSize}
+              onChange={e => {
+                const newSize = parseInt(e.target.value)
+                
+                localStorage.setItem('categoryPageSize', newSize)
+                setPagination(prev => ({
+                  ...prev,
+                  pageSize: newSize,
+                  currentPage: 1
+                }))
+              }}
+            >
+              {[5, 10, 15, 20].map(size => (
+                <MenuItem key={size} value={size}>
+                  {size}
+                </MenuItem>
+              ))}
+            </TextField>
           </div>
+
+          <Pagination
+            color='primary'
+            count={pagination.totalPages}
+            page={pagination.currentPage}
+            onChange={handlePageChange}
+          />
         </div>
 
         <AssetAddCustomerDrawer

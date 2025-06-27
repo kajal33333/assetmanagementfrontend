@@ -86,7 +86,7 @@ const BrandAddDrawer = ({ open, handleClose, setData, setFilteredData }) => {
 
   return (
     <>
-      <ToastContainer position='top-right' autoClose={3000} hideProgressBar />
+   
       <Drawer
         open={open}
         anchor='right'

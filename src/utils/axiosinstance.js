@@ -78,7 +78,7 @@ import { deleteCookie, getCookie } from 'cookies-next'
 import { toast } from 'react-toastify'
 
 //const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://asset.cybermatrixsolutions.com/backend/api';
-const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://192.168.1.6:5000/api/'
+const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://192.168.1.2:5000/api/'
 
 const axiosInstance = axios.create({
   baseURL: Baseurl,
@@ -91,11 +91,11 @@ const axiosInstance = axios.create({
 // Request interceptor
 axiosInstance.interceptors.request.use(
   config => {
-    //   const token = getCookie('token');
+      const token = getCookie('token');
 
-    const token =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImhwQHRlc3R1c2VyLmNvbSIsImlkIjoiNjg1OGQ3ZmM4ODcxZmE0NjcwZDE2NWE3IiwiaWF0IjoxNzUwNjUyOTc4LCJleHAiOjE3NTEyNTc3Nzh9.ANBsuf6sPLT55NZX9uYK2gLSADMvFZzg9WIuxW-8bDc'
-
+     //const token =
+      // 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImhwQHRlc3R1c2VyLmNvbSIsImlkIjoiNjg1OGQ3ZmM4ODcxZmE0NjcwZDE2NWE3IiwiaWF0IjoxNzUwNjUyOTc4LCJleHAiOjE3NTEyNTc3Nzh9.ANBsuf6sPLT55NZX9uYK2gLSADMvFZzg9WIuxW-8bDc'
+ //const token = getCookie('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }

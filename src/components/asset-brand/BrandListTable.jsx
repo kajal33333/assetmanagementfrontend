@@ -33,6 +33,8 @@ import axios from 'axios'
 import BrandEditDrawer from './BrandEditDrawer'
 import BrandViewDrawer from './BrandViewDrawer'
 import BrandAddDrawer from './BrandAddDrawer'
+import axiosInstance from '@/utils/axiosinstance'
+import AgGridWrapper from '../agGrid/AgGridWrapper'
 
 // Register AG Grid Community Modules
 ModuleRegistry.registerModules([AllCommunityModule])
@@ -88,7 +90,7 @@ const BrandListTable = () => {
     const fetchData = async () => {
       try {
         setLoading(true)
-        const response = await axios.get('http://192.168.1.6:5000/api/brand/all')
+        const response = await axiosInstance.get('brand/all')
 
         if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
           const mappedData = response.data.data.map(item => ({
@@ -116,51 +118,8 @@ const BrandListTable = () => {
 
   const columnDefs = useMemo(
     () => [
-      {
-        headerName: '',
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        width: 60,
-        maxWidth: 60,
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
-      },
-      {
-        headerName: 'Actions',
-        field: 'actions',
-        width: 150,
-        sortable: false,
-        filter: false,
-        cellRenderer: params => (
-          <div className='flex items-center gap-1 h-full'>
-            <IconButton size='small' onClick={() => {
-              setSelectedRow(params.data)
-              setCategoryEditOpen(true)
-            }} className='hover:bg-blue-50'>
-              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
-            </IconButton>
-            <IconButton size='small' onClick={() => {
-              setSelectedRow(params.data)
-              setCategoryViewOpen(true)
-            }} className='hover:bg-yellow-50'>
-              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-            </IconButton>
-            <IconButton size='small' onClick={() => {
-              setSelectedRow(params.data)
-              setOpenConfirm(true)
-            }} className='hover:bg-red-50'>
-              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
-            </IconButton>
-          </div>
-        ),
-        headerClass: 'header-spacing'
-      },
+
+
       {
         headerName: 'Brand Name',
         field: 'categoryName',
@@ -197,6 +156,36 @@ const BrandListTable = () => {
         filter: 'agDateColumnFilter',
         valueFormatter: params => formatDate(params.value),
         headerClass: 'header-spacing'
+      },
+        {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 150,
+        sortable: false,
+        filter: false,
+        cellRenderer: params => (
+          <div className='flex items-center gap-1 h-full'>
+            <IconButton size='small' onClick={() => {
+              setSelectedRow(params.data)
+              setCategoryEditOpen(true)
+            }} className='hover:bg-blue-50'>
+              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
+            </IconButton>
+            <IconButton size='small' onClick={() => {
+              setSelectedRow(params.data)
+              setCategoryViewOpen(true)
+            }} className='hover:bg-yellow-50'>
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+            </IconButton>
+            <IconButton size='small' onClick={() => {
+              setSelectedRow(params.data)
+              setOpenConfirm(true)
+            }} className='hover:bg-red-50'>
+              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
+            </IconButton>
+          </div>
+        ),
+        headerClass: 'header-spacing'
       }
     ],
     []
@@ -207,7 +196,7 @@ const BrandListTable = () => {
 
     try {
       setDeleteLoading(true)
-      const response = await axios.delete(`http://192.168.1.6:5000/api/brand/${selectedRow.id}`)
+      const response = await axiosInstance.delete(`brand/${selectedRow.id}`)
 
       if (response.data?.status === 200) {
         toast.success(response.data.message)
@@ -256,7 +245,7 @@ const BrandListTable = () => {
 
   return (
     <>
-      <ToastContainer position='top-right' autoClose={3000} hideProgressBar />
+  
       <Card className='flex flex-col'>
         <CardHeader title='Asset Brand' />
         <Divider />
@@ -268,31 +257,9 @@ const BrandListTable = () => {
           </div>
         </div>
 
-        <div className='px-6'>
-          <div className='ag-theme-alpine w-full'>
-            <AgGridReact
-              rowData={filteredData}
-              columnDefs={columnDefs}
-              pagination
-              paginationPageSize={10}
-              getRowHeight={() => 50}
-              headerHeight={50}
-              rowSelection='multiple'
-              domLayout='autoHeight'
-              defaultColDef={{
-                cellStyle: {
-                  display: 'flex',
-                  alignItems: 'center',
-                  paddingLeft: '10px',
-                  height: '100%'
-                },
-                filter: true,
-                sortable: true
-              }}
-              floatingFilter
-            />
-          </div>
-        </div>
+      <div className='px-6'>
+                <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
+              </div>
 
         <BrandAddDrawer open={customerUserOpen} handleClose={() => setCustomerUserOpen(false)} setData={setData} setFilteredData={setFilteredData} />
         <BrandEditDrawer open={categoryEditOpen} handleClose={() => setCategoryEditOpen(false)} setData={handleCategoryUpdate} customerData={data} categoryId={selectedRow?.id} />

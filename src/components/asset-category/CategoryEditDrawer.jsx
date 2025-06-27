@@ -133,7 +133,7 @@ const AssetEditCustomerDrawer = ({ open, handleClose, setData, customerData, cat
 
   return (
     <>
-      <ToastContainer position='top-right' autoClose={3000} />
+      
       <Drawer
         open={open}
         anchor='right'

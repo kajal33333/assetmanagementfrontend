@@ -38,6 +38,8 @@ import AssetViewVendorDrawer from './VendorViewDrawer'
 import AssetEditVendorDrawer from './VendorEditDrawer'
 import AssetAddVendorDrawer from './VendorAddDrawer'
 import VendorEditDrawer from './VendorEditDrawer'
+import axiosInstance from '@/utils/axiosinstance'
+import AgGridWrapper from '../agGrid/AgGridWrapper'
 
 // Register AG Grid Community Modules
 ModuleRegistry.registerModules([AllCommunityModule])
@@ -88,7 +90,7 @@ const VendorListTable = () => {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true)
-      const response = await axios.get('http://192.168.1.6:5000/api/vendor/all')
+      const response = await axiosInstance.get('vendor/all')
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
         const mappedData = response.data.data.map(item => ({
@@ -125,61 +127,8 @@ const VendorListTable = () => {
 
   const columnDefs = useMemo(
     () => [
-      {
-        headerName: '',
-        field: 'checkbox',
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        width: 60,
-        maxWidth: 60,
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
-      },
-      {
-        headerName: 'Actions',
-        field: 'actions',
-        width: 150,
-        sortable: false,
-        filter: false,
-        cellRenderer: params => (
-          <div className='flex items-center gap-1 h-full'>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryEditOpen(true)
-              }}
-            >
-              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
-            </IconButton>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryViewOpen(true)
-              }}
-            >
-              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-            </IconButton>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setOpenConfirm(true)
-              }}
-            >
-              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
-            </IconButton>
-          </div>
-        ),
-        headerClass: 'header-spacing'
-      },
+
+
       {
         headerName: 'Vendor Name',
         field: 'categoryName',
@@ -258,6 +207,45 @@ const VendorListTable = () => {
           paddingLeft: '10px',
           height: '100%'
         }
+      },
+        {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 150,
+        sortable: false,
+        filter: false,
+        cellRenderer: params => (
+          <div className='flex items-center gap-1 h-full'>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setCategoryEditOpen(true)
+              }}
+            >
+              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setCategoryViewOpen(true)
+              }}
+            >
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setOpenConfirm(true)
+              }}
+            >
+              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
+            </IconButton>
+          </div>
+        ),
+        headerClass: 'header-spacing'
       }
     ],
     []
@@ -268,7 +256,7 @@ const VendorListTable = () => {
 
     try {
       setDeleteLoading(true)
-      const response = await axios.delete(`http://192.168.1.6:5000/api/vendor/${selectedRow.id}`)
+      const response = await axiosInstance.delete(`vendor/${selectedRow.id}`)
 
       if (response.data?.status === 200) {
         setData(prev => prev.filter(item => item.id !== selectedRow.id))
@@ -375,22 +363,9 @@ const VendorListTable = () => {
             </div>
           </div>
 
-          <div className='px-6'>
-            <div className='ag-theme-alpine w-full'>
-              <AgGridReact
-                rowData={filteredData}
-                columnDefs={columnDefs}
-                pagination
-                paginationPageSize={10}
-                getRowHeight={() => 50}
-                headerHeight={50}
-                rowSelection='multiple'
-                domLayout='autoHeight'
-                defaultColDef={{ filter: true, sortable: true, cellStyle: { padding: '0 10px' } }}
-                floatingFilter
-              />
-            </div>
-          </div>
+         <div className='px-6'>
+                   <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
+                 </div>
         </div>
 
         <AssetAddVendorDrawer

@@ -9,8 +9,8 @@ import {
 
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
-import { toast, ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { toast } from 'react-toastify'
+
 
 import axiosInstance from '@/utils/axiosinstance'
 
@@ -63,7 +63,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
 
         setData(prev => [newCategory,...(prev ?? [])])
         toast.success(response.data.message)
-        
+
 
         resetForm()
         handleClose()
@@ -73,7 +73,9 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
       }
     } catch (error) {
       const errorMsg = error.response?.data?.message || 'An error occurred while adding the category.'
+
       toast.error(errorMsg)
+
       setApiError(errorMsg)
     } finally {
       setLoading(false)
@@ -88,7 +90,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
 
   return (
     <>
-      <ToastContainer position='top-right' autoClose={3000} />
+
       <Drawer
         open={open}
         anchor='right'

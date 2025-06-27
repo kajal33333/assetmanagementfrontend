@@ -31,6 +31,7 @@ import ConditionViewDrawer from './conditionviewDrawer'
 import ConditionEditDrawer from './conditionEditDrawer'
 import ConditionAddDrawer from './conditionaddDrawer'
 import ConditionTableFilters from './conditiontablefilters'
+import AgGridWrapper from '../agGrid/AgGridWrapper'
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -86,7 +87,7 @@ const ConditionListTable = () => {
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [selectedRow, setSelectedRow] = useState(null)
   const { lang: locale } = useParams()
-  const instance = axiosInstance()
+  //const instance = axiosInstance()
 
   // const fetchData = useCallback(
   //  , [])
@@ -131,70 +132,8 @@ const ConditionListTable = () => {
 
   const columnDefs = useMemo(
     () => [
-      {
-        headerName: '',
-        field: 'checkbox',
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        width: 60,
-        maxWidth: 60,
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
-      },
-      {
-        headerName: 'Actions',
-        field: 'actions',
-        width: 150,
-        sortable: false,
-        filter: false,
-        cellRenderer: params => (
-          <div className='flex items-center gap-1 h-full'>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryEditOpen(true)
-              }}
-              className='hover:bg-blue-50'
-              aria-label='Edit condition'
-            >
-              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
-            </IconButton>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryViewOpen(true)
-              }}
-              className='hover:bg-yellow-50'
-              aria-label='View condition'
-            >
-              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-            </IconButton>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setOpenConfirm(true)
-              }}
-              className='hover:bg-red-50'
-              aria-label='Delete condition'
-            >
-              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
-            </IconButton>
-          </div>
-        ),
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
-      },
+
+
       {
         headerName: 'Condition Name',
         field: 'conditionName',
@@ -250,85 +189,71 @@ const ConditionListTable = () => {
           padding: '0 10px'
         }
       },
-      {
+    {
         headerName: 'Created Date',
         field: 'createdDate',
-        width: 200,
-        filter: 'agDateColumnFilter',
-        filterParams: {
-          comparator: (filterLocalDateAtMidnight, cellValue) => {
-            const cellDate = new Date(cellValue)
-            const filterDate = new Date(filterLocalDateAtMidnight)
-
-            return cellDate.setHours(0, 0, 0, 0) - filterDate.setHours(0, 0, 0, 0)
-          },
-          browserDatePicker: true
+        width: 180,
+        valueFormatter: params => {
+          const date = new Date(params.value)
+          return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
         },
-        cellRenderer: params => {
-          const date = new Date(params.data.createdDate)
-          const day = ('0' + date.getDate()).slice(-2)
-          const month = ('0' + (date.getMonth() + 1)).slice(-2)
-          const year = date.getFullYear()
-          const formattedDate = `${day}-${month}-${year}`
-
-          return <Typography color='#000000'>{formattedDate}</Typography>
-        },
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 ingale' }
       },
 
-      // {
-      //   headerName: 'Updated Date',
-      //   field: 'updatedDate',
-      //   width: 180,
-      //   filter: 'agDateColumnFilter',
-      //   filterParams: {
-      //     comparator: (filterLocalDateAtMidnight, cellValue) => {
-      //       const cellDate = new Date(cellValue)
-      //       const filterDate = new Date(filterLocalDateAtMidnight)
-      //       return cellDate.getTime() - filterDate.getTime()
-      //     },
-      //     browserDatePicker: true
-      //   },
-      //   cellRenderer: params => (
-      //     <Typography sx={{ color: '#000000' }}>
-      //       {format(new Date(params.data.updatedDate), 'MM/dd/yyyy')}
-      //     </Typography>
-      //   ),
-      //   headerClass: 'header-spacing',
-      //   cellStyle: {
-      //   display: 'flex',
-      //   alignItems: 'center',
-      //   padding: '0 10px'
-      // }
-      // },
-      {
+
+    {
         headerName: 'Updated Date',
         field: 'updatedDate',
-        width: 200,
-        filter: 'agDateColumnFilter',
-        filterParams: {
-          comparator: (filterLocalDateAtMidnight, cellValue) => {
-            const cellDate = new Date(cellValue)
-            const filterDate = new Date(filterLocalDateAtMidnight)
-
-            return cellDate.setHours(0, 0, 0, 0) - filterDate.setHours(0, 0, 0, 0)
-          },
-          browserDatePicker: true
+        width: 180,
+        valueFormatter: params => {
+          const date = new Date(params.value)
+          return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
         },
-        cellRenderer: params => {
-          const date = new Date(params.data.updatedDate)
-          const day = ('0' + date.getDate()).slice(-2)
-          const month = ('0' + (date.getMonth() + 1)).slice(-2)
-          const year = date.getFullYear()
-          const formattedDate = `${day}-${month}-${year}`
-
-          return <Typography color='#000000'>{formattedDate}</Typography>
-        },
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 ingale' }
+      },
+       {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 150,
+        sortable: false,
+        filter: false,
+        cellRenderer: params => (
+          <div className='flex items-center gap-1 h-full'>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setCategoryEditOpen(true)
+              }}
+              className='hover:bg-blue-50'
+              aria-label='Edit condition'
+            >
+              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setCategoryViewOpen(true)
+              }}
+              className='hover:bg-yellow-50'
+              aria-label='View condition'
+            >
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data)
+                setOpenConfirm(true)
+              }}
+              className='hover:bg-red-50'
+              aria-label='Delete condition'
+            >
+              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
+            </IconButton>
+          </div>
+        ),
         headerClass: 'header-spacing',
         cellStyle: {
           display: 'flex',
@@ -421,7 +346,7 @@ const ConditionListTable = () => {
       <Card className='flex flex-col'>
         <div className='flex flex-col'>
           <CardHeader title='Asset Conditions' />
-          {/* <ConditionTableFilters setData={setFilteredData} productData={data} /> */}
+       
           <Divider />
         </div>
 
@@ -458,34 +383,10 @@ const ConditionListTable = () => {
             </div>
           </div>
 
-          <div className='px-6'>
-            {loading ? (
-              <div className='flex justify-center items-center h-64'>
-                <CircularProgress />
-              </div>
-            ) : (
-              <div className='ag-theme-alpine w-full'>
-                <AgGridReact
-                  rowData={filteredData}
-                  columnDefs={columnDefs}
-                  pagination={true}
-                  paginationPageSize={10}
-                  getRowHeight={() => 50}
-                  headerHeight={50}
-                  rowSelection='multiple'
-                  domLayout='autoHeight'
-                  defaultColDef={{
-                    cellStyle: { padding: '0 10px' },
-                    filter: true,
-                    sortable: true
-                  }}
-                  floatingFilter={true}
-                  noRowsOverlayComponent={NoRowsOverlay}
-                />
-              </div>
-            )}
-          </div>
-        </div>
+       <div className='px-6'>
+                 <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
+               </div>
+               </div>
 
         <ConditionEditDrawer
           open={categoryEditOpen}

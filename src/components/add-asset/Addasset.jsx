@@ -1,8 +1,5 @@
 'use client'
-
-// React Imports
 import { useState, useEffect } from 'react'
-
 import { useRouter } from 'next/navigation'
 
 // MUI Imports
@@ -37,7 +34,7 @@ import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 
 const AddAsset = () => {
   const router = useRouter()
-  const [value, setValue] = useState('asset_master')
+  const [value, setValue] = useState('asset_details')
   const [categories, setCategories] = useState([])
   const [locations, setLocations] = useState([])
   const [statuses, setStatuses] = useState([])
@@ -48,6 +45,7 @@ const AddAsset = () => {
   const [vendor, setVendor] = useState([])
   const [department, setDepartment] = useState([])
   const [loading, setLoading] = useState(false)
+  const [activeSection, setActiveSection] = useState('asset_details')
 
   const [formData, setFormData] = useState({
     assetName: '',
@@ -82,44 +80,43 @@ const AddAsset = () => {
     warrantyStatus: ''
   })
 
+  const [errors, setErrors] = useState({
+    asset_details: {},
+    purchase_info: {},
+    finance_info: {},
+    alloted_info: {},
+    warranty_info: {}
+  })
+
   // Fetch data for dropdowns
   useEffect(() => {
     const fetchData = async () => {
       try {
         const categoryResponse = await axiosInstance.get('category/all')
-
         setCategories(categoryResponse.data.data || [])
 
         const locationResponse = await axiosInstance.get('location/all')
-
         setLocations(locationResponse.data.data || [])
 
         const statusResponse = await axiosInstance.get('status/all')
-
         setStatuses(statusResponse.data.data || [])
 
         const brandResponse = await axiosInstance.get('brand/all')
-
         setBrands(brandResponse.data.data || [])
 
         const modelResponse = await axiosInstance.get('model/all')
-
         setModel(modelResponse.data.data || [])
 
         const conditionResponse = await axiosInstance.get('condition/all')
-
         setConditions(conditionResponse.data.data || [])
 
         const vendorResponse = await axiosInstance.get('vendor/all')
-
         setVendor(vendorResponse.data.data || [])
 
         const usersResponse = await axiosInstance.get('user/all')
-
         setUsers(usersResponse.data.data || [])
 
         const departmentResponse = await axiosInstance.get('dept/all')
-
         setDepartment(departmentResponse.data.data || [])
       } catch (error) {
         console.error('Error fetching data:', error)
@@ -130,21 +127,71 @@ const AddAsset = () => {
     fetchData()
   }, [])
 
-  const tabs = ['asset_master', 'purchase_info', 'finance_info', 'alloted_info', 'warranty_info']
+  const tabs = ['asset_details', 'purchase_info', 'finance_info', 'alloted_info', 'warranty_info']
+
+  const validateSection = section => {
+    const newErrors = {}
+    if (section === 'asset_details') {
+      newErrors.assetName = formData.assetName ? '' : 'Asset Name is required'
+      newErrors.category = formData.category ? '' : 'Category is required'
+      newErrors.location = formData.location ? '' : 'Location is required'
+      newErrors.status = formData.status ? '' : 'Status is required'
+      newErrors.brand = formData.brand ? '' : 'Brand is required'
+      newErrors.model = formData.model ? '' : 'Model is required'
+      newErrors.condition = formData.condition ? '' : 'Condition is required'
+    } else if (section === 'purchase_info') {
+      newErrors.vendorName = formData.vendorName ? '' : 'Vendor Name is required'
+      newErrors.invoiceNo = formData.invoiceNo ? '' : 'Invoice Number is required'
+      newErrors.invoiceDate = formData.invoiceDate ? '' : 'Invoice Date is required'
+      newErrors.purchaseDate = formData.purchaseDate ? '' : 'Purchase Date is required'
+      newErrors.purchasePrice = formData.purchasePrice ? '' : 'Purchase Price is required'
+    } else if (section === 'finance_info') {
+      newErrors.capitalizationPrice = formData.capitalizationPrice ? '' : 'Capitalization Price is required'
+      newErrors.capitalizationDate = formData.capitalizationDate ? '' : 'Capitalization Date is required'
+      newErrors.endOfLife = formData.endOfLife ? '' : 'End of Life is required'
+      newErrors.depreciation = formData.depreciation ? '' : 'Depreciation is required'
+      newErrors.incomeTaxDepreciation = formData.incomeTaxDepreciation ? '' : 'Income Tax Depreciation is required'
+    } else if (section === 'alloted_info') {
+      newErrors.departmentId = formData.departmentId ? '' : 'Department is required'
+      newErrors.allotedTo = formData.allotedTo ? '' : 'Alloted To is required'
+      newErrors.allotedUpTo = formData.allotedUpTo ? '' : 'Alloted Up To is required'
+    } else if (section === 'warranty_info') {
+      if (formData.warrantyStatus) {
+        if (formData.warrantyStatus === 'amc') {
+          newErrors.amcVendor = formData.amcVendor ? '' : 'AMC Vendor is required'
+          newErrors.amcStartDate = formData.amcStartDate ? '' : 'AMC Start Date is required'
+          newErrors.amcEndDate = formData.amcEndDate ? '' : 'AMC End Date is required'
+        } else if (formData.warrantyStatus === 'under warranty') {
+          newErrors.createdDate = formData.createdDate ? '' : 'Created Date is required'
+          newErrors.warrantyStartDate = formData.warrantyStartDate ? '' : 'Warranty Start Date is required'
+          newErrors.warrantyEndDate = formData.warrantyEndDate ? '' : 'Warranty End Date is required'
+        }
+      }
+    }
+    return newErrors
+  }
 
   const handleNextClick = () => {
     const currentIndex = tabs.indexOf(value)
+    const sectionErrors = validateSection(value)
+    setErrors({ ...errors, [value]: sectionErrors })
+
+    if (Object.values(sectionErrors).some(error => error)) {
+      toast.error('Please fill in all required fields before proceeding')
+      return
+    }
 
     if (currentIndex < tabs.length - 1) {
       setValue(tabs[currentIndex + 1])
+      setActiveSection(tabs[currentIndex + 1])
     }
   }
 
   const handlePrevClick = () => {
     const currentIndex = tabs.indexOf(value)
-
     if (currentIndex > 0) {
       setValue(tabs[currentIndex - 1])
+      setActiveSection(tabs[currentIndex - 1])
     }
   }
 
@@ -172,16 +219,17 @@ const AddAsset = () => {
     e.preventDefault()
     setLoading(true)
 
-    if (!formData.assetName || !formData.category || !formData.location) {
-      toast.error('Please fill in all required fields')
-      setLoading(false)
+    const sectionErrors = validateSection('asset_details')
+    setErrors({ ...errors, asset_details: sectionErrors })
 
+    if (Object.values(sectionErrors).some(error => error)) {
+      toast.error('Please fill in all required fields in Asset Details')
+      setLoading(false)
       return
     }
 
     try {
       const formDataToSend = new FormData()
-
       formDataToSend.append('asset_name', formData.assetName)
       formDataToSend.append('category', formData.category)
       formDataToSend.append('location', formData.location)
@@ -240,6 +288,10 @@ const AddAsset = () => {
           formDataToSend.append('amc_enddate', formatDate(formData.amcEndDate))
         }
       } else if (formData.warrantyStatus === 'under warranty') {
+        if (formData.createdDate) {
+          formDataToSend.append('created_date', formatDate(formData.createdDate))
+        }
+
         if (formData.warrantyStartDate) {
           formDataToSend.append('warranty_startdate', formatDate(formData.warrantyStartDate))
         }
@@ -269,6 +321,21 @@ const AddAsset = () => {
     }
   }
 
+  const getTabLabel = tab => {
+    const label =
+      tab === 'asset_details'
+        ? 'Asset Details'
+        : tab === 'purchase_info'
+          ? 'Purchase Info'
+          : tab === 'finance_info'
+            ? 'Finance Info'
+            : tab === 'alloted_info'
+              ? 'Alloted Info'
+              : 'Warranty Info'
+
+    return <span style={{ color: activeSection === tab ? '#666CFF' : 'inherit' }}>{label}</span>
+  }
+
   return (
     <>
       <ToastContainer position='top-right' autoClose={3000} />
@@ -276,28 +343,13 @@ const AddAsset = () => {
         <TabContext value={value}>
           <TabList variant='scrollable' className='border-be mt-6' TabIndicatorProps={{ style: { display: 'none' } }}>
             {tabs.map(tab => (
-              <Tab
-                key={tab}
-                label={
-                  tab === 'asset_master'
-                    ? 'Asset Master'
-                    : tab === 'purchase_info'
-                      ? 'Purchase Info'
-                      : tab === 'finance_info'
-                        ? 'Finance Info'
-                        : tab === 'alloted_info'
-                          ? 'Alloted Info'
-                          : 'Warranty Info'
-                }
-                value={tab}
-                disabled
-              />
+              <Tab key={tab} label={getTabLabel(tab)} value={tab} disabled />
             ))}
           </TabList>
 
           <form onSubmit={handleSubmit}>
             <CardContent>
-              <TabPanel value='asset_master'>
+              <TabPanel value='asset_details'>
                 <Grid container spacing={5}>
                   <Grid item xs={12} sm={4}>
                     <TextField
@@ -307,10 +359,12 @@ const AddAsset = () => {
                       value={formData.assetName}
                       onChange={e => setFormData({ ...formData, assetName: e.target.value })}
                       required
+                      error={!!errors.asset_details.assetName}
+                      helperText={errors.asset_details.assetName}
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth required>
+                    <FormControl fullWidth required error={!!errors.asset_details.category}>
                       <InputLabel>Asset Category</InputLabel>
                       <Select
                         label='Asset Category'
@@ -323,10 +377,15 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.asset_details.category && (
+                        <Typography variant='caption' color='error'>
+                          {errors.asset_details.category}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth required>
+                    <FormControl fullWidth required error={!!errors.asset_details.location}>
                       <InputLabel>Asset Location</InputLabel>
                       <Select
                         label='Asset Location'
@@ -339,10 +398,15 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.asset_details.location && (
+                        <Typography variant='caption' color='error'>
+                          {errors.asset_details.location}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth required error={!!errors.asset_details.status}>
                       <InputLabel>Status</InputLabel>
                       <Select
                         label='Status'
@@ -355,10 +419,15 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.asset_details.status && (
+                        <Typography variant='caption' color='error'>
+                          {errors.asset_details.status}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth required error={!!errors.asset_details.brand}>
                       <InputLabel>Brand</InputLabel>
                       <Select
                         label='Brand'
@@ -371,10 +440,15 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.asset_details.brand && (
+                        <Typography variant='caption' color='error'>
+                          {errors.asset_details.brand}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth required error={!!errors.asset_details.model}>
                       <InputLabel>Model</InputLabel>
                       <Select
                         label='Model'
@@ -387,6 +461,11 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.asset_details.model && (
+                        <Typography variant='caption' color='error'>
+                          {errors.asset_details.model}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -408,7 +487,7 @@ const AddAsset = () => {
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth required error={!!errors.asset_details.condition}>
                       <InputLabel>Condition</InputLabel>
                       <Select
                         label='Condition'
@@ -421,6 +500,11 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.asset_details.condition && (
+                        <Typography variant='caption' color='error'>
+                          {errors.asset_details.condition}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -446,7 +530,7 @@ const AddAsset = () => {
               <TabPanel value='purchase_info'>
                 <Grid container spacing={5}>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth required error={!!errors.purchase_info.vendorName}>
                       <InputLabel>Vendor name</InputLabel>
                       <Select
                         label='Vendor name'
@@ -459,6 +543,11 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.purchase_info.vendorName && (
+                        <Typography variant='caption' color='error'>
+                          {errors.purchase_info.vendorName}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -469,6 +558,9 @@ const AddAsset = () => {
                       placeholder='Invoice number'
                       value={formData.invoiceNo}
                       onChange={e => setFormData({ ...formData, invoiceNo: e.target.value })}
+                      required
+                      error={!!errors.purchase_info.invoiceNo}
+                      helperText={errors.purchase_info.invoiceNo}
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -479,7 +571,16 @@ const AddAsset = () => {
                       dateFormat='dd-MM-yyyy'
                       onChange={date => setFormData({ ...formData, invoiceDate: date })}
                       placeholderText='DD/MM/YYYY'
-                      customInput={<TextField fullWidth label='Invoice Date' placeholder='MM-DD-YYYY' />}
+                      customInput={
+                        <TextField
+                          fullWidth
+                          label='Invoice Date'
+                          placeholder='DD-MM-YYYY'
+                          required
+                          error={!!errors.purchase_info.invoiceDate}
+                          helperText={errors.purchase_info.invoiceDate}
+                        />
+                      }
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -490,7 +591,16 @@ const AddAsset = () => {
                       dateFormat='dd-MM-yyyy'
                       onChange={date => setFormData({ ...formData, purchaseDate: date })}
                       placeholderText='DD/MM/YYYY'
-                      customInput={<TextField fullWidth label='Purchase Date' placeholder='DD-MM-YYYY' />}
+                      customInput={
+                        <TextField
+                          fullWidth
+                          label='Purchase Date'
+                          placeholder='DD-MM-YYYY'
+                          required
+                          error={!!errors.purchase_info.purchaseDate}
+                          helperText={errors.purchase_info.purchaseDate}
+                        />
+                      }
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -501,6 +611,9 @@ const AddAsset = () => {
                       placeholder='Purchase price'
                       value={formData.purchasePrice}
                       onChange={e => setFormData({ ...formData, purchasePrice: e.target.value })}
+                      required
+                      error={!!errors.purchase_info.purchasePrice}
+                      helperText={errors.purchase_info.purchasePrice}
                     />
                   </Grid>
                 </Grid>
@@ -516,6 +629,9 @@ const AddAsset = () => {
                       placeholder='Capitalization price'
                       value={formData.capitalizationPrice}
                       onChange={e => setFormData({ ...formData, capitalizationPrice: e.target.value })}
+                      required
+                      error={!!errors.finance_info.capitalizationPrice}
+                      helperText={errors.finance_info.capitalizationPrice}
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -526,7 +642,16 @@ const AddAsset = () => {
                       dateFormat='dd-MM-yyyy'
                       onChange={date => setFormData({ ...formData, capitalizationDate: date })}
                       placeholderText='DD/MM/YYYY'
-                      customInput={<TextField fullWidth label='Capitalization Date' placeholder='DD-MM-YYYY' />}
+                      customInput={
+                        <TextField
+                          fullWidth
+                          label='Capitalization Date'
+                          placeholder='DD-MM-YYYY'
+                          required
+                          error={!!errors.finance_info.capitalizationDate}
+                          helperText={errors.finance_info.capitalizationDate}
+                        />
+                      }
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -537,7 +662,16 @@ const AddAsset = () => {
                       dateFormat='dd-MM-yyyy'
                       onChange={date => setFormData({ ...formData, endOfLife: date })}
                       placeholderText='DD/MM/YYYY'
-                      customInput={<TextField fullWidth label='End Of Life' placeholder='DD-MM-YYYY' />}
+                      customInput={
+                        <TextField
+                          fullWidth
+                          label='End Of Life'
+                          placeholder='DD-MM-YYYY'
+                          required
+                          error={!!errors.finance_info.endOfLife}
+                          helperText={errors.finance_info.endOfLife}
+                        />
+                      }
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -547,6 +681,9 @@ const AddAsset = () => {
                       placeholder='Depreciation%'
                       value={formData.depreciation}
                       onChange={e => setFormData({ ...formData, depreciation: e.target.value })}
+                      required
+                      error={!!errors.finance_info.depreciation}
+                      helperText={errors.finance_info.depreciation}
                     />
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -556,6 +693,9 @@ const AddAsset = () => {
                       placeholder='Income tax depreciation%'
                       value={formData.incomeTaxDepreciation}
                       onChange={e => setFormData({ ...formData, incomeTaxDepreciation: e.target.value })}
+                      required
+                      error={!!errors.finance_info.incomeTaxDepreciation}
+                      helperText={errors.finance_info.incomeTaxDepreciation}
                     />
                   </Grid>
                 </Grid>
@@ -564,10 +704,10 @@ const AddAsset = () => {
               <TabPanel value='alloted_info'>
                 <Grid container spacing={5}>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth required error={!!errors.alloted_info.departmentId}>
                       <InputLabel>Department</InputLabel>
                       <Select
-                        label='Department Id'
+                        label='Department'
                         value={formData.departmentId}
                         onChange={e => setFormData({ ...formData, departmentId: e.target.value })}
                       >
@@ -577,10 +717,15 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.alloted_info.departmentId && (
+                        <Typography variant='caption' color='error'>
+                          {errors.alloted_info.departmentId}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth required error={!!errors.alloted_info.allotedTo}>
                       <InputLabel>Alloted To</InputLabel>
                       <Select
                         label='Alloted To'
@@ -593,6 +738,11 @@ const AddAsset = () => {
                           </MenuItem>
                         ))}
                       </Select>
+                      {!!errors.alloted_info.allotedTo && (
+                        <Typography variant='caption' color='error'>
+                          {errors.alloted_info.allotedTo}
+                        </Typography>
+                      )}
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} sm={4}>
@@ -603,7 +753,16 @@ const AddAsset = () => {
                       dateFormat='dd-MM-yyyy'
                       onChange={date => setFormData({ ...formData, allotedUpTo: date })}
                       placeholderText='DD/MM/YYYY'
-                      customInput={<TextField fullWidth label='Alloted UpTo' placeholder='DD-MM-YYYY' />}
+                      customInput={
+                        <TextField
+                          fullWidth
+                          label='Alloted Up To'
+                          placeholder='DD-MM-YYYY'
+                          required
+                          error={!!errors.alloted_info.allotedUpTo}
+                          helperText={errors.alloted_info.allotedUpTo}
+                        />
+                      }
                     />
                   </Grid>
                 </Grid>
@@ -612,7 +771,7 @@ const AddAsset = () => {
               <TabPanel value='warranty_info'>
                 <Grid container spacing={5} className='flex flex-col'>
                   <Grid item xs={12} sm={4}>
-                    <FormControl component='fieldset' fullWidth required>
+                    <FormControl component='fieldset' fullWidth>
                       <FormLabel className='text-textPrimary'>Warranty Status</FormLabel>
                       <RadioGroup
                         row
@@ -636,6 +795,9 @@ const AddAsset = () => {
                             placeholder='AMC Vendor'
                             value={formData.amcVendor}
                             onChange={e => setFormData({ ...formData, amcVendor: e.target.value })}
+                            required
+                            error={!!errors.warranty_info.amcVendor}
+                            helperText={errors.warranty_info.amcVendor}
                           />
                         </Grid>
                         <Grid item xs={12} sm={4}>
@@ -646,7 +808,16 @@ const AddAsset = () => {
                             dateFormat='dd-MM-yyyy'
                             onChange={date => setFormData({ ...formData, amcStartDate: date })}
                             placeholderText='DD-MM-YYYY'
-                            customInput={<TextField fullWidth label='AMC Start Date' placeholder='DD-MM-YYYY' />}
+                            customInput={
+                              <TextField
+                                fullWidth
+                                label='AMC Start Date'
+                                placeholder='DD-MM-YYYY'
+                                required
+                                error={!!errors.warranty_info.amcStartDate}
+                                helperText={errors.warranty_info.amcStartDate}
+                              />
+                            }
                           />
                         </Grid>
                         <Grid item xs={12} sm={4}>
@@ -657,7 +828,16 @@ const AddAsset = () => {
                             dateFormat='dd-MM-yyyy'
                             onChange={date => setFormData({ ...formData, amcEndDate: date })}
                             placeholderText='DD-MM-YYYY'
-                            customInput={<TextField fullWidth label='AMC End Date' placeholder='DD-MM-YYYY' />}
+                            customInput={
+                              <TextField
+                                fullWidth
+                                label='AMC End Date'
+                                placeholder='DD-MM-YYYY'
+                                required
+                                error={!!errors.warranty_info.amcEndDate}
+                                helperText={errors.warranty_info.amcEndDate}
+                              />
+                            }
                           />
                         </Grid>
                       </Grid>
@@ -666,40 +846,67 @@ const AddAsset = () => {
 
                   {formData.warrantyStatus === 'under warranty' && (
                     <>
-                    <Grid item xs={12} sm={12} className='flex justify-between gap-2'>
-                      <Grid item xs={12} sm={4} >
-                        <AppReactDatepicker
-                          selected={formData.createdDate}
-                          showYearDropdown
-                          showMonthDropdown
-                          dateFormat='dd-MM-yyyy'
-                          onChange={date => setFormData({ ...formData, createdDate: date })}
-                          placeholderText='DD-MM-YYYY'
-                          customInput={<TextField fullWidth label='Created Date' placeholder='DD-MM-YYYY' />}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
-                        <AppReactDatepicker
-                          selected={formData.warrantyStartDate}
-                          showYearDropdown
-                          showMonthDropdown
-                          dateFormat='dd-MM-yyyy'
-                          onChange={date => setFormData({ ...formData, warrantyStartDate: date })}
-                          placeholderText='DD-MM-YYYY'
-                          customInput={<TextField fullWidth label='Warranty Start Date' placeholder='DD-MM-YYYY' />}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sm={4}>
-                        <AppReactDatepicker
-                          selected={formData.warrantyEndDate}
-                          showYearDropdown
-                          showMonthDropdown
-                          dateFormat='dd-MM-yyyy'
-                          onChange={date => setFormData({ ...formData, warrantyEndDate: date })}
-                          placeholderText='DD-MM-YYYY'
-                          customInput={<TextField fullWidth label='Warranty End Date' placeholder='DD-MM-YYYY' />}
-                        />
-                      </Grid>
+                      <Grid item xs={12} sm={12} className='flex justify-between gap-2'>
+                        <Grid item xs={12} sm={4}>
+                          <AppReactDatepicker
+                            selected={formData.createdDate}
+                            showYearDropdown
+                            showMonthDropdown
+                            dateFormat='dd-MM-yyyy'
+                            onChange={date => setFormData({ ...formData, createdDate: date })}
+                            placeholderText='DD-MM-YYYY'
+                            customInput={
+                              <TextField
+                                fullWidth
+                                label='Created Date'
+                                placeholder='DD-MM-YYYY'
+                                required
+                                error={!!errors.warranty_info.createdDate}
+                                helperText={errors.warranty_info.createdDate}
+                              />
+                            }
+                          />
+                        </Grid>
+                        <Grid item xs={12} sm={4}>
+                          <AppReactDatepicker
+                            selected={formData.warrantyStartDate}
+                            showYearDropdown
+                            showMonthDropdown
+                            dateFormat='dd-MM-yyyy'
+                            onChange={date => setFormData({ ...formData, warrantyStartDate: date })}
+                            placeholderText='DD-MM-YYYY'
+                            customInput={
+                              <TextField
+                                fullWidth
+                                label='Warranty Start Date'
+                                placeholder='DD-MM-YYYY'
+                                required
+                                error={!!errors.warranty_info.warrantyStartDate}
+                                helperText={errors.warranty_info.warrantyStartDate}
+                              />
+                            }
+                          />
+                        </Grid>
+                        <Grid item xs={12} sm={4}>
+                          <AppReactDatepicker
+                            selected={formData.warrantyEndDate}
+                            showYearDropdown
+                            showMonthDropdown
+                            dateFormat='dd-MM-yyyy'
+                            onChange={date => setFormData({ ...formData, warrantyEndDate: date })}
+                            placeholderText='DD-MM-YYYY'
+                            customInput={
+                              <TextField
+                                fullWidth
+                                label='Warranty End Date'
+                                placeholder='DD-MM-YYYY'
+                                required
+                                error={!!errors.warranty_info.warrantyEndDate}
+                                helperText={errors.warranty_info.warrantyEndDate}
+                              />
+                            }
+                          />
+                        </Grid>
                       </Grid>
                     </>
                   )}
@@ -711,7 +918,7 @@ const AddAsset = () => {
               <Button variant='outlined' color='secondary' onClick={handleBackClick} disabled={loading}>
                 Cancel
               </Button>
-              {value !== 'asset_master' && (
+              {value !== 'asset_details' && (
                 <Button type='button' variant='outlined' onClick={handlePrevClick} disabled={loading}>
                   Previous
                 </Button>

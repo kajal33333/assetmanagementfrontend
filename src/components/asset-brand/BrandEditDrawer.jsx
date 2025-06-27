@@ -119,7 +119,7 @@ const BrandEditDrawer = ({ open, handleClose, setData, customerData, categoryId 
 
   return (
     <>
-      <ToastContainer position='top-right' autoClose={3000} hideProgressBar />
+     
       <Drawer
         open={open}
         anchor='right'
