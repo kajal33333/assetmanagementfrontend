@@ -189,6 +189,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {dictionary['navigation'].taxMaster}
           </MenuItem> */}
            <MenuItem href={`/${locale}/masters/tax-master`}>{dictionary['navigation'].taxMaster}</MenuItem>
+              <MenuItem href={`/${locale}/masters/user-role`}>{dictionary['navigation'].userRole}</MenuItem>
+                 <MenuItem href={`/${locale}/masters/user-master`}>{dictionary['navigation'].userMaster}</MenuItem>
+
         </SubMenu>
 
         {/* <SubMenu label={dictionary['navigation'].frontPages} icon={<i className='ri-file-copy-line' />}>

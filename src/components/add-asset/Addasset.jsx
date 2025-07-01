@@ -371,6 +371,9 @@ const AddAsset = () => {
                         value={formData.category}
                         onChange={e => setFormData({ ...formData, category: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select Category
+                                                                                 </MenuItem>
                         {categories.map(category => (
                           <MenuItem key={category._id} value={category._id}>
                             {category.category_name}
@@ -392,6 +395,9 @@ const AddAsset = () => {
                         value={formData.location}
                         onChange={e => setFormData({ ...formData, location: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select location
+                                                                                 </MenuItem>
                         {locations.map(location => (
                           <MenuItem key={location._id} value={location._id}>
                             {location.location}
@@ -413,6 +419,9 @@ const AddAsset = () => {
                         value={formData.status}
                         onChange={e => setFormData({ ...formData, status: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select Status
+                                                                                 </MenuItem>
                         {statuses.map(status => (
                           <MenuItem key={status._id} value={status._id}>
                             {status.status}
@@ -434,6 +443,9 @@ const AddAsset = () => {
                         value={formData.brand}
                         onChange={e => setFormData({ ...formData, brand: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select brand
+                                                                                 </MenuItem>
                         {brands.map(brand => (
                           <MenuItem key={brand._id} value={brand._id}>
                             {brand.name}
@@ -455,6 +467,9 @@ const AddAsset = () => {
                         value={formData.model}
                         onChange={e => setFormData({ ...formData, model: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select model
+                                                                                 </MenuItem>
                         {model.map(model => (
                           <MenuItem key={model._id} value={model._id}>
                             {model.model_name}
@@ -494,6 +509,9 @@ const AddAsset = () => {
                         value={formData.condition}
                         onChange={e => setFormData({ ...formData, condition: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select condition
+                                                                                 </MenuItem>
                         {conditions.map(condition => (
                           <MenuItem key={condition._id} value={condition._id}>
                             {condition.condition}
@@ -537,6 +555,9 @@ const AddAsset = () => {
                         value={formData.vendorName}
                         onChange={e => setFormData({ ...formData, vendorName: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select Vendor
+                                                                                 </MenuItem>
                         {vendor.map(vendor => (
                           <MenuItem key={vendor._id} value={vendor._id}>
                             {vendor.vendor_name}
@@ -711,6 +732,9 @@ const AddAsset = () => {
                         value={formData.departmentId}
                         onChange={e => setFormData({ ...formData, departmentId: e.target.value })}
                       >
+                         <MenuItem value='' disabled>
+                                                                                   Select department
+                                                                                 </MenuItem>
                         {department.map(department => (
                           <MenuItem key={department._id} value={department._id}>
                             {department.department}

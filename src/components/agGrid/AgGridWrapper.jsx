@@ -1,13 +1,12 @@
 import { AgGridReact } from 'ag-grid-react'
-import { themeBalham,ModuleRegistry,provideGlobalGridOptions  } from 'ag-grid-community';
+import { themeBalham, ModuleRegistry, provideGlobalGridOptions } from 'ag-grid-community'
 
-provideGlobalGridOptions({ theme: "legacy" });
-const myTheme = themeBalham.withParams({ accentColor: 'red' });
+provideGlobalGridOptions({ theme: 'legacy' })
+const myTheme = themeBalham.withParams({ accentColor: 'red' })
 
 ModuleRegistry.registerModules([])
 
 const AgGridWrapper = ({ gridRef, columnDefs, rowModelType, serverSideDatasource, pageSize, ...gridProps }) => {
-
   return (
     <div className='ag-theme-alpine' style={{ height: '500px', width: '100%' }}>
       <AgGridReact

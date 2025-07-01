@@ -247,7 +247,9 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
                 <FormControl fullWidth error={Boolean(errors.status)}>
                   <InputLabel id='status-label'>Status</InputLabel>
                   <Select {...field} labelId='status-label' id='status-select' label='Status'>
-                    <MenuItem value=''>Select Status</MenuItem>
+                    <MenuItem value='' disabled>
+                                           Select Status
+                                         </MenuItem>
                     <MenuItem value='Active'>Active</MenuItem>
                     <MenuItem value='Inactive'>Inactive</MenuItem>
                   </Select>

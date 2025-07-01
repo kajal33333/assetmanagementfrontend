@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState } from 'react'
@@ -10,7 +11,6 @@ import {
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
-
 
 import axiosInstance from '@/utils/axiosinstance'
 
@@ -61,9 +61,8 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
           createdDate: res.created_date
         }
 
-        setData(prev => [newCategory,...(prev ?? [])])
+        setData(prev => [newCategory, ...(prev ?? [])])
         toast.success(response.data.message)
-
 
         resetForm()
         handleClose()
@@ -73,9 +72,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
       }
     } catch (error) {
       const errorMsg = error.response?.data?.message || 'An error occurred while adding the category.'
-
       toast.error(errorMsg)
-
       setApiError(errorMsg)
     } finally {
       setLoading(false)
@@ -90,7 +87,6 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
 
   return (
     <>
-
       <Drawer
         open={open}
         anchor='right'
@@ -109,6 +105,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
         <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
           <div className='p-5'>
             <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
+              {/* Category Name */}
               <Controller
                 name='categoryName'
                 control={control}
@@ -125,6 +122,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                 )}
               />
 
+              {/* Parent Category */}
               <FormControl fullWidth error={Boolean(errors.parentCategory)}>
                 <InputLabel id='category-select'>Parent Category</InputLabel>
                 <Controller
@@ -137,7 +135,9 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                       label='Parent Category'
                       value={field.value || ''}
                     >
-                      <MenuItem value=''>None</MenuItem>
+                      <MenuItem value='' disabled>
+                        Select Parent Category
+                      </MenuItem>
                       {customerData?.filter(item => item.status === 'true').map(category => (
                         <MenuItem key={category.id} value={category.id}>
                           {category.categoryName}
@@ -148,6 +148,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                 />
               </FormControl>
 
+              {/* Status */}
               <FormControl fullWidth error={Boolean(errors.status)}>
                 <InputLabel id='status-select'>Status</InputLabel>
                 <Controller
@@ -161,6 +162,9 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                       label='Status'
                       value={field.value || ''}
                     >
+                      <MenuItem value='' disabled>
+                        Select Status
+                      </MenuItem>
                       <MenuItem value='Published'>Active</MenuItem>
                       <MenuItem value='Inactive'>Inactive</MenuItem>
                     </Select>
@@ -171,12 +175,14 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                 )}
               </FormControl>
 
+              {/* API Error Message */}
               {apiError && (
                 <Typography color='error' variant='body2'>
                   {apiError}
                 </Typography>
               )}
 
+              {/* Submit Button */}
               <div className='flex items-center gap-4'>
                 <Button variant='contained' type='submit' disabled={loading}>
                   {loading ? <CircularProgress size={24} /> : 'Submit'}

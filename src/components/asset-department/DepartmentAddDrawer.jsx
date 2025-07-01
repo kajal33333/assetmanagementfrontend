@@ -9,7 +9,12 @@ import {
   IconButton,
   TextField,
   Typography,
-  CircularProgress
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  FormHelperText
 } from '@mui/material'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
@@ -118,25 +123,29 @@ const DepartmentAddDrawer = ({ open, handleClose, setData }) => {
 
               {/* Status */}
               <Controller
-                name='status'
-                control={control}
-                rules={{
-                  required: 'Status is required.',
-                  validate: value =>
-                    ['active', 'inactive'].includes(value.trim().toLowerCase()) ||
-                    'Status must be "Active" or "Inactive".'
-                }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Status'
-                    placeholder='Enter status (e.g. Active, Inactive)'
-                    error={Boolean(errors.status)}
-                    helperText={errors.status?.message}
-                  />
-                )}
-              />
+                             name='status'
+                             control={control}
+                             rules={{ required: 'Status is required' }}
+                             render={({ field }) => (
+                               <FormControl fullWidth error={Boolean(errors.status)}>
+                                 <InputLabel id='status-label'>Status</InputLabel>
+                                 <Select
+                                   {...field}
+                                   labelId='status-label'
+                                   id='status-select'
+                                   label='Status'
+                                   aria-describedby={errors.status ? 'status-error' : undefined}
+                                 >
+                                    <MenuItem value='' disabled>
+                                                           Select Status
+                                                         </MenuItem>
+                                   <MenuItem value='Active'>Active</MenuItem>
+                                   <MenuItem value='Inactive'>Inactive</MenuItem>
+                                 </Select>
+                                 {errors.status && <FormHelperText id='status-error'>{errors.status.message}</FormHelperText>}
+                               </FormControl>
+                             )}
+                           />
 
               {/* Buttons */}
               <div className='flex items-center gap-4'>
@@ -152,7 +161,7 @@ const DepartmentAddDrawer = ({ open, handleClose, setData }) => {
         </PerfectScrollbar>
       </Drawer>
 
-      
+
     </>
   )
 }

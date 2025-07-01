@@ -140,6 +140,9 @@ const ConditionAddDrawer = ({ open, handleClose, setData, refreshData }) => {
                     labelId='status-select'
                     {...(errors.status && { error: true })}
                   >
+                     <MenuItem value='' disabled>
+                                            Select Status
+                                          </MenuItem>
                     <MenuItem value='true'>Active</MenuItem>
                     <MenuItem value='false'>Inactive</MenuItem>
                   </Select>

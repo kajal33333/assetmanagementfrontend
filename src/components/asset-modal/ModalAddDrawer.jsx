@@ -184,7 +184,10 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
                 <FormControl fullWidth error={Boolean(errors.status)}>
                   <InputLabel id='status-label'>Status</InputLabel>
                   <Select {...field} labelId='status-label' id='status-select' label='Status'>
-                    <MenuItem value='Published'>Publish</MenuItem>
+                     <MenuItem value='' disabled>
+                                            Select Status
+                                          </MenuItem>
+                    <MenuItem value='Published'>Active</MenuItem>
                     <MenuItem value='Inactive'>Inactive</MenuItem>
                   </Select>
                   {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}

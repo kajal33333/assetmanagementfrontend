@@ -86,7 +86,7 @@ const BrandAddDrawer = ({ open, handleClose, setData, setFilteredData }) => {
 
   return (
     <>
-   
+
       <Drawer
         open={open}
         anchor='right'
@@ -135,6 +135,9 @@ const BrandAddDrawer = ({ open, handleClose, setData, setFilteredData }) => {
                   rules={{ required: 'Status is required' }}
                   render={({ field }) => (
                     <Select {...field} labelId='status-select' label='Status' value={field.value || ''}>
+                       <MenuItem value='' disabled>
+                                              Select Status
+                                            </MenuItem>
                       <MenuItem value='Active'>Active</MenuItem>
                       <MenuItem value='Inactive'>Inactive</MenuItem>
                     </Select>

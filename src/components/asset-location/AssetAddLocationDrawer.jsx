@@ -239,6 +239,9 @@ const AssetAddLocationDrawer = ({ open, handleClose, setData, customerData, refr
                       label='Status'
                       aria-describedby={errors.status ? 'status-error' : undefined}
                     >
+                       <MenuItem value='' disabled>
+                                              Select Status
+                                            </MenuItem>
                       <MenuItem value='Active'>Active</MenuItem>
                       <MenuItem value='Inactive'>Inactive</MenuItem>
                     </Select>

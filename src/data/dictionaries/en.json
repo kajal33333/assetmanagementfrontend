@@ -33,6 +33,8 @@
     "assetBrand": "Asset Brand",
     "assetModal": "Asset Model",
     "taxMaster": "Tax Master",
+    "userRole":"User Role",
+    "userMaster":"User Master",
     "apps": "Apps",
     "category": "Category",
     "details": "Details",

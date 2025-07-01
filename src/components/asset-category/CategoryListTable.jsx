@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
@@ -67,8 +68,7 @@ const CategoryListTable = () => {
     pageSize: defaultPageSize
   })
 
-  // ✅ NO useCallback here — allow fresh reference
-  const fetchData = async (page = 1, pageSize = 10) => {
+  const fetchData = async (page = 1, pageSize = pagination.pageSize) => {
     try {
       setLoading(true)
       const response = await axiosInstance.get('category/all', {
@@ -76,15 +76,18 @@ const CategoryListTable = () => {
       })
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
-        const mappedData = response.data.data.map(item => ({
-          id: item._id?.toString(),
-          categoryName: item.category_name,
-          parentCategory: item.parent_category?.category_name || 'None',
-          parentCategoryId: item.parent_category?._id || null,
-          status: item.status.toString(),
-          createdBy: item.created_by?.user_name || 'Unknown',
-          createdDate: item.created_date || new Date().toISOString()
-        }))
+        // Slice the data to enforce the requested pageSize
+        const mappedData = response.data.data
+          .slice(0, pageSize)
+          .map(item => ({
+            id: item._id?.toString(),
+            categoryName: item.category_name,
+            parentCategory: item.parent_category?.category_name || 'None',
+            parentCategoryId: item.parent_category?._id || null,
+            status: item.status.toString(),
+            createdBy: item.created_by?.user_name || 'Unknown',
+            createdDate: item.created_date || new Date().toISOString()
+          }))
 
         setData(mappedData)
         setFilteredData(mappedData)
@@ -93,8 +96,9 @@ const CategoryListTable = () => {
           setPagination(prev => ({
             ...prev,
             totalItems: response.data.pagination.totalItems,
-            totalPages: response.data.pagination.totalPages,
-            currentPage: response.data.pagination.currentPage
+            totalPages: Math.ceil(response.data.pagination.totalItems / pageSize),
+            currentPage: page,
+            pageSize // Enforce the requested pageSize
           }))
         }
       } else {
@@ -130,7 +134,7 @@ const CategoryListTable = () => {
       {
         headerName: 'Status',
         field: 'status',
-        width: 150,
+        width: 200,
         filter: 'agTextColumnFilter',
         cellRenderer: params => (
           <Chip
@@ -145,14 +149,14 @@ const CategoryListTable = () => {
       {
         headerName: 'Created By',
         field: 'createdBy',
-        width: 180,
+        width: 200,
         filter: 'agTextColumnFilter',
         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
       },
       {
         headerName: 'Created Date',
         field: 'createdDate',
-        width: 180,
+        width: 200,
         valueFormatter: params => {
           const date = new Date(params.value)
           return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
@@ -162,7 +166,7 @@ const CategoryListTable = () => {
       {
         headerName: 'Actions',
         field: 'actions',
-        width: 150,
+        width: 210,
         sortable: false,
         filter: false,
         cellRenderer: params => (
@@ -266,7 +270,7 @@ const CategoryListTable = () => {
 
   return (
     <>
-      <ToastContainer position='top-right' autoClose={3000} />
+      
 
       <Card className='flex flex-col'>
         <CardHeader title='Asset Category' />
@@ -302,16 +306,17 @@ const CategoryListTable = () => {
               value={pagination.pageSize}
               onChange={e => {
                 const newSize = parseInt(e.target.value)
-                
+
                 localStorage.setItem('categoryPageSize', newSize)
                 setPagination(prev => ({
                   ...prev,
                   pageSize: newSize,
-                  currentPage: 1
+                  currentPage: 1,
+                  totalPages: Math.ceil(prev.totalItems / newSize)
                 }))
               }}
             >
-              {[5, 10, 15, 20].map(size => (
+              {[ 10, 15, 20].map(size => (
                 <MenuItem key={size} value={size}>
                   {size}
                 </MenuItem>

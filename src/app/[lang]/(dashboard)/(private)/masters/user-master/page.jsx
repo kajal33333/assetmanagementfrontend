@@ -11,13 +11,18 @@ import ProductCard from '@views/apps/ecommerce/products/list/ProductCard'
 
 // Data Imports
 import { getEcommerceData } from '@/app/server/asset-category'
+import BrandListTable from '@/components/asset-brand/BrandListTable'
+import DepartmentListTable from '@/components/asset-department/DepartmentListTable'
+
+import RoleListTable from '@/components/user-role/roleListTable'
+import UserListTable from '@/components/user-master/UserListTable'
 
 // Component Imports
 // import MaterialTable from '@/views/material-table/materialTable'
 // import ProductCard from '@/views/apps/ecommerce/products/list/ProductCard'
 // import ProductListTable from '@/views/apps/ecommerce/products/list/ProductListTable'
 
-const AssetList = async () => {
+const roleList = async () => {
   // Vars
   const data = await getEcommerceData()
 
@@ -30,10 +35,10 @@ const AssetList = async () => {
         <ProductCard />
       </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <AssetList productData={data?.products} />
+        <UserListTable productData={data?.products} />
       </Grid>
     </Grid>
   )
 }
 
-export default AssetList
+export default roleList
