@@ -1,284 +1,363 @@
 
+
+
+
 'use client'
 
-// React Imports
-import { useState } from 'react'
-
-// Next Imports
-import { useRouter } from 'next/navigation'
-
-// MUI Imports
-import Card from '@mui/material/Card'
-import Grid from '@mui/material/Grid2'
-import Divider from '@mui/material/Divider'
-import Button from '@mui/material/Button'
-import Select from '@mui/material/Select'
-import MenuItem from '@mui/material/MenuItem'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import CardContent from '@mui/material/CardContent'
-import CardActions from '@mui/material/CardActions'
-import FormControl from '@mui/material/FormControl'
-import InputLabel from '@mui/material/InputLabel'
-
-// Third-party Imports
-import { AgGridReact } from 'ag-grid-react'
-import 'ag-grid-community/styles/ag-grid.css'
-import 'ag-grid-community/styles/ag-theme-material.css'
-import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
-
-// Icon Imports
-import { CloudUpload } from 'lucide-react'
-
-// Register AG Grid Community Modules
-ModuleRegistry.registerModules([AllCommunityModule])
+import { useState, useEffect, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import axiosInstance from '@/utils/axiosinstance';
+import { CloudUpload } from 'lucide-react';
+import {
+  Card, Grid, Divider, Button, Select, MenuItem, TextField, Typography,
+  CardContent, CardActions, FormControl, InputLabel, Chip
+} from '@mui/material';
+import { toast } from 'react-toastify';
+import AgGridWrapper from '../agGrid/AgGridWrapper';
 
 const TransferAsset = () => {
-  const router = useRouter()
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  // Sample data for AG Grid
-  const rowData = [
-    {
-      assetCode: 'AC001',
-      assetName: 'Laptop Dell XPS',
-      department: 'IT',
-      condition: 'Good',
-      currentOwner: 'Shivay prajapati',
-      soldValue: 800,
-      purchasePrice: 1200,
-    },
-    {
-      assetCode: 'AC002',
-      assetName: 'Projector',
-      department: 'Operations',
-      condition: 'Good',
-      currentOwner: 'Anshika patel',
-      soldValue: 300,
-      purchasePrice: 500,
-    },
-    {
-      assetCode: 'AC003',
-      assetName: 'HP laptop',
-      department: 'IT',
-      condition: 'Excellent',
-      currentOwner: 'Bhumi Shishodia',
-      soldValue: 1500,
-      purchasePrice: 2000,
-    },
-    {
-      assetCode: 'AC004',
-      assetName: 'Office Chair',
-      department: 'HR',
-      condition: 'Poor',
-      currentOwner: 'Agni Malhotra',
-      soldValue: 50,
-      purchasePrice: 150,
-    },
-    {
-      assetCode: 'AC005',
-      assetName: 'Printer',
-      department: 'Admin',
-      condition: 'Good',
-      currentOwner: 'Prisha Tomer',
-      soldValue: 200,
-      purchasePrice: 350,
-    },
-  ]
+  // Memoize assetIds to prevent unnecessary re-renders
+  const assetIds = useMemo(() => {
+    const ids = searchParams.get('ids')?.split(',').filter(id => id) || [];
+    return ids;
+  }, [searchParams]);
 
-  // Column Definitions for AG Grid
-  const columnDefs = [
-    {
-      headerName: 'Asset Code',
-      field: 'assetCode',
-      sortable: true,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center' },
-    },
-    {
-      headerName: 'Asset Name',
-      field: 'assetName',
-      sortable: true,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center' },
-    },
-    {
-      headerName: 'Department',
-      field: 'department',
-      sortable: true,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center' },
-    },
-    {
-      headerName: 'Condition',
-      field: 'condition',
-      sortable: true,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center' },
-    },
-    {
-      headerName: 'Current Owner',
-      field: 'currentOwner',
-      sortable: true,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center' },
-    },
-    {
-      headerName: 'Sold Value',
-      field: 'soldValue',
-      sortable: true,
-      filter: 'agNumberColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center' },
-    },
-    {
-      headerName: 'Purchase Price',
-      field: 'purchasePrice',
-      sortable: true,
-      filter: 'agNumberColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center' },
-    },
-  ]
+  const [assetsData, setAssetsData] = useState([]);
+  const [statusOptions, setStatusOptions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  // Default Column Settings
-  const defaultColDef = {
-    sortable: true,
-    filter: true,
-    resizable: true,
-    suppressMenu: false,
-    cellStyle: { display: 'flex', alignItems: 'center' },
-  }
-
-  // Form state for transfer details
   const [formData, setFormData] = useState({
     newLocation: '',
     transferStatus: '',
-    transferCC: '',
-    remarks1: '',
-    file: null,
-  })
+    remarks: '',
+    file: null
+  });
 
-  // Handle form reset
-  const handleReset = () => {
-    setFormData({
-      newLocation: '',
-      transferStatus: '',
-      transferCC: '',
-      remarks1: '',
-      file: null,
-    })
-  }
+  // Fetch status options from API
+  useEffect(() => {
+    const fetchStatusOptions = async () => {
+      try {
+        const response = await axiosInstance.get('/status/all');
+        if (response.data?.status === 200 && Array.isArray(response.data.data)) {
+          setStatusOptions(response.data.data.map(status => ({
+            id: status._id,
+            name: status.status
+          })));
+        } else {
+          toast.error('Failed to fetch status options.');
+        }
+      } catch (err) {
+        console.error('Error fetching status options:', err);
+        toast.error(err.message || 'Error loading status options.');
+      }
+    };
 
-  // Handle file upload
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setFormData({ ...formData, file: e.target.files[0] })
+    fetchStatusOptions();
+  }, []);
+
+  // Define AG Grid column definitions (same as AssetListTable, excluding Actions and Select)
+  const columnDefs = useMemo(
+    () => [
+      {
+        headerName: 'Asset Photo',
+        field: 'assetphoto',
+        cellRenderer: params =>
+          params.data.image ? (
+            <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+              <img
+                src={params.data.image}
+                alt='Asset'
+                style={{
+                  height: '40px',
+                  width: '50px',
+                  objectFit: 'cover',
+                  borderRadius: '4px'
+                }}
+                onError={e => {
+                  e.target.onerror = null;
+                  e.target.src = '/images/placeholder.png';
+                  e.target.style.objectFit = 'contain';
+                  e.target.style.padding = '8px';
+                }}
+              />
+            </div>
+          ) : (
+            <Typography variant='caption' color='text.secondary'>
+              No Photo
+            </Typography>
+          ),
+        width: 100,
+        filter: false,
+        sortable: false
+      },
+      {
+        headerName: 'Asset Code',
+        field: 'assetcode',
+        sortable: true,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        width: 234
+      },
+      {
+        headerName: 'Asset Name',
+        field: 'assetname',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        width: 234
+      },
+      {
+        headerName: 'Location',
+        field: 'location',
+        valueGetter: params => params.data.location || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        width: 234
+      },
+      {
+        headerName: 'Category',
+        field: 'category',
+        valueGetter: params => params.data.category || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        width: 234
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: params => (
+          <Chip
+            label={params.value || 'N/A'}
+            variant='tonal'
+            color={params.value === 'active' ? 'success' : params.value === 'inactive' ? 'error' : 'warning'}
+            size='small'
+          />
+        ),
+        filter: 'agTextColumnFilter',
+        width: 234
+      },
+      {
+        headerName: 'Brand',
+        field: 'brand',
+        valueGetter: params => params.data.brand || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        width: 234
+      },
+      {
+        headerName: 'Model',
+        field: 'model',
+        valueGetter: params => params.data.model || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        width: 234
+      },
+      {
+        headerName: 'Created Date',
+        field: 'CreatedDate',
+        valueGetter: params => params.data.CreatedDate || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        width: 234
+      }
+    ],
+    []
+  );
+
+  // Fetch asset data for multiple asset IDs using POST to asset/fetch
+  useEffect(() => {
+    if (assetIds.length > 0) {
+      const fetchAssetsData = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+          console.log('Fetching assets for IDs:', assetIds);
+          const response = await axiosInstance.post('/asset/fetch', { ids: assetIds });
+
+          if (response.data?.status === 200 && Array.isArray(response.data.data)) {
+            const assets = response.data.data.map(assetData => ({
+              id: assetData._id,
+              image: assetData.file_attached ? `${assetData.file_attached}` : null,
+              assetcode: assetData.asset_code || 'N/A',
+              assetname: assetData.asset_name || 'N/A',
+              location: assetData.location?.location || 'N/A',
+              locationId: assetData.location?._id || null,
+              category: assetData.category?.category_name || 'N/A',
+              categoryId: assetData.category?._id || null,
+              status: assetData.status?.status || 'N/A',
+              statusId: assetData.status?._id || null,
+              brand: assetData.brand?.name || 'N/A',
+              brandId: assetData.brand?._id || null,
+              model: assetData.model?.model_name || 'N/A',
+              modelId: assetData.model?._id || null,
+              CreatedDate: new Date(assetData.created_date).toLocaleDateString()
+            }));
+
+            if (assets.length === 0) {
+              throw new Error('No valid assets found for the provided IDs');
+            }
+            setAssetsData(assets);
+          } else {
+            throw new Error(response.data?.message || 'Failed to fetch assets');
+          }
+        } catch (err) {
+          console.error('Error fetching assets:', err);
+          setError(err.message || 'Error loading asset data');
+          setAssetsData([]);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      fetchAssetsData();
+    } else {
+      setLoading(false);
     }
+  }, [assetIds]);
+
+  const handleFileChange = (e) => {
+    if (e.target.files?.length > 0) {
+      setFormData({ ...formData, file: e.target.files[0] });
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const formPayload = new FormData();
+      formPayload.append('new_location', formData.newLocation);
+      formPayload.append('transfer_status', formData.transferStatus);
+      formPayload.append('remark', formData.remarks);
+      if (formData.file) formPayload.append('file', formData.file);
+      // Append asset IDs as an array
+      assetIds.forEach(id => formPayload.append('asset[]', id));
+
+      const response = await axiosInstance.post(
+        '/transfer',
+        formPayload,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+
+      if (response.data?.status === 200) {
+        toast.success('Assets transferred successfully');
+        router.push('/asset-managements/asset-list');
+      } else {
+        throw new Error(response.data?.message || 'Transfer failed');
+      }
+    } catch (err) {
+      console.error('Transfer error:', err);
+      setError(err.message || 'Error transferring assets');
+    }
+  };
+
+  if (loading) {
+    return (
+      <Card>
+        <Typography variant='h6' className='p-4'>
+          Loading asset data...
+        </Typography>
+      </Card>
+    );
   }
 
-  // Handle form submission (placeholder)
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    console.log('Form submitted:', formData)
+  if (error) {
+    return (
+      <Card>
+        <Typography variant='h6' color='error' className='p-4'>
+          {error}
+        </Typography>
+      </Card>
+    );
+  }
 
+  if (assetIds.length === 0) {
+    return (
+      <Card>
+        <Typography variant='h6' className='p-4'>
+          Please select at least one asset to transfer
+        </Typography>
+      </Card>
+    );
   }
 
   return (
     <Card>
       <div className='flex justify-between items-center px-6 pt-4'>
-        <Typography variant='h5' fontWeight={600} gutterBottom>
-          Transfer Asset
+        <Typography variant='h5' fontWeight={600}>
+          Transfer Assets
         </Typography>
       </div>
       <Divider />
 
-      {/* Asset Details Table */}
       <CardContent>
         <Typography variant='body2' fontWeight={600} mb={3}>
-          Asset Details
+          Selected Assets
         </Typography>
-        <div className='ag-theme-material' style={{ height: 250, width: '100%' }}>
-          <AgGridReact
-            rowData={rowData}
-            columnDefs={columnDefs}
-            defaultColDef={defaultColDef}
-            pagination={true}
-               getRowHeight={() => 30}
-            paginationPageSize={5}
-            animateRows={true}
-            rowSelection='single'
-            suppressRowClickSelection={false}
-          />
+
+        <div className='px-6'>
+          <AgGridWrapper rowData={assetsData} columnDefs={columnDefs} />
         </div>
       </CardContent>
 
       <Divider />
 
-      {/* Transfer Details Form */}
       <form onSubmit={handleSubmit}>
         <CardContent>
           <Typography variant='body2' fontWeight={600} mb={3}>
             Transfer Details
           </Typography>
-          <Grid container spacing={5}>
-            <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid container spacing={3}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label='New Location'
                 value={formData.newLocation}
                 onChange={(e) => setFormData({ ...formData, newLocation: e.target.value })}
+                required
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid item xs={12} sm={4}>
               <FormControl fullWidth>
                 <InputLabel>Status</InputLabel>
                 <Select
                   label='Status'
                   value={formData.transferStatus}
                   onChange={(e) => setFormData({ ...formData, transferStatus: e.target.value })}
+                  required
                 >
-                  <MenuItem value='GST 5%'>GST 5%</MenuItem>
-                  <MenuItem value='GST 12%'>GST 12%</MenuItem>
-                  <MenuItem value='GST 18%'>GST 18%</MenuItem>
-                  <MenuItem value='GST 28%'>GST 28%</MenuItem>
+                  {statusOptions.map(status => (
+                    <MenuItem key={status.id} value={status.id}>
+                      {status.name}
+                    </MenuItem>
+                  ))}
                 </Select>
               </FormControl>
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <FormControl fullWidth>
-                <InputLabel>Transfer CC</InputLabel>
-                <Select
-                  label='Transfer CC'
-                  value={formData.transferCC}
-                  onChange={(e) => setFormData({ ...formData, transferCC: e.target.value })}
-                >
-                  <MenuItem value='GST 5%'>GST 5%</MenuItem>
-                  <MenuItem value='GST 12%'>GST 12%</MenuItem>
-                  <MenuItem value='GST 18%'>GST 18%</MenuItem>
-                  <MenuItem value='GST 28%'>GST 28%</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth
                 label='Remarks'
-                value={formData.remarks1}
-                onChange={(e) => setFormData({ ...formData, remarks1: e.target.value })}
+                value={formData.remarks}
+                onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
               />
             </Grid>
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid item xs={12} sm={4}>
               <Button
                 variant='outlined'
                 component='label'
                 fullWidth
-                className='h-[56px] text-gray-500 border-gray-300'
+                startIcon={<CloudUpload />}
               >
-                <CloudUpload className='text-gray-500' />
                 Attach File
-                <input type='file' hidden onChange={handleFileChange} className='text-gray-500' />
+                <input type='file' hidden onChange={handleFileChange} />
               </Button>
               {formData.file && (
                 <Typography variant='body2' mt={1}>
-                  {formData.file.name}
+                  Selected file: {formData.file.name}
                 </Typography>
               )}
             </Grid>
@@ -288,15 +367,15 @@ const TransferAsset = () => {
         <Divider />
         <CardActions>
           <Button type='submit' variant='contained'>
-            Update
+            Transfer Assets
           </Button>
-          <Button variant='outlined' color='secondary' onClick={() => window.history.back()}>
+          <Button variant='outlined' onClick={() => router.back()}>
             Cancel
           </Button>
         </CardActions>
       </form>
     </Card>
-  )
-}
+  );
+};
 
-export default TransferAsset
+export default TransferAsset;

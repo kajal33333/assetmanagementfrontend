@@ -1,8 +1,448 @@
 
 
-'use client';
+// 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+// import { useEffect, useState, useRef } from 'react';
+// import {
+//   Button,
+//   Drawer,
+//   Divider,
+//   IconButton,
+//   TextField,
+//   Typography,
+//   CircularProgress,
+//   FormControl,
+//   InputLabel,
+//   Select,
+//   MenuItem,
+//   FormHelperText,
+// } from '@mui/material';
+// import PerfectScrollbar from 'react-perfect-scrollbar';
+// import { useForm, Controller } from 'react-hook-form';
+// import { toast, ToastContainer } from 'react-toastify';
+// import 'react-toastify/dist/ReactToastify.css';
+// import axiosInstance from '@/utils/axiosinstance';
+
+// const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
+//   const [loading, setLoading] = useState(false);
+//   const [fetching, setFetching] = useState(false);
+//   const [originalData, setOriginalData] = useState(null);
+//   const [gstFile, setGstFile] = useState(null);
+//   const fileInputRef = useRef(null);
+
+//   const {
+//     control,
+//     reset,
+//     handleSubmit,
+//     formState: { errors },
+//   } = useForm({
+//     defaultValues: {
+//       vendor_name: '',
+//       vendor_code: '',
+//       email: '',
+//       contact_person_name: '',
+//       contact_person_mobile: '',
+//       address: '',
+//       city: '',
+//       state: '',
+//       pincode: '',
+//       country: '',
+//       status: '',
+//       file_attached: '',
+//     },
+//   });
+
+//   useEffect(() => {
+//     if (!open || !vendorId) return;
+
+//     const fetchVendorDetails = async () => {
+//       setFetching(true);
+//       try {
+//         const response = await axiosInstance.get(`vendor/${vendorId}`);
+//         if (response.data?.status === 200) {
+//           const vendor = response.data.data;
+//           const formData = {
+//             vendor_name: vendor.vendor_name || '',
+//             vendor_code: vendor.vendor_code || '',
+//             email: vendor.email || '',
+//             contact_person_name: vendor.contact_person_name || '',
+//             contact_person_mobile: vendor.contact_person_mobile || '',
+//             address: vendor.address || '',
+//             city: vendor.city || '',
+//             state: vendor.state || '',
+//             pincode: vendor.pincode || '',
+//             country: vendor.country || '',
+//             file_attached: vendor.reg_certificate || '',
+//             status: vendor.status ? 'Active' : 'Inactive',
+//           };
+
+//           setOriginalData(formData);
+//           reset(formData);
+//         }
+//       } catch (err) {
+//         console.error('Failed to fetch vendor data:', err);
+//         toast.error('Failed to load vendor details');
+//       } finally {
+//         setFetching(false);
+//       }
+//     };
+
+//     fetchVendorDetails();
+//   }, [open, vendorId, reset]);
+
+//   const isUnchanged = (data, original, newFile) => {
+//     return (
+//       data.vendor_name.trim() === original.vendor_name.trim() &&
+//       data.vendor_code.trim() === original.vendor_code.trim() &&
+//       data.email.trim() === original.email.trim() &&
+//       data.contact_person_name.trim() === original.contact_person_name.trim() &&
+//       data.contact_person_mobile.trim() === original.contact_person_mobile.trim() &&
+//       (data.address?.trim() || '') === (original.address?.trim() || '') &&
+//       data.city.trim() === original.city.trim() &&
+//       data.state.trim() === original.state.trim() &&
+//       String(data.pincode).trim() === String(original.pincode).trim() &&
+//       data.country.trim() === original.country.trim() &&
+//       data.status === original.status &&
+//       !newFile
+//     );
+//   };
+
+//   const handleFileChange = (e) => {
+//     const file = e.target.files[0];
+//     if (file && (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'application/pdf')) {
+//       if (file.size > 5 * 1024 * 1024) {
+//         toast.error('File size must be less than 5MB');
+//         return;
+//       }
+//       setGstFile(file);
+//     } else {
+//       toast.error('Please upload a valid JPEG, PNG, or PDF file');
+//       setGstFile(null);
+//       if (fileInputRef.current) fileInputRef.current.value = '';
+//     }
+//   };
+
+//   const handleFileClick = () => {
+//     fileInputRef.current?.click();
+//   };
+
+//   const onSubmit = async (data) => {
+//     const requiredFields = [
+//       'vendor_name',
+//       'email',
+//       'contact_person_name',
+//       'contact_person_mobile',
+//       'city',
+//       'state',
+//       'pincode',
+//       'country',
+//       'status',
+//     ];
+//     const missingFields = requiredFields.filter((field) => !data[field]);
+
+//     if (missingFields.length > 0) {
+//       toast.error(`Please fill all required fields: ${missingFields.join(', ')}`);
+//       return;
+//     }
+
+//     if (originalData && isUnchanged(data, originalData, gstFile)) {
+//       toast.info('No fields to update');
+//       return;
+//     }
+
+//     setLoading(true);
+
+//     try {
+//       const formDataToSend = new FormData();
+//       formDataToSend.append('vendor_name', data.vendor_name.trim());
+//       formDataToSend.append('vendor_code', data.vendor_code.trim());
+//       formDataToSend.append('email', data.email.trim());
+//       formDataToSend.append('contact_person_name', data.contact_person_name.trim());
+//       formDataToSend.append('contact_person_mobile', data.contact_person_mobile.trim());
+//       formDataToSend.append('address', data.address?.trim() || '');
+//       formDataToSend.append('city', data.city.trim());
+//       formDataToSend.append('state', data.state.trim());
+//       formDataToSend.append('pincode', String(data.pincode).trim());
+//       formDataToSend.append('country', data.country.trim());
+//       formDataToSend.append('status', data.status === 'Active');
+
+//       if (gstFile) {
+//         formDataToSend.append('file_attached', gstFile, gstFile.name);
+//       }
+
+//       const response = await axiosInstance.put(`vendor/${vendorId}`, formDataToSend, {
+//         headers: {
+//           'Content-Type': 'multipart/form-data',
+//         },
+//       });
+
+//       if (response.data?.status === 200) {
+//         const updatedVendor = {
+//           id: response.data.data._id,
+//           categoryName: response.data.data.vendor_name,
+//           parentCategory: response.data.data.vendor_code,
+//           email: response.data.data.email,
+//           contact_person_name: response.data.data.contact_person_name,
+//           contact_person_mobile: response.data.data.contact_person_mobile,
+//           address: response.data.data.address,
+//           city: response.data.data.city,
+//           state: response.data.data.state,
+//           pincode: response.data.data.pincode,
+//           country: response.data.data.country,
+//           reg_certificate: response.data.data.reg_certificate,
+//           status: response.data.data.status ? 'true' : 'false',
+//           createdBy: response.data.data.created_by?.user_name || 'Unknown',
+//           createdDate: response.data.data.created_date,
+//           updatedDate: response.data.data.updated_date,
+//         };
+
+//         setData((prev) => prev.map((item) => (item.id === vendorId ? updatedVendor : item)));
+//         toast.success(response.data.message || 'Vendor updated successfully');
+//         handleClose();
+//       } else {
+//         toast.error(response.data?.message || 'Failed to update vendor');
+//       }
+//     } catch (err) {
+//       console.error('Update error:', err);
+//       toast.error(err.response?.data?.message || 'An error occurred while updating the vendor.');
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   const handleReset = () => {
+//     reset();
+//     setOriginalData(null);
+//     setGstFile(null);
+//     if (fileInputRef.current) fileInputRef.current.value = '';
+//     handleClose();
+//   };
+
+//   return (
+//     <>
+//       <Drawer
+//         open={open}
+//         anchor="right"
+//         variant="temporary"
+//         onClose={handleReset}
+//         ModalProps={{ keepMounted: true }}
+//         sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+//       >
+//         <div className="flex items-center justify-between p-5">
+//           <Typography variant="h5">Edit Vendor</Typography>
+//           <IconButton size="small" onClick={handleReset}>
+//             <i className="ri-close-line text-2xl" />
+//           </IconButton>
+//         </div>
+//         <Divider />
+//         <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
+//           <div className="p-5">
+//             {fetching ? (
+//               <div className="flex justify-center items-center h-64">
+//                 <CircularProgress />
+//               </div>
+//             ) : (
+//               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+//                 <Controller
+//                   name="vendor_name"
+//                   control={control}
+//                   rules={{ required: 'Vendor name is required' }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="Vendor Name"
+//                       error={!!errors.vendor_name}
+//                       helperText={errors.vendor_name?.message}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="vendor_code"
+//                   control={control}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="Vendor Code (Optional)"
+//                       error={!!errors.vendor_code}
+//                       helperText={errors.vendor_code?.message}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="email"
+//                   control={control}
+//                   rules={{
+//                     required: 'Email is required',
+//                     pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email' },
+//                     maxLength: { value: 250, message: 'Max 250 chars' },
+//                   }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="Email"
+//                       error={!!errors.email}
+//                       helperText={errors.email?.message}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="contact_person_name"
+//                   control={control}
+//                   rules={{ required: 'Contact person name is required' }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="Contact Person Name"
+//                       error={!!errors.contact_person_name}
+//                       helperText={errors.contact_person_name?.message}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="contact_person_mobile"
+//                   control={control}
+//                   rules={{
+//                     required: 'Mobile number is required',
+//                     pattern: { value: /^\d{10}$/, message: 'Must be 10 digits' },
+//                   }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="Contact Number"
+//                       error={!!errors.contact_person_mobile}
+//                       helperText={errors.contact_person_mobile?.message}
+//                       inputProps={{ maxLength: 10, type: 'text', inputMode: 'numeric' }}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="address"
+//                   control={control}
+//                   render={({ field }) => <TextField {...field} fullWidth label="Address (Optional)" multiline />}
+//                 />
+//                 <Controller
+//                   name="city"
+//                   control={control}
+//                   rules={{ required: 'City is required' }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="City"
+//                       error={!!errors.city}
+//                       helperText={errors.city?.message}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="state"
+//                   control={control}
+//                   rules={{ required: 'State is required' }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="State"
+//                       error={!!errors.state}
+//                       helperText={errors.state?.message}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="pincode"
+//                   control={control}
+//                   rules={{
+//                     required: 'Pincode is required',
+//                     pattern: { value: /^\d{6}$/, message: 'Must be 6 digits' },
+//                   }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="Pincode"
+//                       error={!!errors.pincode}
+//                       helperText={errors.pincode?.message}
+//                       inputProps={{ maxLength: 6, type: 'text', inputMode: 'numeric' }}
+//                     />
+//                   )}
+//                 />
+//                 <Controller
+//                   name="country"
+//                   control={control}
+//                   rules={{ required: 'Country is required' }}
+//                   render={({ field }) => (
+//                     <TextField
+//                       {...field}
+//                       fullWidth
+//                       label="Country"
+//                       error={!!errors.country}
+//                       helperText={errors.country?.message}
+//                     />
+//                   )}
+//                 />
+//                 <div>
+//                   <TextField
+//                     label="GST Certificate"
+//                     value={gstFile ? gstFile.name : originalData?.file_attached || ''}
+//                     onClick={handleFileClick}
+//                     fullWidth
+//                     error={!!errors.file_attached}
+//                     helperText={errors.file_attached?.message || 'Upload JPEG, PNG, or PDF (max 5MB)'}
+//                     InputProps={{ readOnly: true, style: { cursor: 'pointer' } }}
+//                     aria-label="GST Certificate"
+//                   />
+//                   <input
+//                     type="file"
+//                     name="file_attached"
+//                     accept="image/jpeg,image/png,application/pdf"
+//                     onChange={handleFileChange}
+//                     ref={fileInputRef}
+//                     style={{ display: 'none' }}
+//                     aria-hidden="true"
+//                   />
+//                 </div>
+//                 <FormControl fullWidth error={!!errors.status}>
+//                   <InputLabel id="status-label">Status</InputLabel>
+//                   <Controller
+//                     name="status"
+//                     control={control}
+//                     rules={{ required: 'Status is required' }}
+//                     render={({ field }) => (
+//                       <Select {...field} labelId="status-label" label="Status">
+//                         <MenuItem value="Active">Active</MenuItem>
+//                         <MenuItem value="Inactive">Inactive</MenuItem>
+//                       </Select>
+//                     )}
+//                   />
+//                   {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
+//                 </FormControl>
+//                 <div className="flex items-center gap-4 mt-4">
+//                   <Button variant="contained" type="submit" disabled={loading}>
+//                     {loading ? <CircularProgress size={24} /> : 'Update'}
+//                   </Button>
+//                   <Button variant="outlined" color="secondary" onClick={handleReset}>
+//                     Cancel
+//                   </Button>
+//                 </div>
+//               </form>
+//             )}
+//           </div>
+//         </PerfectScrollbar>
+//       </Drawer>
+//       <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} />
+//     </>
+//   );
+// };
+
+// export default VendorEditDrawer;
+'use client'
+
+import { useEffect, useState, useRef } from 'react'
 import {
   Button,
   Drawer,
@@ -15,26 +455,27 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  FormHelperText,
-} from '@mui/material';
-import PerfectScrollbar from 'react-perfect-scrollbar';
-import { useForm, Controller } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import axiosInstance from '@/utils/axiosinstance';
+  FormHelperText
+} from '@mui/material'
+import PerfectScrollbar from 'react-perfect-scrollbar'
+import { useForm, Controller } from 'react-hook-form'
+import { toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+import axiosInstance from '@/utils/axiosinstance'
 
-const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
-  const [loading, setLoading] = useState(false);
-  const [fetching, setFetching] = useState(false);
-  const [originalData, setOriginalData] = useState(null);
-  const [gstFile, setGstFile] = useState(null);
-  const fileInputRef = useRef(null);
+const VendorEditDrawer = ({ open, handleClose, setData, vendorId, vendorData }) => {
+  const [loading, setLoading] = useState(false)
+  const [fetching, setFetching] = useState(false)
+  const [originalData, setOriginalData] = useState(null)
+  const [gstFile, setGstFile] = useState(null)
+  const fileInputRef = useRef(null)
 
   const {
     control,
     reset,
     handleSubmit,
     formState: { errors },
+    setValue
   } = useForm({
     defaultValues: {
       vendor_name: '',
@@ -48,19 +489,19 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
       pincode: '',
       country: '',
       status: '',
-      file_attached: '',
-    },
-  });
+      file_attached: ''
+    }
+  })
 
   useEffect(() => {
-    if (!open || !vendorId) return;
+    if (!open || !vendorId || !vendorData) return
 
     const fetchVendorDetails = async () => {
-      setFetching(true);
+      setFetching(true)
       try {
-        const response = await axiosInstance.get(`vendor/${vendorId}`);
+        const response = await axiosInstance.get(`vendor/${vendorId}`)
         if (response.data?.status === 200) {
-          const vendor = response.data.data;
+          const vendor = response.data.data
           const formData = {
             vendor_name: vendor.vendor_name || '',
             vendor_code: vendor.vendor_code || '',
@@ -73,22 +514,21 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
             pincode: vendor.pincode || '',
             country: vendor.country || '',
             file_attached: vendor.reg_certificate || '',
-            status: vendor.status ? 'Active' : 'Inactive',
-          };
-
-          setOriginalData(formData);
-          reset(formData);
+            status: vendor.status ? 'Active' : 'Inactive'
+          }
+          setOriginalData(formData)
+          reset(formData)
         }
       } catch (err) {
-        console.error('Failed to fetch vendor data:', err);
-        toast.error('Failed to load vendor details');
+        console.error('Failed to fetch vendor data:', err)
+        toast.error('Failed to load vendor details')
       } finally {
-        setFetching(false);
+        setFetching(false)
       }
-    };
+    }
 
-    fetchVendorDetails();
-  }, [open, vendorId, reset]);
+    fetchVendorDetails()
+  }, [open, vendorId, vendorData, reset])
 
   const isUnchanged = (data, original, newFile) => {
     return (
@@ -104,29 +544,29 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
       data.country.trim() === original.country.trim() &&
       data.status === original.status &&
       !newFile
-    );
-  };
+    )
+  }
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const handleFileChange = e => {
+    const file = e.target.files[0]
     if (file && (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'application/pdf')) {
       if (file.size > 5 * 1024 * 1024) {
-        toast.error('File size must be less than 5MB');
-        return;
+        toast.error('File size must be less than 5MB')
+        return
       }
-      setGstFile(file);
+      setGstFile(file)
     } else {
-      toast.error('Please upload a valid JPEG, PNG, or PDF file');
-      setGstFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      toast.error('Please upload a valid JPEG, PNG, or PDF file')
+      setGstFile(null)
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
-  };
+  }
 
   const handleFileClick = () => {
-    fileInputRef.current?.click();
-  };
+    fileInputRef.current?.click()
+  }
 
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     const requiredFields = [
       'vendor_name',
       'email',
@@ -136,184 +576,208 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
       'state',
       'pincode',
       'country',
-      'status',
-    ];
-    const missingFields = requiredFields.filter((field) => !data[field]);
+      'status'
+    ]
+    const missingFields = requiredFields.filter(field => !data[field])
 
     if (missingFields.length > 0) {
-      toast.error(`Please fill all required fields: ${missingFields.join(', ')}`);
-      return;
+      toast.error(`Please fill all required fields: ${missingFields.join(', ')}`)
+      return
     }
 
     if (originalData && isUnchanged(data, originalData, gstFile)) {
-      toast.info('No fields to update');
-      return;
+      toast.info('No fields to update')
+      return
     }
 
-    setLoading(true);
+    if (loading) return // Prevent multiple submissions
+
+    setLoading(true)
 
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append('vendor_name', data.vendor_name.trim());
-      formDataToSend.append('vendor_code', data.vendor_code.trim());
-      formDataToSend.append('email', data.email.trim());
-      formDataToSend.append('contact_person_name', data.contact_person_name.trim());
-      formDataToSend.append('contact_person_mobile', data.contact_person_mobile.trim());
-      formDataToSend.append('address', data.address?.trim() || '');
-      formDataToSend.append('city', data.city.trim());
-      formDataToSend.append('state', data.state.trim());
-      formDataToSend.append('pincode', String(data.pincode).trim());
-      formDataToSend.append('country', data.country.trim());
-      formDataToSend.append('status', data.status === 'Active');
+      const formDataToSend = new FormData()
+      formDataToSend.append('vendor_name', data.vendor_name.trim())
+      formDataToSend.append('vendor_code', data.vendor_code.trim())
+      formDataToSend.append('email', data.email.trim())
+      formDataToSend.append('contact_person_name', data.contact_person_name.trim())
+      formDataToSend.append('contact_person_mobile', data.contact_person_mobile.trim())
+      formDataToSend.append('address', data.address?.trim() || '')
+      formDataToSend.append('city', data.city.trim())
+      formDataToSend.append('state', data.state.trim())
+      formDataToSend.append('pincode', String(data.pincode).trim())
+      formDataToSend.append('country', data.country.trim())
+      formDataToSend.append('status', data.status === 'Active')
 
       if (gstFile) {
-        formDataToSend.append('file_attached', gstFile, gstFile.name);
+        formDataToSend.append('file_attached', gstFile, gstFile.name)
+      }
+
+      console.log('Payload sent to API:')
+      for (let [key, value] of formDataToSend.entries()) {
+        console.log(key, value instanceof File ? `${value.name} (${value.size} bytes)` : value)
       }
 
       const response = await axiosInstance.put(`vendor/${vendorId}`, formDataToSend, {
         headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+      console.log('API Response:', response.data)
 
       if (response.data?.status === 200) {
+        const resData = response.data.data
         const updatedVendor = {
-          id: response.data.data._id,
-          categoryName: response.data.data.vendor_name,
-          parentCategory: response.data.data.vendor_code,
-          email: response.data.data.email,
-          contact_person_name: response.data.data.contact_person_name,
-          contact_person_mobile: response.data.data.contact_person_mobile,
-          address: response.data.data.address,
-          city: response.data.data.city,
-          state: response.data.data.state,
-          pincode: response.data.data.pincode,
-          country: response.data.data.country,
-          reg_certificate: response.data.data.reg_certificate,
-          status: response.data.data.status ? 'true' : 'false',
-          createdBy: response.data.data.created_by?.user_name || 'Unknown',
-          createdDate: response.data.data.created_date,
-          updatedDate: response.data.data.updated_date,
-        };
+          id: resData._id,
+          categoryName: resData.vendor_name,
+          parentCategory: resData.vendor_code || 'None',
+          email: resData.email,
+          contact_person_name: resData.contact_person_name,
+          contact_person_mobile: resData.contact_person_mobile,
+          address: resData.address || '',
+          city: resData.city,
+          state: resData.state,
+          pincode: resData.pincode,
+          country: resData.country,
+          reg_certificate: resData.reg_certificate,
+          status: resData.status.toString(),
+          createdBy: resData.created_by?.user_name || 'Unknown',
+          createdDate: resData.created_date,
+          updatedDate: resData.updated_date,
+          formattedCreatedDate: resData.created_date
+            ? new Date(resData.created_date).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+              }).split('/').join('-')
+            : 'N/A'
+        }
 
-        setData((prev) => prev.map((item) => (item.id === vendorId ? updatedVendor : item)));
-        toast.success(response.data.message || 'Vendor updated successfully');
-        handleClose();
+        setData(prev => {
+          const newData = prev.map(item => (item.id === vendorId ? updatedVendor : item))
+          console.log('Updated data:', newData)
+          return newData
+        })
+
+        toast.success(response.data.message || 'Vendor updated successfully')
+        reset()
+        setGstFile(null)
+        if (fileInputRef.current) fileInputRef.current.value = ''
+        handleClose()
       } else {
-        toast.error(response.data?.message || 'Failed to update vendor');
+        toast.error(response.data?.message || 'Failed to update vendor')
       }
     } catch (err) {
-      console.error('Update error:', err);
-      toast.error(err.response?.data?.message || 'An error occurred while updating the vendor.');
+      console.error('Update error:', err)
+      toast.error(err.response?.data?.message || 'An error occurred while updating the vendor.')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const handleReset = () => {
-    reset();
-    setOriginalData(null);
-    setGstFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    handleClose();
-  };
+    reset()
+    setOriginalData(null)
+    setGstFile(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    handleClose()
+  }
 
   return (
     <>
       <Drawer
         open={open}
-        anchor="right"
-        variant="temporary"
+        anchor='right'
+        variant='temporary'
         onClose={handleReset}
         ModalProps={{ keepMounted: true }}
         sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
       >
-        <div className="flex items-center justify-between p-5">
-          <Typography variant="h5">Edit Vendor</Typography>
-          <IconButton size="small" onClick={handleReset}>
-            <i className="ri-close-line text-2xl" />
+        <div className='flex items-center justify-between p-5'>
+          <Typography variant='h5'>Edit Vendor</Typography>
+          <IconButton size='small' onClick={handleReset}>
+            <i className='ri-close-line text-2xl' />
           </IconButton>
         </div>
         <Divider />
         <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
-          <div className="p-5">
+          <div className='p-5'>
             {fetching ? (
-              <div className="flex justify-center items-center h-64">
+              <div className='flex justify-center items-center h-64'>
                 <CircularProgress />
               </div>
             ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+              <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-4'>
                 <Controller
-                  name="vendor_name"
+                  name='vendor_name'
                   control={control}
                   rules={{ required: 'Vendor name is required' }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Vendor Name"
+                      label='Vendor Name'
                       error={!!errors.vendor_name}
                       helperText={errors.vendor_name?.message}
                     />
                   )}
                 />
                 <Controller
-                  name="vendor_code"
+                  name='vendor_code'
                   control={control}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Vendor Code (Optional)"
+                      label='Vendor Code (Optional)'
                       error={!!errors.vendor_code}
                       helperText={errors.vendor_code?.message}
                     />
                   )}
                 />
                 <Controller
-                  name="email"
+                  name='email'
                   control={control}
                   rules={{
                     required: 'Email is required',
                     pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Invalid email' },
-                    maxLength: { value: 250, message: 'Max 250 chars' },
+                    maxLength: { value: 250, message: 'Max 250 chars' }
                   }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Email"
+                      label='Email'
                       error={!!errors.email}
                       helperText={errors.email?.message}
                     />
                   )}
                 />
                 <Controller
-                  name="contact_person_name"
+                  name='contact_person_name'
                   control={control}
                   rules={{ required: 'Contact person name is required' }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Contact Person Name"
+                      label='Contact Person Name'
                       error={!!errors.contact_person_name}
                       helperText={errors.contact_person_name?.message}
                     />
                   )}
                 />
                 <Controller
-                  name="contact_person_mobile"
+                  name='contact_person_mobile'
                   control={control}
                   rules={{
                     required: 'Mobile number is required',
-                    pattern: { value: /^\d{10}$/, message: 'Must be 10 digits' },
+                    pattern: { value: /^\d{10}$/, message: 'Must be 10 digits' }
                   }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Contact Number"
+                      label='Contact Number'
                       error={!!errors.contact_person_mobile}
                       helperText={errors.contact_person_mobile?.message}
                       inputProps={{ maxLength: 10, type: 'text', inputMode: 'numeric' }}
@@ -321,50 +785,50 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
                   )}
                 />
                 <Controller
-                  name="address"
+                  name='address'
                   control={control}
-                  render={({ field }) => <TextField {...field} fullWidth label="Address (Optional)" multiline />}
+                  render={({ field }) => <TextField {...field} fullWidth label='Address (Optional)' multiline />}
                 />
                 <Controller
-                  name="city"
+                  name='city'
                   control={control}
                   rules={{ required: 'City is required' }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="City"
+                      label='City'
                       error={!!errors.city}
                       helperText={errors.city?.message}
                     />
                   )}
                 />
                 <Controller
-                  name="state"
+                  name='state'
                   control={control}
                   rules={{ required: 'State is required' }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="State"
+                      label='State'
                       error={!!errors.state}
                       helperText={errors.state?.message}
                     />
                   )}
                 />
                 <Controller
-                  name="pincode"
+                  name='pincode'
                   control={control}
                   rules={{
                     required: 'Pincode is required',
-                    pattern: { value: /^\d{6}$/, message: 'Must be 6 digits' },
+                    pattern: { value: /^\d{6}$/, message: 'Must be 6 digits' }
                   }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Pincode"
+                      label='Pincode'
                       error={!!errors.pincode}
                       helperText={errors.pincode?.message}
                       inputProps={{ maxLength: 6, type: 'text', inputMode: 'numeric' }}
@@ -372,14 +836,14 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
                   )}
                 />
                 <Controller
-                  name="country"
+                  name='country'
                   control={control}
                   rules={{ required: 'Country is required' }}
                   render={({ field }) => (
                     <TextField
                       {...field}
                       fullWidth
-                      label="Country"
+                      label='Country'
                       error={!!errors.country}
                       helperText={errors.country?.message}
                     />
@@ -387,45 +851,45 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
                 />
                 <div>
                   <TextField
-                    label="GST Certificate"
+                    label='GST Certificate'
                     value={gstFile ? gstFile.name : originalData?.file_attached || ''}
                     onClick={handleFileClick}
                     fullWidth
                     error={!!errors.file_attached}
                     helperText={errors.file_attached?.message || 'Upload JPEG, PNG, or PDF (max 5MB)'}
                     InputProps={{ readOnly: true, style: { cursor: 'pointer' } }}
-                    aria-label="GST Certificate"
+                    aria-label='GST Certificate'
                   />
                   <input
-                    type="file"
-                    name="file_attached"
-                    accept="image/jpeg,image/png,application/pdf"
+                    type='file'
+                    name='file_attached'
+                    accept='image/jpeg,image/png,application/pdf'
                     onChange={handleFileChange}
                     ref={fileInputRef}
                     style={{ display: 'none' }}
-                    aria-hidden="true"
+                    aria-hidden='true'
                   />
                 </div>
                 <FormControl fullWidth error={!!errors.status}>
-                  <InputLabel id="status-label">Status</InputLabel>
+                  <InputLabel id='status-label'>Status</InputLabel>
                   <Controller
-                    name="status"
+                    name='status'
                     control={control}
                     rules={{ required: 'Status is required' }}
                     render={({ field }) => (
-                      <Select {...field} labelId="status-label" label="Status">
-                        <MenuItem value="Active">Active</MenuItem>
-                        <MenuItem value="Inactive">Inactive</MenuItem>
+                      <Select {...field} labelId='status-label' label='Status'>
+                        <MenuItem value='Active'>Active</MenuItem>
+                        <MenuItem value='Inactive'>Inactive</MenuItem>
                       </Select>
                     )}
                   />
                   {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
                 </FormControl>
-                <div className="flex items-center gap-4 mt-4">
-                  <Button variant="contained" type="submit" disabled={loading}>
+                <div className='flex items-center gap-4 mt-4'>
+                  <Button variant='contained' type='submit' disabled={loading}>
                     {loading ? <CircularProgress size={24} /> : 'Update'}
                   </Button>
-                  <Button variant="outlined" color="secondary" onClick={handleReset}>
+                  <Button variant='outlined' color='secondary' onClick={handleReset}>
                     Cancel
                   </Button>
                 </div>
@@ -434,9 +898,8 @@ const VendorEditDrawer = ({ open, handleClose, setData, vendorId }) => {
           </div>
         </PerfectScrollbar>
       </Drawer>
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} />
     </>
-  );
-};
+  )
+}
 
-export default VendorEditDrawer;
+export default VendorEditDrawer

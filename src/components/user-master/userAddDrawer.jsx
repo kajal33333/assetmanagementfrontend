@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -23,7 +24,7 @@ import axiosInstance from '@/utils/axiosinstance'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
-const UserAddDrawer = ({ open, handleClose, setData, userData }) => {
+const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => {
   const [loading, setLoading] = useState(false)
   const [roles, setRoles] = useState([])
   const [departments, setDepartments] = useState([])
@@ -115,22 +116,7 @@ const UserAddDrawer = ({ open, handleClose, setData, userData }) => {
         const deptObj = departments.find(d => d._id === data.departmentId) || { department: 'Unknown' }
         const reportedToUser = data.reportedTo ? users.find(u => u._id === data.reportedTo) : null
 
-        const newUser = {
-          id: response.data.data._id,
-          userName: response.data.data.user_name,
-          roleName: roleObj.role_name,
-          deptName: deptObj.department,
-          email: response.data.data.email,
-          mobile: response.data.data.mobile,
-          status: response.data.data.status.toString(),
-          isAdmin: response.data.data.is_admin,
-          reportedTo: reportedToUser?.user_name || 'N/A',
-          createdBy: 'You', // Since this is a new user being created
-          createdDate: new Date().toISOString(),
-          updatedDate: new Date().toISOString()
-        }
-
-        setData(prevData => [newUser, ...prevData])
+       refreshData()
         toast.success(response.data.message)
         resetForm()
         handleClose()

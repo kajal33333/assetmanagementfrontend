@@ -1,11 +1,19 @@
-
 'use client'
 
 import { useState } from 'react'
 import {
-  Button, Drawer, Divider, FormControl, IconButton,
-  InputLabel, MenuItem, Select, TextField,
-  FormHelperText, Typography, CircularProgress
+  Button,
+  Drawer,
+  Divider,
+  FormControl,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  FormHelperText,
+  Typography,
+  CircularProgress
 } from '@mui/material'
 
 import PerfectScrollbar from 'react-perfect-scrollbar'
@@ -33,8 +41,11 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
 
   const onSubmit = async data => {
     if (!data.categoryName || !data.status) {
+      toast.error('Category name and status are required.')
       return
     }
+
+    if (loading) return // Prevent multiple submissions
 
     setLoading(true)
     setApiError(null)
@@ -46,31 +57,38 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
         status: data.status === 'Published'
       }
 
+      console.log('Payload sent to API:', payload)
       const response = await axiosInstance.post(`/category`, payload)
+      console.log('API Response:', response.data)
 
       if (response.data?.status === 200) {
         const res = response.data.data
 
+        // Resolve parent category name from customerData
+        const parentCategoryData = customerData?.find(category => category.id === res.parent_category) || null
+
         const newCategory = {
           id: res._id,
           categoryName: res.category_name,
-          parentCategory: res.parent_category?.category_name || 'None',
-          parentCategoryId: res.parent_category?._id || null,
+          parentCategory: parentCategoryData?.categoryName || 'None',
+          parentCategoryId: res.parent_category || null,
           status: res.status.toString(),
           createdBy: res.created_by?.user_name || 'Unknown',
           createdDate: res.created_date
         }
 
-        setData(prev => [newCategory, ...(prev ?? [])])
+        setData(prev => [newCategory, ...(prev || [])])
         toast.success(response.data.message)
 
         resetForm()
         handleClose()
       } else {
-        toast.error('Category name already exists')
-        setApiError('Category name already exists')
+        const errorMsg = response.data.message || 'Category name already exists'
+        toast.error(errorMsg)
+        setApiError(errorMsg)
       }
     } catch (error) {
+      console.error('Error adding category:', error)
       const errorMsg = error.response?.data?.message || 'An error occurred while adding the category.'
       toast.error(errorMsg)
       setApiError(errorMsg)
@@ -78,7 +96,6 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
       setLoading(false)
     }
   }
-
   const handleReset = () => {
     handleClose()
     resetForm()
@@ -129,20 +146,17 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                   name='parentCategory'
                   control={control}
                   render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId='category-select'
-                      label='Parent Category'
-                      value={field.value || ''}
-                    >
+                    <Select {...field} labelId='category-select' label='Parent Category' value={field.value || ''}>
                       <MenuItem value='' disabled>
                         Select Parent Category
                       </MenuItem>
-                      {customerData?.filter(item => item.status === 'true').map(category => (
-                        <MenuItem key={category.id} value={category.id}>
-                          {category.categoryName}
-                        </MenuItem>
-                      ))}
+                      {customerData
+                        ?.filter(item => item.status === 'true')
+                        .map(category => (
+                          <MenuItem key={category.id} value={category.id}>
+                            {category.categoryName}
+                          </MenuItem>
+                        ))}
                     </Select>
                   )}
                 />
@@ -156,12 +170,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                   control={control}
                   rules={{ required: true }}
                   render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId='status-select'
-                      label='Status'
-                      value={field.value || ''}
-                    >
+                    <Select {...field} labelId='status-select' label='Status' value={field.value || ''}>
                       <MenuItem value='' disabled>
                         Select Status
                       </MenuItem>
@@ -170,9 +179,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                     </Select>
                   )}
                 />
-                {errors.status && (
-                  <FormHelperText>Status cannot be empty</FormHelperText>
-                )}
+                {errors.status && <FormHelperText>Status cannot be empty</FormHelperText>}
               </FormControl>
 
               {/* API Error Message */}

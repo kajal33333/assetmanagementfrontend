@@ -1,5 +1,6 @@
 
 
+
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -20,8 +21,22 @@ import {
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import axiosInstance from '@/utils/axiosinstance'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+
+const formatDate = dateString => {
+  if (!dateString) return 'N/A';
+  try {
+    const d = new Date(dateString);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  } catch (e) {
+    console.error('Error formatting date:', e);
+    return 'Invalid Date';
+  }
+}
 
 const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, categoryId }) => {
   const [loading, setLoading] = useState(false)
@@ -45,12 +60,10 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
       const department = customerData.find(item => item.id === categoryId)
       if (department) {
         const normalizedStatus = department.status === 'true' || department.status === true ? 'Active' : 'Inactive'
-
         setOriginalData({
           departmentName: department.departmentName,
           status: normalizedStatus
         })
-
         setValue('departmentName', department.departmentName)
         setValue('status', normalizedStatus)
       }
@@ -75,6 +88,8 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
       return
     }
 
+    if (loading) return; // Prevent multiple submissions
+
     setLoading(true)
 
     try {
@@ -83,24 +98,33 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
         status: data.status === 'Active'
       }
 
+      console.log('Payload sent to API:', payload)
       const response = await axiosInstance.put(`/dept/${categoryId}`, payload)
+      console.log('API Response:', response.data)
 
       if (response.data?.status === 200) {
+        const resData = response.data.data
         const updatedDepartment = {
-          id: response.data.data._id,
-          department: response.data.data.department,
-          status: response.data.data.status.toString(),
-          createdBy: response.data.data.created_by?.user_name || 'Unknown',
-          createdDate: response.data.data.created_date,
-          updatedDate: response.data.data.updated_date
+          id: resData._id,
+          departmentName: resData.department,
+          status: resData.status.toString(),
+          createdBy: resData.created_by?.user_name || 'Unknown',
+          createdDate: resData.created_date,
+          updatedDate: resData.updated_date,
+          formattedCreatedDate: formatDate(resData.created_date) // Add for table display
         }
 
-        setData(updatedDepartment)
+        setData(prev => {
+          const newData = prev.map(item => (item.id === updatedDepartment.id ? updatedDepartment : item))
+          console.log('Updated data:', newData)
+          return newData
+        })
+
         toast.success(response.data.message)
         resetForm()
         handleClose()
       } else {
-        toast.error(response.data.message)
+        toast.error(response.data.message || 'Failed to update department')
       }
     } catch (error) {
       console.error('Error updating department:', error)
@@ -183,8 +207,6 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
           </div>
         </PerfectScrollbar>
       </Drawer>
-
-    
     </>
   )
 }

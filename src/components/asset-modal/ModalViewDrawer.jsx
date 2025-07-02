@@ -1,4 +1,5 @@
 
+
 'use client'
 
 // React Imports
@@ -45,7 +46,7 @@ const AssetViewModalDrawer = ({ open, handleClose, customerData, categoryId }) =
             setFormData({
               modelName: model.model_name || 'N/A',
               brandName: model.brand?.name || 'N/A',
-              status: model.status ? 'Published' : 'Inactive',
+              status: model.status ? 'Active' : 'Inactive',
               createdBy: model.created_by?.user_name || 'Unknown',
               createdDate: model.created_date ? new Date(model.created_date).toISOString().split('T')[0] : 'N/A',
               updatedDate: model.updated_date ? new Date(model.updated_date).toISOString().split('T')[0] : 'N/A'
@@ -73,6 +74,16 @@ const AssetViewModalDrawer = ({ open, handleClose, customerData, categoryId }) =
     setFormData(initialData)
     handleClose()
   }
+
+  const formatDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+};
+
 
   return (
     <Drawer
@@ -103,13 +114,28 @@ const AssetViewModalDrawer = ({ open, handleClose, customerData, categoryId }) =
             <FormControl fullWidth>
               <InputLabel id='status-label'>Status</InputLabel>
               <Select labelId='status-label' id='status-select' value={formData.status} label='Status' disabled>
-                <MenuItem value='Published'>Publish</MenuItem>
+                <MenuItem value='Active'>Active</MenuItem>
                 <MenuItem value='Inactive'>Inactive</MenuItem>
               </Select>
             </FormControl>
             <TextField disabled id='created-by' label='Created By' value={formData.createdBy} fullWidth />
-            <TextField disabled id='created-date' label='Created Date' value={formData.createdDate} fullWidth />
-            <TextField disabled id='updated-date' label='Updated Date' value={formData.updatedDate} fullWidth />
+           <TextField
+  disabled
+  id="created-date"
+  label="Created Date"
+  value={formatDate(formData.createdDate)}
+  fullWidth
+/>
+
+<TextField
+  disabled
+  id="updated-date"
+  label="Updated Date"
+  value={formatDate(formData.updatedDate)}
+  fullWidth
+/>
+
+
           </div>
         </div>
       </PerfectScrollbar>

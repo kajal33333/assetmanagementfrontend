@@ -57,7 +57,7 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
             const model = modelResponse.data.data
             setValue('modelName', model.model_name || '')
             setValue('brandId', model.brand?._id || '')
-            setValue('status', model.status ? 'Published' : 'Inactive')
+            setValue('status', model.status ? 'Active' : 'Inactive')
           } else {
             toast.error('Failed to fetch model details')
             reset(initialData)
@@ -90,7 +90,7 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
     const payload = {
       model_name: data.modelName,
       brand: data.brandId,
-      status: data.status === 'Published'
+      status: data.status === 'Active'
     }
 
     try {
@@ -103,7 +103,7 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
           id: responseData._id || categoryId,
           modelName: responseData.model_name || data.modelName,
           brandName: brandObj?.name || responseData.brand?.name || 'N/A',
-          status: responseData.status != null ? responseData.status : data.status === 'Published',
+          status: responseData.status != null ? responseData.status : data.status === 'Active',
           createdBy: responseData.created_by?.user_name || 'Unknown',
           createdDate: responseData.created_date || new Date().toISOString()
         }
@@ -196,7 +196,7 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
                 <FormControl fullWidth error={Boolean(errors.status)}>
                   <InputLabel id='status-label'>Status</InputLabel>
                   <Select {...field} labelId='status-label' id='status-select' label='Status'>
-                    <MenuItem value='Published'>Publish</MenuItem>
+                    <MenuItem value='Active'>Active</MenuItem>
                     <MenuItem value='Inactive'>Inactive</MenuItem>
                   </Select>
                   {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}

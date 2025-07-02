@@ -1,4 +1,5 @@
 
+
 'use client'
 
 // React Imports
@@ -49,7 +50,7 @@ const LocationEditDrawer = ({ open, handleClose, setData, customerData, category
   } = useForm({
     defaultValues: initialData
   })
-  // const instance = axiosInstance()
+
   // Fetch parent locations
   useEffect(() => {
     const fetchParentLocations = async () => {
@@ -86,54 +87,53 @@ const LocationEditDrawer = ({ open, handleClose, setData, customerData, category
 
   // Fetch location details for editing
   useEffect(() => {
-  const fetchData = async () => {
-    if (!open) return;
+    const fetchData = async () => {
+      if (!open) return;
 
-    setIsFetching(true)
+      setIsFetching(true)
 
-    try {
-      // Fetch parent locations first
-      const parentRes = await axiosInstance.get('location/all')
-      if (parentRes.status === 200 && Array.isArray(parentRes.data?.data)) {
-        setParentLocations(parentRes.data.data)
-      } else {
-        toast.error('Failed to fetch parent locations')
-        return
-      }
-
-      // Then fetch location details
-      if (categoryId) {
-        const response = await axiosInstance.get(`location/${categoryId}`)
-        if (response.status === 200 && response.data?.data) {
-          const location = response.data.data
-          setValue('locationName', location.location || '')
-          setValue('parentLocationId', location.parent_location?._id || '')
-          setValue('status', location.status ? 'Active' : 'Inactive')
-          setValue(
-            'location_lat',
-            location.location_lat != null && !isNaN(location.location_lat) ? location.location_lat.toString() : ''
-          )
-          setValue(
-            'location_lng',
-            location.location_lng != null && !isNaN(location.location_lng) ? location.location_lng.toString() : ''
-          )
+      try {
+        // Fetch parent locations first
+        const parentRes = await axiosInstance.get('location/all')
+        if (parentRes.status === 200 && Array.isArray(parentRes.data?.data)) {
+          setParentLocations(parentRes.data.data)
         } else {
-          toast.error('Failed to fetch location details')
-          reset(initialData)
+          toast.error('Failed to fetch parent locations')
+          return
         }
+
+        // Then fetch location details
+        if (categoryId) {
+          const response = await axiosInstance.get(`location/${categoryId}`)
+          if (response.status === 200 && response.data?.data) {
+            const location = response.data.data
+            setValue('locationName', location.location || '')
+            setValue('parentLocationId', location.parent_location?._id || '')
+            setValue('status', location.status ? 'Active' : 'Inactive')
+            setValue(
+              'location_lat',
+              location.location_lat != null && !isNaN(location.location_lat) ? location.location_lat.toString() : ''
+            )
+            setValue(
+              'location_lng',
+              location.location_lng != null && !isNaN(location.location_lng) ? location.location_lng.toString() : ''
+            )
+          } else {
+            toast.error('Failed to fetch location details')
+            reset(initialData)
+          }
+        }
+      } catch (error) {
+        console.error('Error:', error)
+        toast.error('Something went wrong while fetching data')
+        reset(initialData)
+      } finally {
+        setIsFetching(false)
       }
-    } catch (error) {
-      console.error('Error:', error)
-      toast.error('Something went wrong while fetching data')
-      reset(initialData)
-    } finally {
-      setIsFetching(false)
     }
-  }
 
-  fetchData()
-}, [open, categoryId, setValue, reset])
-
+    fetchData()
+  }, [open, categoryId, setValue, reset])
 
   const onSubmit = async data => {
     if (!categoryId) {
@@ -151,10 +151,16 @@ const LocationEditDrawer = ({ open, handleClose, setData, customerData, category
     }
 
     setIsSubmitting(true)
+
+    // Define parentLocationObj before constructing payload
+    const parentLocationObj = data.parentLocationId
+      ? parentLocations.find(item => item._id === data.parentLocationId)
+      : null
+
     const payload = {
       location: data.locationName,
-    parentLocation: parentLocationObj?.location || responseData.parent_location?.location || 'None',
-          parentLocationId: data.parentLocationId || responseData.parent_location?._id || null,
+      parentLocation: parentLocationObj?.location || 'None',
+      parentLocationId: data.parentLocationId || null,
       status: data.status === 'Active',
       location_lat: parseFloat(data.location_lat) || 0,
       location_lng: parseFloat(data.location_lng) || 0
@@ -164,15 +170,11 @@ const LocationEditDrawer = ({ open, handleClose, setData, customerData, category
       const response = await axiosInstance.put(`location/${categoryId}`, payload)
       if (response.status === 200) {
         const responseData = response.data.data || response.data
-        const parentLocationObj = data.parentLocationId
-          ? parentLocations.find(item => item._id === data.parentLocationId)
-          : null
-
         const updatedLocation = {
           id: categoryId,
           locationName: responseData.location || data.locationName || 'N/A',
           parentLocation: parentLocationObj?.location || responseData.parent_location?.location || 'None',
-          parentLocationId: data.parentLocationId || responseData.parent_location?._id || null,
+         parentLocationId: data.parentLocationId || responseData.parent_location?._id || null,
           status: responseData.status != null ? (responseData.status ? 'Active' : 'Inactive') : data.status,
           createdBy:
             responseData.created_by?.user_name ||

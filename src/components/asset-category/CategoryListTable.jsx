@@ -270,7 +270,7 @@ const CategoryListTable = () => {
 
   return (
     <>
-      
+
 
       <Card className='flex flex-col'>
         <CardHeader title='Asset Category' />
@@ -332,12 +332,19 @@ const CategoryListTable = () => {
           />
         </div>
 
-        <AssetAddCustomerDrawer
+        {/* <AssetAddCustomerDrawer
           open={customerUserOpen}
           handleClose={() => setCustomerUserOpen(false)}
           setData={setData}
           customerData={data}
-        />
+        /> */}
+        <AssetAddCustomerDrawer
+  open={customerUserOpen}
+  handleClose={() => setCustomerUserOpen(false)}
+  setData={setData}
+  customerData={data}
+  fetchData={fetchData}
+/>
         <AssetEditCustomerDrawer
           open={categoryEditOpen}
           handleClose={() => setCategoryEditOpen(false)}

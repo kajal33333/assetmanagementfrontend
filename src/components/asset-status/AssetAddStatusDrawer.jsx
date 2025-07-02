@@ -1,4 +1,5 @@
 
+
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -14,10 +15,21 @@ import {
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import axiosInstance from '@/utils/axiosinstance'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
-const AssetAddStatusDrawer = ({ open, handleClose, setData, customerData, categoryId }) => {
+const formatDateToDDMMYYYY = (dateString) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return 'Invalid Date';
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+const AssetAddStatusDrawer = ({ open, handleClose, setData, customerData, categoryId, fetchData }) => {
   const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState(null)
 
@@ -46,69 +58,79 @@ const AssetAddStatusDrawer = ({ open, handleClose, setData, customerData, catego
 
   const onSubmit = async data => {
     if (!data.categoryName) {
-      setApiError('Status name is required.')
-      return
+      setApiError('Status name is required.');
+      toast.error('Status name is required.');
+      return;
     }
 
-    setLoading(true)
-    setApiError(null)
+    if (loading) return; // Prevent multiple submissions
+
+    setLoading(true);
+    setApiError(null);
 
     try {
       const payload = {
         status: data.categoryName
-      }
+      };
 
-      let response
+      console.log('Payload sent to API:', payload);
+      let response;
       if (categoryId) {
-        response = await axiosInstance.put(`/status/${categoryId}`, payload)
+        response = await axiosInstance.put(`/status/${categoryId}`, payload);
       } else {
-        response = await axiosInstance.post('/status', payload)
+        response = await axiosInstance.post('/status', payload);
       }
 
-      const resData = response.data?.data
+      console.log('API Response:', response.data);
+      const resData = response.data?.data;
 
-      if (response.status === 200 || response.data?.success) {
+      if (response.data?.status === 200) {
         const updatedStatus = {
           id: resData._id,
           categoryName: resData.status,
-          status: 'true',
+          parentCategory: 'None', // Align with StatusListTable, as API does not provide parent_category
+          parentCategoryId: null, // Align with StatusListTable
+          status: resData.status.toString(), // Use API response status
           createdBy: resData.created_by?.user_name || 'Unknown',
           createdDate: resData.created_date
             ? new Date(resData.created_date).toISOString()
-            : new Date().toISOString()
-        }
+            : new Date().toISOString(),
+          formattedCreatedDate: resData.created_date
+            ? formatDateToDDMMYYYY(resData.created_date)
+            : 'N/A'
+        };
 
-        // setData(prev =>
-        //   categoryId
-        //     ? prev.map(item => item.id === updatedStatus.id ? updatedStatus : item)
-        //     : [...prev, updatedStatus]
-        // )
-        setData(prev =>
-  categoryId
-    ? prev.map(item => item.id === updatedStatus.id ? updatedStatus : item)
-    : [updatedStatus, ...prev]
-)
+        setData(prev => {
+          const newData = categoryId
+            ? prev.map(item => (item.id === updatedStatus.id ? updatedStatus : item))
+            : [updatedStatus, ...prev];
+          console.log('Updated data:', newData);
+          return newData;
+        });
 
-
-        toast.success(categoryId ? 'Status updated successfully!' : 'Status added successfully!')
-        resetForm()
-        handleClose()
+        toast.success(categoryId ? 'Status updated successfully!' : 'Status added successfully!');
+        resetForm();
+        handleClose();
       } else {
-        toast.error(response.data.message)
+        const errorMsg = response.data?.message || 'Status already exists';
+        toast.error(errorMsg);
+        setApiError(errorMsg);
       }
     } catch (error) {
-      console.error('Error saving status:', error)
-      toast.error(error.response?.data?.message || 'status already exists')
+      console.error('Error saving status:', error);
+      const errorMsg = error.response?.data?.message || 'Status already exists';
+      toast.error(errorMsg);
+      setApiError(errorMsg);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleReset = () => {
-    resetForm()
-    setApiError(null)
-    handleClose()
-  }
+    resetForm();
+    setApiError(null);
+    handleClose();
+  };
 
   return (
     <>
@@ -170,10 +192,8 @@ const AssetAddStatusDrawer = ({ open, handleClose, setData, customerData, catego
           </div>
         </PerfectScrollbar>
       </Drawer>
-
-     
     </>
-  )
-}
+  );
+};
 
-export default AssetAddStatusDrawer
+export default AssetAddStatusDrawer;

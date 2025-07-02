@@ -1,10 +1,11 @@
-// 'use client'
+
+// 'use client';
 
 // // React Imports
-// import { useEffect, useMemo, useState, useCallback } from 'react'
+// import { useEffect, useMemo, useState, useCallback } from 'react';
 
 // // Next Imports
-// import { useParams, useSearchParams } from 'next/navigation'
+// import { useParams, useSearchParams } from 'next/navigation';
 
 // // MUI Imports
 // import {
@@ -20,77 +21,89 @@
 //   Typography,
 //   Divider,
 //   IconButton,
-//   CircularProgress
-// } from '@mui/material'
+//   CircularProgress,
+// } from '@mui/material';
 
 // // Third-party Imports
-// import { AgGridReact } from 'ag-grid-react'
-// import 'ag-grid-community/styles/ag-grid.css'
-// import 'ag-grid-community/styles/ag-theme-alpine.css'
-// import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
-// import { Trash2 } from 'lucide-react'
-// import axios from 'axios'
-// import { ToastContainer, toast } from 'react-toastify'
-// import 'react-toastify/dist/ReactToastify.css'
+// import { AgGridReact } from 'ag-grid-react';
+// import 'ag-grid-community/styles/ag-grid.css';
+// import 'ag-grid-community/styles/ag-theme-alpine.css';
+// import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+// import { Trash2 } from 'lucide-react';
+// import { ToastContainer, toast } from 'react-toastify';
+// import 'react-toastify/dist/ReactToastify.css';
+// import axiosInstance from '@/utils/axiosinstance';
 
 // // Component Imports
-// import AssetViewVendorDrawer from './VendorViewDrawer'
-// import AssetEditVendorDrawer from './VendorEditDrawer'
-// import AssetAddVendorDrawer from './VendorAddDrawer'
-// import VendorEditDrawer from './VendorEditDrawer'
-// import axiosInstance from '@/utils/axiosinstance'
-// import AgGridWrapper from '../agGrid/AgGridWrapper'
+// import AssetViewVendorDrawer from './VendorViewDrawer';
+// import VendorEditDrawer from './VendorEditDrawer';
+// import AssetAddVendorDrawer from './VendorAddDrawer';
+// import AgGridWrapper from '../agGrid/AgGridWrapper';
+// import PaginationComponent from '../pagination/pagination';
+// //import PaginationComponent from './PaginationComponent'; // Import the reusable PaginationComponent
 
 // // Register AG Grid Community Modules
-// ModuleRegistry.registerModules([AllCommunityModule])
+// ModuleRegistry.registerModules([AllCommunityModule]);
 
 // const productStatusObj = {
 //   true: { title: 'Active', color: 'success' },
-//   false: { title: 'Inactive', color: 'error' }
-// }
+//   false: { title: 'Inactive', color: 'error' },
+// };
 
 // const formatDate = isoString => {
-//   if (!isoString) return ''
-//   const date = new Date(isoString)
-//   const day = String(date.getDate()).padStart(2, '0')
-//   const month = String(date.getMonth() + 1).padStart(2, '0')
-//   const year = date.getFullYear()
-//   return `${day}-${month}-${year}`
-// }
+//   if (!isoString) return '';
+//   const date = new Date(isoString);
+//   const day = String(date.getDate()).padStart(2, '0');
+//   const month = String(date.getMonth() + 1).padStart(2, '0');
+//   const year = date.getFullYear();
+//   return `${day}-${month}-${year}`;
+// };
+
 // const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-//   const [value, setValue] = useState(initialValue)
+//   const [value, setValue] = useState(initialValue);
 
 //   useEffect(() => {
-//     setValue(initialValue)
-//   }, [initialValue])
+//     setValue(initialValue);
+//   }, [initialValue]);
 
 //   useEffect(() => {
 //     const timeout = setTimeout(() => {
-//       onChange(value)
-//     }, debounce)
+//       onChange(value);
+//     }, debounce);
 
-//     return () => clearTimeout(timeout)
-//   }, [value, onChange, debounce])
+//     return () => clearTimeout(timeout);
+//   }, [value, onChange, debounce]);
 
-//   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
-// }
+//   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />;
+// };
 
 // const VendorListTable = () => {
-//   const [data, setData] = useState([])
-//   const [filteredData, setFilteredData] = useState([])
-//   const [globalFilter, setGlobalFilter] = useState('')
-//   const [customerUserOpen, setCustomerUserOpen] = useState(false)
-//   const [categoryEditOpen, setCategoryEditOpen] = useState(false)
-//   const [categoryViewOpen, setCategoryViewOpen] = useState(false)
-//   const [openConfirm, setOpenConfirm] = useState(false)
-//   const [loading, setLoading] = useState(false)
-//   const [deleteLoading, setDeleteLoading] = useState(false)
-//   const [selectedRow, setSelectedRow] = useState(null)
+//   const defaultPageSize = parseInt(localStorage.getItem('vendorPageSize')) || 10;
+//   const { lang: locale } = useParams();
 
-//   const fetchData = useCallback(async () => {
+//   const [data, setData] = useState([]);
+//   const [filteredData, setFilteredData] = useState([]);
+//   const [globalFilter, setGlobalFilter] = useState('');
+//   const [customerUserOpen, setCustomerUserOpen] = useState(false);
+//   const [categoryEditOpen, setCategoryEditOpen] = useState(false);
+//   const [categoryViewOpen, setCategoryViewOpen] = useState(false);
+//   const [openConfirm, setOpenConfirm] = useState(false);
+//   const [loading, setLoading] = useState(false);
+//   const [deleteLoading, setDeleteLoading] = useState(false);
+//   const [selectedRow, setSelectedRow] = useState(null);
+//   const [pagination, setPagination] = useState({
+//     totalItems: 0,
+//     totalPages: 1,
+//     currentPage: 1,
+//     pageSize: defaultPageSize,
+//   });
+
+//   const fetchData = useCallback(async (page = 1, pageSize = pagination.pageSize) => {
 //     try {
-//       setLoading(true)
-//       const response = await axiosInstance.get('vendor/all')
+//       setLoading(true);
+//       const response = await axiosInstance.get('vendor/all', {
+//         params: { page, pageSize },
+//       });
 
 //       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
 //         const mappedData = response.data.data.map(item => ({
@@ -107,28 +120,37 @@
 //           country: item.country,
 //           status: item.status.toString(),
 //           createdBy: item.created_by?.user_name || 'Unknown',
-//           createdDate: item.created_date
-//         }))
+//           createdDate: item.created_date,
+//         }));
 
-//         setData(mappedData)
-//         setFilteredData(mappedData)
+//         setData(mappedData);
+//         setFilteredData(mappedData);
+
+//         if (response.data.pagination) {
+//           setPagination({
+//             totalItems: response.data.pagination.totalItems || 0,
+//             totalPages: response.data.pagination.totalPages || 1,
+//             currentPage: response.data.pagination.currentPage || 1,
+//             pageSize: response.data.pagination.pageSize || pageSize,
+//           });
+//         }
+//       } else {
+//         toast.error(response.data?.message || 'Failed to fetch vendor data.');
 //       }
 //     } catch (error) {
-//       console.error('Error fetching data:', error)
-//       toast.error('Error fetching vendor data')
+//       console.error('Error fetching data:', error);
+//       toast.error(error.response?.data?.message || 'Error fetching vendor data.');
 //     } finally {
-//       setLoading(false)
+//       setLoading(false);
 //     }
-//   }, [])
+//   }, [pagination.pageSize]);
 
 //   useEffect(() => {
-//     fetchData()
-//   }, [fetchData])
+//     fetchData(pagination.currentPage, pagination.pageSize);
+//   }, [fetchData, pagination.currentPage, pagination.pageSize]);
 
 //   const columnDefs = useMemo(
 //     () => [
-
-
 //       {
 //         headerName: 'Vendor Name',
 //         field: 'categoryName',
@@ -140,8 +162,8 @@
 //           display: 'flex',
 //           alignItems: 'center',
 //           paddingLeft: '10px',
-//           height: '100%'
-//         }
+//           height: '100%',
+//         },
 //       },
 //       {
 //         headerName: 'Vendor Code',
@@ -154,8 +176,8 @@
 //           display: 'flex',
 //           alignItems: 'center',
 //           paddingLeft: '10px',
-//           height: '100%'
-//         }
+//           height: '100%',
+//         },
 //       },
 //       {
 //         headerName: 'Status',
@@ -176,8 +198,8 @@
 //           display: 'flex',
 //           alignItems: 'center',
 //           paddingLeft: '10px',
-//           height: '100%'
-//         }
+//           height: '100%',
+//         },
 //       },
 //       {
 //         headerName: 'Created By',
@@ -190,8 +212,8 @@
 //           display: 'flex',
 //           alignItems: 'center',
 //           paddingLeft: '10px',
-//           height: '100%'
-//         }
+//           height: '100%',
+//         },
 //       },
 //       {
 //         headerName: 'Created Date',
@@ -205,10 +227,10 @@
 //           display: 'flex',
 //           alignItems: 'center',
 //           paddingLeft: '10px',
-//           height: '100%'
-//         }
+//           height: '100%',
+//         },
 //       },
-//         {
+//       {
 //         headerName: 'Actions',
 //         field: 'actions',
 //         width: 200,
@@ -219,8 +241,8 @@
 //             <IconButton
 //               size='small'
 //               onClick={() => {
-//                 setSelectedRow(params.data)
-//                 setCategoryEditOpen(true)
+//                 setSelectedRow(params.data);
+//                 setCategoryEditOpen(true);
 //               }}
 //             >
 //               <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
@@ -228,8 +250,8 @@
 //             <IconButton
 //               size='small'
 //               onClick={() => {
-//                 setSelectedRow(params.data)
-//                 setCategoryViewOpen(true)
+//                 setSelectedRow(params.data);
+//                 setCategoryViewOpen(true);
 //               }}
 //             >
 //               <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
@@ -237,47 +259,47 @@
 //             <IconButton
 //               size='small'
 //               onClick={() => {
-//                 setSelectedRow(params.data)
-//                 setOpenConfirm(true)
+//                 setSelectedRow(params.data);
+//                 setOpenConfirm(true);
 //               }}
 //             >
 //               <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
 //             </IconButton>
 //           </div>
 //         ),
-//         headerClass: 'header-spacing'
-//       }
+//         headerClass: 'header-spacing',
+//       },
 //     ],
 //     []
-//   )
+//   );
 
 //   const handleDeleteConfirm = useCallback(async () => {
-//     if (!selectedRow) return
+//     if (!selectedRow) return;
 
 //     try {
-//       setDeleteLoading(true)
-//       const response = await axiosInstance.delete(`vendor/${selectedRow.id}`)
+//       setDeleteLoading(true);
+//       const response = await axiosInstance.delete(`vendor/${selectedRow.id}`);
 
 //       if (response.data?.status === 200) {
-//         setData(prev => prev.filter(item => item.id !== selectedRow.id))
-//         setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
-//         toast.success(response.data.message)
+//         setData(prev => prev.filter(item => item.id !== selectedRow.id));
+//         setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id));
+//         toast.success(response.data.message || 'Vendor deleted successfully.');
 //       } else {
-//         toast.error(response.data?.message || 'Failed to delete vendor.')
+//         toast.error(response.data?.message || 'Failed to delete vendor.');
 //       }
 //     } catch (error) {
-//       console.error('Error deleting vendor:', error)
-//       toast.error(error.response?.data?.message || 'An error occurred during deletion.')
+//       console.error('Error deleting vendor:', error);
+//       toast.error(error.response?.data?.message || 'An error occurred during deletion.');
 //     } finally {
-//       setOpenConfirm(false)
-//       setSelectedRow(null)
-//       setDeleteLoading(false)
+//       setOpenConfirm(false);
+//       setSelectedRow(null);
+//       setDeleteLoading(false);
 //     }
-//   }, [selectedRow])
+//   }, [selectedRow]);
 
 //   const handleFilterChange = useCallback(
 //     value => {
-//       setGlobalFilter(value)
+//       setGlobalFilter(value);
 
 //       if (value) {
 //         const filtered = data.filter(
@@ -286,15 +308,15 @@
 //             item.parentCategory.toLowerCase().includes(value.toLowerCase()) ||
 //             item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
 //             new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
-//         )
+//         );
 
-//         setFilteredData(filtered)
+//         setFilteredData(filtered);
 //       } else {
-//         setFilteredData(data)
+//         setFilteredData(data);
 //       }
 //     },
 //     [data]
-//   )
+//   );
 
 //   const handleVendorUpdate = useCallback(updatedVendor => {
 //     const updatedItem = {
@@ -311,20 +333,33 @@
 //       country: updatedVendor.country,
 //       status: updatedVendor.status?.toString?.() || 'false',
 //       createdBy: updatedVendor.createdBy || 'Unknown',
-//       createdDate: updatedVendor.created_date || new Date().toISOString()
-//     }
+//       createdDate: updatedVendor.created_date || new Date().toISOString(),
+//     };
 
-//     setData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)))
-//     setFilteredData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)))
-//     toast.success('Vendor updated successfully.')
-//   }, [])
+//     setData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)));
+//     setFilteredData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)));
+//     toast.success('Vendor updated successfully.');
+//   }, []);
+
+//   const handlePageChange = useCallback((event, newPage) => {
+//     setPagination(prev => ({ ...prev, currentPage: newPage }));
+//   }, []);
+
+//   const handlePageSizeChange = useCallback(newSize => {
+//     setPagination(prev => ({
+//       ...prev,
+//       pageSize: newSize,
+//       currentPage: 1,
+//       totalPages: Math.ceil(prev.totalItems / newSize),
+//     }));
+//   }, []);
 
 //   if (loading) {
 //     return (
 //       <div className='flex justify-center items-center h-64'>
 //         <CircularProgress />
 //       </div>
-//     )
+//     );
 //   }
 
 //   return (
@@ -339,6 +374,8 @@
 //           padding-right: 12px !important;
 //         }
 //       `}</style>
+
+//       <ToastContainer position='top-right' autoClose={3000} hideProgressBar />
 
 //       <Card className='flex flex-col'>
 //         <div className='flex flex-col'>
@@ -363,9 +400,19 @@
 //             </div>
 //           </div>
 
-//          <div className='px-6'>
-//                    <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
-//                  </div>
+//           <div className='px-6'>
+//             <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
+//           </div>
+
+//           <PaginationComponent
+//             totalItems={pagination.totalItems}
+//             totalPages={pagination.totalPages}
+//             currentPage={pagination.currentPage}
+//             pageSize={pagination.pageSize}
+//             onPageChange={handlePageChange}
+//             onPageSizeChange={handlePageSizeChange}
+//             storageKey='vendorPageSize'
+//           />
 //         </div>
 
 //         <AssetAddVendorDrawer
@@ -401,23 +448,16 @@
 //             </Button>
 //           </DialogActions>
 //         </Dialog>
-
-//         <ToastContainer position='top-right' autoClose={3000} hideProgressBar />
 //       </Card>
 //     </>
-//   )
-// }
+//   );
+// };
 
-// export default VendorListTable
-'use client';
+// export default VendorListTable;
+'use client'
 
-// React Imports
-import { useEffect, useMemo, useState, useCallback } from 'react';
-
-// Next Imports
-import { useParams, useSearchParams } from 'next/navigation';
-
-// MUI Imports
+import { useEffect, useMemo, useState, useCallback } from 'react'
+import { useParams } from 'next/navigation'
 import {
   Card,
   CardHeader,
@@ -431,89 +471,87 @@ import {
   Typography,
   Divider,
   IconButton,
-  CircularProgress,
-} from '@mui/material';
+  CircularProgress
+} from '@mui/material'
+import { AgGridReact } from 'ag-grid-react'
+import 'ag-grid-community/styles/ag-grid.css'
+import 'ag-grid-community/styles/ag-theme-alpine.css'
+import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
+import { Trash2 } from 'lucide-react'
+import { toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+import axiosInstance from '@/utils/axiosinstance'
+import AssetViewVendorDrawer from './VendorViewDrawer'
+import VendorEditDrawer from './VendorEditDrawer'
+import AssetAddVendorDrawer from './VendorAddDrawer'
+import AgGridWrapper from '../agGrid/AgGridWrapper'
+import PaginationComponent from '../pagination/pagination'
 
-// Third-party Imports
-import { AgGridReact } from 'ag-grid-react';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
-import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import { Trash2 } from 'lucide-react';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import axiosInstance from '@/utils/axiosinstance';
-
-// Component Imports
-import AssetViewVendorDrawer from './VendorViewDrawer';
-import VendorEditDrawer from './VendorEditDrawer';
-import AssetAddVendorDrawer from './VendorAddDrawer';
-import AgGridWrapper from '../agGrid/AgGridWrapper';
-import PaginationComponent from '../pagination/pagination';
-//import PaginationComponent from './PaginationComponent'; // Import the reusable PaginationComponent
-
-// Register AG Grid Community Modules
-ModuleRegistry.registerModules([AllCommunityModule]);
+ModuleRegistry.registerModules([AllCommunityModule])
 
 const productStatusObj = {
   true: { title: 'Active', color: 'success' },
-  false: { title: 'Inactive', color: 'error' },
-};
+  false: { title: 'Inactive', color: 'error' }
+}
 
 const formatDate = isoString => {
-  if (!isoString) return '';
-  const date = new Date(isoString);
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}-${month}-${year}`;
-};
+  if (!isoString) return 'N/A'
+  try {
+    return new Date(isoString).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    }).split('/').join('-')
+  } catch (e) {
+    console.error('Error formatting date:', e)
+    return 'Invalid Date'
+  }
+}
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-  const [value, setValue] = useState(initialValue);
+  const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
-    setValue(initialValue);
-  }, [initialValue]);
+    setValue(initialValue)
+  }, [initialValue])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      onChange(value);
-    }, debounce);
+      onChange(value)
+    }, debounce)
+    return () => clearTimeout(timeout)
+  }, [value, onChange, debounce])
 
-    return () => clearTimeout(timeout);
-  }, [value, onChange, debounce]);
-
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />;
-};
+  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+}
 
 const VendorListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('vendorPageSize')) || 10;
-  const { lang: locale } = useParams();
+  const defaultPageSize = parseInt(localStorage.getItem('vendorPageSize')) || 10
+  const { lang: locale } = useParams()
 
-  const [data, setData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [customerUserOpen, setCustomerUserOpen] = useState(false);
-  const [categoryEditOpen, setCategoryEditOpen] = useState(false);
-  const [categoryViewOpen, setCategoryViewOpen] = useState(false);
-  const [openConfirm, setOpenConfirm] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [deleteLoading, setDeleteLoading] = useState(false);
-  const [selectedRow, setSelectedRow] = useState(null);
+  const [data, setData] = useState([])
+  const [filteredData, setFilteredData] = useState([])
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [customerUserOpen, setCustomerUserOpen] = useState(false)
+  const [categoryEditOpen, setCategoryEditOpen] = useState(false)
+  const [categoryViewOpen, setCategoryViewOpen] = useState(false)
+  const [openConfirm, setOpenConfirm] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [selectedRow, setSelectedRow] = useState(null)
   const [pagination, setPagination] = useState({
     totalItems: 0,
     totalPages: 1,
     currentPage: 1,
-    pageSize: defaultPageSize,
-  });
+    pageSize: defaultPageSize
+  })
 
   const fetchData = useCallback(async (page = 1, pageSize = pagination.pageSize) => {
     try {
-      setLoading(true);
+      setLoading(true)
       const response = await axiosInstance.get('vendor/all', {
-        params: { page, pageSize },
-      });
+        params: { page, pageSize }
+      })
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
         const mappedData = response.data.data.map(item => ({
@@ -528,36 +566,39 @@ const VendorListTable = () => {
           state: item.state,
           pincode: item.pincode,
           country: item.country,
+          reg_certificate: item.reg_certificate,
           status: item.status.toString(),
           createdBy: item.created_by?.user_name || 'Unknown',
           createdDate: item.created_date,
-        }));
+          updatedDate: item.updated_date,
+          formattedCreatedDate: formatDate(item.created_date)
+        }))
 
-        setData(mappedData);
-        setFilteredData(mappedData);
+        setData(mappedData)
+        setFilteredData(mappedData)
 
         if (response.data.pagination) {
           setPagination({
             totalItems: response.data.pagination.totalItems || 0,
             totalPages: response.data.pagination.totalPages || 1,
             currentPage: response.data.pagination.currentPage || 1,
-            pageSize: response.data.pagination.pageSize || pageSize,
-          });
+            pageSize: response.data.pagination.pageSize || pageSize
+          })
         }
       } else {
-        toast.error(response.data?.message || 'Failed to fetch vendor data.');
+        toast.error(response.data?.message || 'Failed to fetch vendor data.')
       }
     } catch (error) {
-      console.error('Error fetching data:', error);
-      toast.error(error.response?.data?.message || 'Error fetching vendor data.');
+      console.error('Error fetching data:', error)
+      toast.error(error.response?.data?.message || 'Error fetching vendor data.')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [pagination.pageSize]);
+  }, [pagination.pageSize])
 
   useEffect(() => {
-    fetchData(pagination.currentPage, pagination.pageSize);
-  }, [fetchData, pagination.currentPage, pagination.pageSize]);
+    fetchData(pagination.currentPage, pagination.pageSize)
+  }, [fetchData, pagination.currentPage, pagination.pageSize])
 
   const columnDefs = useMemo(
     () => [
@@ -572,8 +613,8 @@ const VendorListTable = () => {
           display: 'flex',
           alignItems: 'center',
           paddingLeft: '10px',
-          height: '100%',
-        },
+          height: '100%'
+        }
       },
       {
         headerName: 'Vendor Code',
@@ -586,8 +627,8 @@ const VendorListTable = () => {
           display: 'flex',
           alignItems: 'center',
           paddingLeft: '10px',
-          height: '100%',
-        },
+          height: '100%'
+        }
       },
       {
         headerName: 'Status',
@@ -608,8 +649,8 @@ const VendorListTable = () => {
           display: 'flex',
           alignItems: 'center',
           paddingLeft: '10px',
-          height: '100%',
-        },
+          height: '100%'
+        }
       },
       {
         headerName: 'Created By',
@@ -622,8 +663,8 @@ const VendorListTable = () => {
           display: 'flex',
           alignItems: 'center',
           paddingLeft: '10px',
-          height: '100%',
-        },
+          height: '100%'
+        }
       },
       {
         headerName: 'Created Date',
@@ -637,8 +678,8 @@ const VendorListTable = () => {
           display: 'flex',
           alignItems: 'center',
           paddingLeft: '10px',
-          height: '100%',
-        },
+          height: '100%'
+        }
       },
       {
         headerName: 'Actions',
@@ -651,8 +692,8 @@ const VendorListTable = () => {
             <IconButton
               size='small'
               onClick={() => {
-                setSelectedRow(params.data);
-                setCategoryEditOpen(true);
+                setSelectedRow(params.data)
+                setCategoryEditOpen(true)
               }}
             >
               <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
@@ -660,8 +701,8 @@ const VendorListTable = () => {
             <IconButton
               size='small'
               onClick={() => {
-                setSelectedRow(params.data);
-                setCategoryViewOpen(true);
+                setSelectedRow(params.data)
+                setCategoryViewOpen(true)
               }}
             >
               <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
@@ -669,107 +710,82 @@ const VendorListTable = () => {
             <IconButton
               size='small'
               onClick={() => {
-                setSelectedRow(params.data);
-                setOpenConfirm(true);
+                setSelectedRow(params.data)
+                setOpenConfirm(true)
               }}
             >
               <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
             </IconButton>
           </div>
         ),
-        headerClass: 'header-spacing',
-      },
+        headerClass: 'header-spacing'
+      }
     ],
     []
-  );
+  )
 
   const handleDeleteConfirm = useCallback(async () => {
-    if (!selectedRow) return;
+    if (!selectedRow) return
 
     try {
-      setDeleteLoading(true);
-      const response = await axiosInstance.delete(`vendor/${selectedRow.id}`);
+      setDeleteLoading(true)
+      const response = await axiosInstance.delete(`vendor/${selectedRow.id}`)
 
       if (response.data?.status === 200) {
-        setData(prev => prev.filter(item => item.id !== selectedRow.id));
-        setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id));
-        toast.success(response.data.message || 'Vendor deleted successfully.');
+        setData(prev => prev.filter(item => item.id !== selectedRow.id))
+        setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
+        toast.success(response.data.message || 'Vendor deleted successfully.')
       } else {
-        toast.error(response.data?.message || 'Failed to delete vendor.');
+        toast.error(response.data?.message || 'Failed to delete vendor.')
       }
     } catch (error) {
-      console.error('Error deleting vendor:', error);
-      toast.error(error.response?.data?.message || 'An error occurred during deletion.');
+      console.error('Error deleting vendor:', error)
+      toast.error(error.response?.data?.message || 'An error occurred during deletion.')
     } finally {
-      setOpenConfirm(false);
-      setSelectedRow(null);
-      setDeleteLoading(false);
+      setOpenConfirm(false)
+      setSelectedRow(null)
+      setDeleteLoading(false)
     }
-  }, [selectedRow]);
+  }, [selectedRow])
 
   const handleFilterChange = useCallback(
     value => {
-      setGlobalFilter(value);
-
+      setGlobalFilter(value)
       if (value) {
         const filtered = data.filter(
           item =>
             item.categoryName.toLowerCase().includes(value.toLowerCase()) ||
             item.parentCategory.toLowerCase().includes(value.toLowerCase()) ||
             item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
-            new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
-        );
-
-        setFilteredData(filtered);
+            formatDate(item.createdDate).toLowerCase().includes(value.toLowerCase())
+        )
+        setFilteredData(filtered)
       } else {
-        setFilteredData(data);
+        setFilteredData(data)
       }
     },
     [data]
-  );
-
-  const handleVendorUpdate = useCallback(updatedVendor => {
-    const updatedItem = {
-      id: updatedVendor.id,
-      categoryName: updatedVendor.vendor_name,
-      parentCategory: updatedVendor.vendor_code || 'None',
-      email: updatedVendor.email,
-      contact_person_name: updatedVendor.contact_person_name,
-      contact_person_mobile: updatedVendor.contact_person_mobile,
-      address: updatedVendor.address || '',
-      city: updatedVendor.city,
-      state: updatedVendor.state,
-      pincode: updatedVendor.pincode,
-      country: updatedVendor.country,
-      status: updatedVendor.status?.toString?.() || 'false',
-      createdBy: updatedVendor.createdBy || 'Unknown',
-      createdDate: updatedVendor.created_date || new Date().toISOString(),
-    };
-
-    setData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)));
-    setFilteredData(prev => prev.map(item => (item.id === updatedItem.id ? updatedItem : item)));
-    toast.success('Vendor updated successfully.');
-  }, []);
+  )
 
   const handlePageChange = useCallback((event, newPage) => {
-    setPagination(prev => ({ ...prev, currentPage: newPage }));
-  }, []);
+    setPagination(prev => ({ ...prev, currentPage: newPage }))
+  }, [])
 
   const handlePageSizeChange = useCallback(newSize => {
     setPagination(prev => ({
       ...prev,
       pageSize: newSize,
       currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize),
-    }));
-  }, []);
+      totalPages: Math.ceil(prev.totalItems / newSize)
+    }))
+  }, [])
 
   if (loading) {
     return (
       <div className='flex justify-center items-center h-64'>
         <CircularProgress />
       </div>
-    );
+    )
   }
 
   return (
@@ -784,8 +800,6 @@ const VendorListTable = () => {
           padding-right: 12px !important;
         }
       `}</style>
-
-      <ToastContainer position='top-right' autoClose={3000} hideProgressBar />
 
       <Card className='flex flex-col'>
         <div className='flex flex-col'>
@@ -835,7 +849,7 @@ const VendorListTable = () => {
         <VendorEditDrawer
           open={categoryEditOpen}
           handleClose={() => setCategoryEditOpen(false)}
-          setData={handleVendorUpdate}
+          setData={setData}
           vendorId={selectedRow?.id}
           vendorData={data}
         />
@@ -860,7 +874,7 @@ const VendorListTable = () => {
         </Dialog>
       </Card>
     </>
-  );
-};
+  )
+}
 
-export default VendorListTable;
+export default VendorListTable

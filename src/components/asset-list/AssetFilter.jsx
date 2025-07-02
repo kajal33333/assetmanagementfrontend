@@ -1,3 +1,6 @@
+
+
+
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -6,18 +9,19 @@ import { Button, CardContent, Grid, Modal, Box, Typography, TextField, MenuItem,
 import { FaFilter } from 'react-icons/fa'
 import { Ban, Columns4, ArrowLeftRight } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
+import { toast } from 'react-toastify'
 
-const AssetFilter = ({ onFilterApply, setData, productData }) => {
+const AssetFilter = ({ onFilterApply, setData, productData, selectedRows, appliedFilters,onTransfer }) => {
   const router = useRouter()
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [error, setError] = useState(null)
 
   const [filters, setFilters] = useState({
-    model: '',
-    category: '',
-    location: '',
-    status: '',
-    brand: ''
+    model: appliedFilters?.model || '',
+    category: appliedFilters?.category || '',
+    location: appliedFilters?.location || '',
+    status: appliedFilters?.status || '',
+    brand: appliedFilters?.brand || ''
   })
 
   const [filterOptions, setFilterOptions] = useState({
@@ -36,7 +40,6 @@ const AssetFilter = ({ onFilterApply, setData, productData }) => {
     brand: 'Brand'
   }
 
-  // Calculate the number of active filters
   const activeFilterCount = Object.values(filters).filter(value => value !== '').length
 
   useEffect(() => {
@@ -77,43 +80,22 @@ const AssetFilter = ({ onFilterApply, setData, productData }) => {
 
   const handleApplyFilter = async () => {
     try {
-      const activeFilters = Object.fromEntries(Object.entries(filters).filter(([_, value]) => value !== ''))
+      const activeFilters = Object.fromEntries(
+        Object.entries(filters).filter(([_, value]) => value !== '')
+      );
 
-      // Send POST request to apply filters
-      const response = await axiosInstance.post('/filter', activeFilters)
+       const response = await axiosInstance.post('/filter', activeFilters)
       if (response.data.status === 200) {
-        console.log('Filter applied successfully:', response.data)
-        const filterId = response.data.data._id
-
-        // Fetch filter details from /filter/all
-        const filterResponse = await axiosInstance.get('/filter/all')
-        if (filterResponse.data.status === 200) {
-          const savedFilter = filterResponse.data.data.find(f => f._id === filterId)
-          if (savedFilter) {
-            console.log('Saved Filter:', savedFilter)
-            const filterIds = {
-              category: savedFilter.category?._id || '',
-              location: savedFilter.location?._id || '',
-              status: savedFilter.status?._id || '',
-              brand: savedFilter.brand?._id || '',
-              model: savedFilter.model?._id || ''
-            }
-            onFilterApply(filterIds)
-            setIsFilterOpen(false)
-            setError(null)
-          } else {
-            throw new Error('Saved filter not found in /filter/all')
-          }
-        } else {
-          throw new Error(filterResponse.data.message || 'Failed to fetch filter details')
-        }
+        onFilterApply(activeFilters)
+        setIsFilterOpen(false)
+        setError(null)
       } else {
         throw new Error(response.data.message || 'Failed to apply filters')
       }
     } catch (error) {
       console.error('Error applying filters:', error)
       setError('Failed to apply filters. Falling back to direct filtering.')
-      onFilterApply(activeFilters)
+      onFilterApply(filters)
       setIsFilterOpen(false)
     }
   }
@@ -129,6 +111,15 @@ const AssetFilter = ({ onFilterApply, setData, productData }) => {
     onFilterApply({})
     setIsFilterOpen(false)
     setError(null)
+  }
+
+  const handleDiscardOrSell = () => {
+    if (selectedRows.length === 0) {
+      toast.error('Please select at least one asset to discard or sell.')
+      return
+    }
+    const selectedIds = selectedRows.map(row => row.id).join(',')
+    router.push(`/${router.query?.lang || 'en'}/asset-managements/asset-discard?ids=${selectedIds}`)
   }
 
   return (
@@ -157,7 +148,8 @@ const AssetFilter = ({ onFilterApply, setData, productData }) => {
                   variant='contained'
                   color='primary'
                   startIcon={<ArrowLeftRight size={18} />}
-                  onClick={() => router.push('/asset-managements/asset-transfer')}
+                  //onClick={() => router.push('/asset-managements/asset-transfer')}
+                   onClick={onTransfer}
                 >
                   Asset Transfer
                 </Button>
@@ -167,7 +159,7 @@ const AssetFilter = ({ onFilterApply, setData, productData }) => {
                   variant='contained'
                   color='primary'
                   startIcon={<Ban size={18} />}
-                  onClick={() => router.push('/asset-managements/asset-discard')}
+                  onClick={handleDiscardOrSell}
                 >
                   Discard or Sell
                 </Button>
@@ -268,3 +260,4 @@ const AssetFilter = ({ onFilterApply, setData, productData }) => {
 }
 
 export default AssetFilter
+
