@@ -317,6 +317,29 @@ const AssetListTable = () => {
     router.push(`/${locale}/asset-managements/asset-transfer?ids=${selectedIds}`)
   }
 
+  const handleSticker = async () => {
+    if (selectedRows.length === 0) {
+      toast.error('Please select at least one asset to generate stickers.')
+      return
+    }
+
+    try {
+      const selectedIds = selectedRows.map(row => row.id)
+      const response = await axiosInstance.post('/sticker', { asset: selectedIds })
+      if (response.data.status === 200) {
+        const stickerData = response.data.data // Array of sticker objects
+        console.log('Sticker Data:', stickerData)
+        toast.success('Stickers generated successfully.')
+        const selectedIdsQuery = selectedIds.join(',')
+        router.push(`/${locale}/asset-managements/genrate-sticker?ids=${selectedIdsQuery}`)
+      } else {
+        throw new Error(response.data.message || 'Failed to generate stickers')
+      }
+    } catch (err) {
+      console.error('Error generating stickers:', err)
+      toast.error('Error generating stickers. Please try again.')
+    }
+  }
   const handleFilterApply = useCallback(activeFilters => {
     setFilters(activeFilters)
   }, [])
@@ -345,6 +368,7 @@ const AssetListTable = () => {
     },
     [rowData]
   )
+
 
   const handleDeleteConfirm = async () => {
     try {
@@ -377,22 +401,7 @@ const AssetListTable = () => {
           </Alert>
         )}
         <div className='flex flex-col'>
-          {/* <AssetFilter
-            setData={setFilteredData}
-            productData={rowData}
-            onFilterApply={handleFilterApply}
-            appliedFilters={filters}
-            selectedRows={selectedRows}
-            onTransfer={handleTransfer}
-          /> */}
-          {/* <AssetFilter
-  setData={setFilteredData}
-  productData={rowData}
-  onFilterApply={handleFilterApply}
-  appliedFilters={filters}
-  selectedRows={selectedRows}
-  onTransfer={handleTransfer}
-/> */}
+
 <AssetFilter
   setData={setFilteredData}
   productData={rowData}
@@ -400,7 +409,8 @@ const AssetListTable = () => {
   appliedFilters={filters}
   selectedRows={selectedRows}
   onTransfer={handleTransfer}
-  
+  onSticker={handleSticker}
+
 />
           <Divider />
         </div>
@@ -433,7 +443,7 @@ const AssetListTable = () => {
               </Button>
             </div>
           </div>
-          <div className='px-6'>
+          <div >
             <AgGridWrapper
               rowData={filteredData}
               columnDefs={columnDefs}

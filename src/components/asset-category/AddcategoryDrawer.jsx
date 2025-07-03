@@ -194,6 +194,9 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                 <Button variant='contained' type='submit' disabled={loading}>
                   {loading ? <CircularProgress size={24} /> : 'Submit'}
                 </Button>
+                <Button variant='outlined' color='secondary' onClick={handleReset}>
+                                  Cancel
+                                </Button>
               </div>
             </form>
           </div>

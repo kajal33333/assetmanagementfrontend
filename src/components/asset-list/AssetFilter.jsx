@@ -11,7 +11,7 @@ import { Ban, Columns4, ArrowLeftRight } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
 import { toast } from 'react-toastify'
 
-const AssetFilter = ({ onFilterApply, setData, productData, selectedRows, appliedFilters,onTransfer }) => {
+const AssetFilter = ({ onFilterApply, setData, productData, selectedRows, appliedFilters,onTransfer,onSticker }) => {
   const router = useRouter()
   const [isFilterOpen, setIsFilterOpen] = useState(false)
   const [error, setError] = useState(null)
@@ -138,7 +138,8 @@ const AssetFilter = ({ onFilterApply, setData, productData, selectedRows, applie
                   variant='contained'
                   color='primary'
                   startIcon={<Columns4 size={18} />}
-                  onClick={() => router.push('/asset-managements/genrate-sticker')}
+                  onClick={onSticker}
+                  //onClick={() => router.push('/asset-managements/genrate-sticker')}
                 >
                   Generate Stickers
                 </Button>

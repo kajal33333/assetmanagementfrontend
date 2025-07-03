@@ -132,9 +132,9 @@ const StatusListTable = () => {
   const columnDefs = useMemo(
     () => [
       {
-        headerName: 'Status',
+        headerName: ' Transfer Status',
         field: 'categoryName',
-        width: 250,
+        width: 310,
         filter: 'agTextColumnFilter',
         cellStyle: {
           display: 'flex',
@@ -145,7 +145,7 @@ const StatusListTable = () => {
       {
         headerName: 'Created By',
         field: 'createdBy',
-        width: 250,
+        width: 310,
         filter: 'agTextColumnFilter',
         cellStyle: {
           display: 'flex',
@@ -156,7 +156,7 @@ const StatusListTable = () => {
       {
         headerName: 'Created Date',
         field: 'formattedCreatedDate',
-        width: 250,
+        width: 310,
         filter: 'agTextColumnFilter',
         cellStyle: {
           display: 'flex',
@@ -167,7 +167,7 @@ const StatusListTable = () => {
       {
         headerName: 'Actions',
         field: 'actions',
-        width: 200,
+        width: 280,
         sortable: false,
         filter: false,
         suppressMenu: true,

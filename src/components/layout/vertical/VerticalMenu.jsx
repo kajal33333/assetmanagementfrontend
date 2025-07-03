@@ -90,6 +90,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem> */}
            <MenuItem href={`/${locale}/asset-managements/add-asset`}>{dictionary['navigation'].addAsset}</MenuItem>
           <MenuItem href={`/${locale}/asset-managements/asset-list`}>{dictionary['navigation'].assetList}</MenuItem>
+           <MenuItem href={`/${locale}/asset-managements/transfer-approval`}>{dictionary['navigation'].transferApproval}</MenuItem>
         </SubMenu>
 
         {/* <SubMenu label={dictionary['navigation'].ticket} icon={<Ticket width={22} height={22} />}> */}

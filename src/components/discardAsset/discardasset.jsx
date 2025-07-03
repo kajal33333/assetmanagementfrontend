@@ -286,7 +286,7 @@ const AssetSellForm = () => {
                         <AppReactDatepicker
                           selected={formData.discardDate}
                           onChange={date => handleChange(idx, 'discardDate', date)}
-                          placeholderText='MM/DD/YYYY'
+                          placeholderText='DD/MM/YYYY'
                           customInput={<TextField fullWidth label='Discard Date' />}
                         />
                       </Grid>
@@ -331,15 +331,20 @@ const AssetSellForm = () => {
                         </FormControl>
                       </Grid>
 
-                      <Grid item xs={12} sm={4}>
-                        <Button variant='outlined' component='label' fullWidth>
-                          <CloudUpload className='text-gray-500' /> Attach File
-                          <input type='file' hidden onChange={e => handleFileChange(e, idx)} />
-                        </Button>
-                        {formData.file && (
-                          <Typography variant='body2' mt={1}>{formData.file.name}</Typography>
-                        )}
-                      </Grid>
+                       <Grid item xs={12} sm={4}>
+  <Button
+    variant='outlined'
+    component='label'
+    fullWidth
+    sx={{ height: '56px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+  >
+    <CloudUpload className='text-gray-500' /> Attach File
+    <input type='file' hidden onChange={e => handleFileChange(e, idx)} />
+  </Button>
+  {formData.file && (
+    <Typography variant='body2' mt={1}>{formData.file.name}</Typography>
+  )}
+</Grid>
                     </Grid>
                   </CardContent>
                   <Divider />

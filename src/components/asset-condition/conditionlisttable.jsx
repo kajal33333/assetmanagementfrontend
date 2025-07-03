@@ -147,25 +147,28 @@ const ConditionListTable = () => {
 
   const columnDefs = useMemo(
     () => [
-      {
-        headerName: 'Condition Name',
-        field: 'conditionName',
-        width: 200,
-        filter: 'agTextColumnFilter',
-        filterParams: {
-          filterOptions: ['contains', 'startsWith', 'endsWith'],
-          suppressAndOrCondition: true,
-        },
-        cellRenderer: params => (
-          <Typography sx={{ color: '#000000', fontWeight: 500 }}>{params.data.conditionName}</Typography>
-        ),
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
-      },
+     {
+  headerName: 'Condition Name',
+  field: 'conditionName',
+  width: 200,
+  filter: 'agTextColumnFilter',
+  filterParams: {
+    filterOptions: ['contains', 'startsWith', 'endsWith'],
+    suppressAndOrCondition: true,
+  },
+  cellRenderer: params => params.data.conditionName,
+  headerClass: 'header-spacing',
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.8125rem', // same as MUI Typography body2
+    fontWeight: 400,
+    color: '#000000',
+  },
+},
+
+
       {
         headerName: 'Status',
         field: 'status',
@@ -277,7 +280,7 @@ const ConditionListTable = () => {
       setDeleteLoading(true);
       const response = await axiosInstance.delete(`condition/${selectedRow.id}`);
 
-      if (response.status === 200) {
+      if (response.data.status === 200) {
         fetchData(pagination.currentPage, pagination.pageSize);
         toast.success(response.data.message || 'Condition deleted successfully');
       } else {

@@ -32,7 +32,7 @@ import 'ag-grid-community/styles/ag-theme-alpine.css';
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { Trash2 } from 'lucide-react';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+
 import axiosInstance from '@/utils/axiosinstance';
 
 // Component Imports
@@ -150,12 +150,16 @@ const ModalListTable = () => {
   const handleDeleteConfirm = useCallback(async () => {
     try {
       const response = await axiosInstance.delete(`model/${selectedRowId}`);
-      if (response.status === 200 || response.status === 204) {
-        setData(prevData => prevData.filter(item => item.id !== selectedRowId));
-        setFilteredData(prevData => prevData.filter(item => item.id !== selectedRowId));
-        toast.success('Model deleted successfully');
+      if (response.data.status === 200 || response.status === 204) {
+        // setData(prevData => prevData.filter(item => item.id !== selectedRowId));
+        // setFilteredData(prevData => prevData.filter(item => item.id !== selectedRowId));
+
+        toast.success(response.data.message,'Model deleted successfully');
+
       } else {
-        toast.error('Failed to delete model');
+
+        toast.error(response.data.message,'Failed to delete model');
+
       }
     } catch (error) {
       console.error('Error deleting model:', error);
@@ -188,45 +192,48 @@ const ModalListTable = () => {
   const columnDefs = useMemo(
     () => [
       {
-        headerName: 'Model Name',
-        field: 'modelName',
-        width: 250,
-        filter: 'agTextColumnFilter',
-        filterParams: {
-          filterOptions: ['contains', 'startsWith', 'endsWith'],
-          suppressAndOrCondition: true,
-        },
-        cellRenderer: params => (
-          <div className='flex items-center gap-3'>
-            <Typography className='font-medium' color='#000000'>
-              {params.data.modelName}
-            </Typography>
-          </div>
-        ),
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
-      },
+  headerName: 'Model Name',
+  field: 'modelName',
+  width: 250,
+  filter: 'agTextColumnFilter',
+  filterParams: {
+    filterOptions: ['contains', 'startsWith', 'endsWith'],
+    suppressAndOrCondition: true,
+  },
+  cellRenderer: params => (
+    <Typography sx={{ fontSize: '0.8125rem', fontWeight: 400, color: '#000000' }}>
+      {params.data.modelName}
+    </Typography>
+  ),
+  headerClass: 'header-spacing',
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+  },
+},
       {
-        headerName: 'Brand',
-        field: 'brandName',
-        width: 230,
-        filter: 'agTextColumnFilter',
-        filterParams: {
-          filterOptions: ['contains', 'startsWith', 'endsWith'],
-          suppressAndOrCondition: true,
-        },
-        cellRenderer: params => <Typography color='#000000'>{params.data.brandName}</Typography>,
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
-      },
+  headerName: 'Brand',
+  field: 'brandName',
+  width: 230,
+  filter: 'agTextColumnFilter',
+  filterParams: {
+    filterOptions: ['contains', 'startsWith', 'endsWith'],
+    suppressAndOrCondition: true,
+  },
+  cellRenderer: params => (
+    <Typography sx={{ fontSize: '0.8125rem', fontWeight: 400, color: '#000000' }}>
+      {params.data.brandName}
+    </Typography>
+  ),
+  headerClass: 'header-spacing',
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+  },
+},
+
       {
         headerName: 'Status',
         field: 'status',
@@ -251,34 +258,39 @@ const ModalListTable = () => {
           padding: '0 10px',
         },
       },
-      {
-        headerName: 'Created Date',
-        field: 'createdDate',
-        width: 230,
-        filter: 'agDateColumnFilter',
-        filterParams: {
-          comparator: (filterLocalDateAtMidnight, cellValue) => {
-            const cellDate = new Date(cellValue);
-            const filterDate = new Date(filterLocalDateAtMidnight);
-            return cellDate.setHours(0, 0, 0, 0) - filterDate.setHours(0, 0, 0, 0);
-          },
-          browserDatePicker: true,
-        },
-        cellRenderer: params => {
-          const date = new Date(params.data.createdDate);
-          const day = ('0' + date.getDate()).slice(-2);
-          const month = ('0' + (date.getMonth() + 1)).slice(-2);
-          const year = date.getFullYear();
-          const formattedDate = `${day}-${month}-${year}`;
-          return <Typography color='#000000'>{formattedDate}</Typography>;
-        },
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
-      },
+    {
+  headerName: 'Created Date',
+  field: 'createdDate',
+  width: 230,
+  filter: 'agDateColumnFilter',
+  filterParams: {
+    comparator: (filterLocalDateAtMidnight, cellValue) => {
+      const cellDate = new Date(cellValue);
+      const filterDate = new Date(filterLocalDateAtMidnight);
+      return cellDate.setHours(0, 0, 0, 0) - filterDate.setHours(0, 0, 0, 0);
+    },
+    browserDatePicker: true,
+  },
+  cellRenderer: params => {
+    const date = new Date(params.data.createdDate);
+    const day = ('0' + date.getDate()).slice(-2);
+    const month = ('0' + (date.getMonth() + 1)).slice(-2);
+    const year = date.getFullYear();
+    const formattedDate = `${day}-${month}-${year}`;
+    return (
+      <Typography sx={{ fontSize: '0.8125rem', fontWeight: 400, color: '#000000' }}>
+        {formattedDate}
+      </Typography>
+    );
+  },
+  headerClass: 'header-spacing',
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+  },
+},
+
       {
         headerName: 'Actions',
         field: 'actions',
@@ -351,7 +363,7 @@ const ModalListTable = () => {
 
   return (
     <>
-      <ToastContainer />
+
       <Card className='flex flex-col'>
         <div className='flex flex-col'>
           <CardHeader title='Asset Model' />

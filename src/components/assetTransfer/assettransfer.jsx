@@ -1,65 +1,96 @@
-
-
-
-
 'use client'
 
-import { useState, useEffect, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import axiosInstance from '@/utils/axiosinstance';
-import { CloudUpload } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import axiosInstance from '@/utils/axiosinstance'
+import { CloudUpload } from 'lucide-react'
 import {
-  Card, Grid, Divider, Button, Select, MenuItem, TextField, Typography,
-  CardContent, CardActions, FormControl, InputLabel, Chip
-} from '@mui/material';
-import { toast } from 'react-toastify';
-import AgGridWrapper from '../agGrid/AgGridWrapper';
+  Card,
+  Grid,
+  Divider,
+  Button,
+  Select,
+  MenuItem,
+  TextField,
+  Typography,
+  CardContent,
+  CardActions,
+  FormControl,
+  InputLabel,
+  Chip
+} from '@mui/material'
+import { toast } from 'react-toastify'
+import AgGridWrapper from '../agGrid/AgGridWrapper'
 
 const TransferAsset = () => {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const router = useRouter()
+  const searchParams = useSearchParams()
 
-  // Memoize assetIds to prevent unnecessary re-renders
   const assetIds = useMemo(() => {
-    const ids = searchParams.get('ids')?.split(',').filter(id => id) || [];
-    return ids;
-  }, [searchParams]);
+    const ids =
+      searchParams
+        .get('ids')
+        ?.split(',')
+        .filter(id => id) || []
+    return ids
+  }, [searchParams])
 
-  const [assetsData, setAssetsData] = useState([]);
-  const [statusOptions, setStatusOptions] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [assetsData, setAssetsData] = useState([])
+  const [statusOptions, setStatusOptions] = useState([])
+  const [locationOptions, setLocationOptions] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
   const [formData, setFormData] = useState({
     newLocation: '',
     transferStatus: '',
     remarks: '',
     file: null
-  });
+  })
 
-  // Fetch status options from API
   useEffect(() => {
     const fetchStatusOptions = async () => {
       try {
-        const response = await axiosInstance.get('/status/all');
+        const response = await axiosInstance.get('/status/all')
         if (response.data?.status === 200 && Array.isArray(response.data.data)) {
-          setStatusOptions(response.data.data.map(status => ({
-            id: status._id,
-            name: status.status
-          })));
+          setStatusOptions(
+            response.data.data.map(status => ({
+              id: status._id,
+              name: status.status
+            }))
+          )
         } else {
-          toast.error('Failed to fetch status options.');
+          toast.error('Failed to fetch status options.')
         }
       } catch (err) {
-        console.error('Error fetching status options:', err);
-        toast.error(err.message || 'Error loading status options.');
+        console.error('Error fetching status options:', err)
+        toast.error(err.message || 'Error loading status options.')
       }
-    };
+    }
 
-    fetchStatusOptions();
-  }, []);
+    const fetchLocationOptions = async () => {
+      try {
+        const response = await axiosInstance.get('/location/all')
+        if (response.data?.status === 200 && Array.isArray(response.data.data)) {
+          setLocationOptions(
+            response.data.data.map(loc => ({
+              id: loc._id,
+              name: loc.location // ✅ FIXED HERE
+            }))
+          )
+        } else {
+          toast.error('Failed to fetch location options.')
+        }
+      } catch (err) {
+        console.error('Error fetching location options:', err)
+        toast.error(err.message || 'Error loading location options.')
+      }
+    }
 
-  // Define AG Grid column definitions (same as AssetListTable, excluding Actions and Select)
+    fetchStatusOptions()
+    fetchLocationOptions()
+  }, [])
+
   const columnDefs = useMemo(
     () => [
       {
@@ -78,10 +109,10 @@ const TransferAsset = () => {
                   borderRadius: '4px'
                 }}
                 onError={e => {
-                  e.target.onerror = null;
-                  e.target.src = '/images/placeholder.png';
-                  e.target.style.objectFit = 'contain';
-                  e.target.style.padding = '8px';
+                  e.target.onerror = null
+                  e.target.src = '/images/placeholder.png'
+                  e.target.style.objectFit = 'contain'
+                  e.target.style.padding = '8px'
                 }}
               />
             </div>
@@ -166,18 +197,15 @@ const TransferAsset = () => {
       }
     ],
     []
-  );
+  )
 
-  // Fetch asset data for multiple asset IDs using POST to asset/fetch
   useEffect(() => {
     if (assetIds.length > 0) {
       const fetchAssetsData = async () => {
-        setLoading(true);
-        setError(null);
+        setLoading(true)
+        setError(null)
         try {
-          console.log('Fetching assets for IDs:', assetIds);
-          const response = await axiosInstance.post('/asset/fetch', { ids: assetIds });
-
+          const response = await axiosInstance.post('/asset/fetch', { ids: assetIds })
           if (response.data?.status === 200 && Array.isArray(response.data.data)) {
             const assets = response.data.data.map(assetData => ({
               id: assetData._id,
@@ -195,64 +223,59 @@ const TransferAsset = () => {
               model: assetData.model?.model_name || 'N/A',
               modelId: assetData.model?._id || null,
               CreatedDate: new Date(assetData.created_date).toLocaleDateString()
-            }));
-
+            }))
             if (assets.length === 0) {
-              throw new Error('No valid assets found for the provided IDs');
+              throw new Error('No valid assets found for the provided IDs')
             }
-            setAssetsData(assets);
+            setAssetsData(assets)
           } else {
-            throw new Error(response.data?.message || 'Failed to fetch assets');
+            throw new Error(response.data?.message || 'Failed to fetch assets')
           }
         } catch (err) {
-          console.error('Error fetching assets:', err);
-          setError(err.message || 'Error loading asset data');
-          setAssetsData([]);
+          console.error('Error fetching assets:', err)
+          setError(err.message || 'Error loading asset data')
+          setAssetsData([])
         } finally {
-          setLoading(false);
+          setLoading(false)
         }
-      };
-
-      fetchAssetsData();
+      }
+      fetchAssetsData()
     } else {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [assetIds]);
+  }, [assetIds])
 
-  const handleFileChange = (e) => {
+  const handleFileChange = e => {
     if (e.target.files?.length > 0) {
-      setFormData({ ...formData, file: e.target.files[0] });
+      setFormData({ ...formData, file: e.target.files[0] })
     }
-  };
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async e => {
+    e.preventDefault()
     try {
-      const formPayload = new FormData();
-      formPayload.append('new_location', formData.newLocation);
-      formPayload.append('transfer_status', formData.transferStatus);
-      formPayload.append('remark', formData.remarks);
-      if (formData.file) formPayload.append('file', formData.file);
-      // Append asset IDs as an array
-      assetIds.forEach(id => formPayload.append('asset[]', id));
+      const formPayload = new FormData()
+      formPayload.append('new_location', formData.newLocation)
+      formPayload.append('transfer_status', formData.transferStatus)
+      formPayload.append('approval_remark', formData.remarks)
+      if (formData.file) formPayload.append('file', formData.file)
+      assetIds.forEach(id => formPayload.append('asset[]', id))
 
-      const response = await axiosInstance.post(
-        '/transfer',
-        formPayload,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
+      const response = await axiosInstance.post('/transfer', formPayload, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
 
       if (response.data?.status === 200) {
-        toast.success('Assets transferred successfully');
-        router.push('/asset-managements/asset-list');
+        toast.success('Assets transferred successfully')
+        router.push('/asset-managements/asset-list')
       } else {
-        throw new Error(response.data?.message || 'Transfer failed');
+        throw new Error(response.data?.message || 'Transfer failed')
       }
     } catch (err) {
-      console.error('Transfer error:', err);
-      setError(err.message || 'Error transferring assets');
+      console.error('Transfer error:', err)
+      setError(err.message || 'Error transferring assets')
     }
-  };
+  }
 
   if (loading) {
     return (
@@ -261,7 +284,7 @@ const TransferAsset = () => {
           Loading asset data...
         </Typography>
       </Card>
-    );
+    )
   }
 
   if (error) {
@@ -271,7 +294,7 @@ const TransferAsset = () => {
           {error}
         </Typography>
       </Card>
-    );
+    )
   }
 
   if (assetIds.length === 0) {
@@ -281,7 +304,7 @@ const TransferAsset = () => {
           Please select at least one asset to transfer
         </Typography>
       </Card>
-    );
+    )
   }
 
   return (
@@ -297,7 +320,6 @@ const TransferAsset = () => {
         <Typography variant='body2' fontWeight={600} mb={3}>
           Selected Assets
         </Typography>
-
         <div className='px-6'>
           <AgGridWrapper rowData={assetsData} columnDefs={columnDefs} />
         </div>
@@ -312,22 +334,28 @@ const TransferAsset = () => {
           </Typography>
           <Grid container spacing={3}>
             <Grid item xs={12} sm={4}>
-              <TextField
-                fullWidth
-                label='New Location'
-                value={formData.newLocation}
-                onChange={(e) => setFormData({ ...formData, newLocation: e.target.value })}
-                required
-              />
+              <FormControl fullWidth required>
+                <InputLabel>New Location</InputLabel>
+                <Select
+                  label='New Location'
+                  value={formData.newLocation}
+                  onChange={e => setFormData({ ...formData, newLocation: e.target.value })}
+                >
+                  {locationOptions.map(loc => (
+                    <MenuItem key={loc.id} value={loc.id}>
+                      {loc.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
             </Grid>
             <Grid item xs={12} sm={4}>
-              <FormControl fullWidth>
+              <FormControl fullWidth required>
                 <InputLabel>Status</InputLabel>
                 <Select
                   label='Status'
                   value={formData.transferStatus}
-                  onChange={(e) => setFormData({ ...formData, transferStatus: e.target.value })}
-                  required
+                  onChange={e => setFormData({ ...formData, transferStatus: e.target.value })}
                 >
                   {statusOptions.map(status => (
                     <MenuItem key={status.id} value={status.id}>
@@ -342,16 +370,11 @@ const TransferAsset = () => {
                 fullWidth
                 label='Remarks'
                 value={formData.remarks}
-                onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
+                onChange={e => setFormData({ ...formData, remarks: e.target.value })}
               />
             </Grid>
             <Grid item xs={12} sm={4}>
-              <Button
-                variant='outlined'
-                component='label'
-                fullWidth
-                startIcon={<CloudUpload />}
-              >
+              <Button variant='outlined' component='label' fullWidth startIcon={<CloudUpload />}>
                 Attach File
                 <input type='file' hidden onChange={handleFileChange} />
               </Button>
@@ -375,7 +398,7 @@ const TransferAsset = () => {
         </CardActions>
       </form>
     </Card>
-  );
-};
+  )
+}
 
-export default TransferAsset;
+export default TransferAsset
