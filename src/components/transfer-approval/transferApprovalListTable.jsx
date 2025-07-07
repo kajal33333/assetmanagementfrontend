@@ -1,7 +1,8 @@
+
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useRouter } from 'next/navigation' // For client-side navigation
+import { useRouter } from 'next/navigation'
 import {
   Card,
   CardHeader,
@@ -17,8 +18,7 @@ import {
 } from '@mui/material'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-
-import axiosInstance from '@/utils/axiosinstance' // Adjust path as needed
+import axiosInstance from '@/utils/axiosinstance'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 
 const productStatusObj = {
@@ -28,9 +28,9 @@ const productStatusObj = {
   done: { title: 'Done', color: 'success' },
   active: { title: 'Active', color: 'success' },
   shipped: { title: 'Shipped', color: 'info' },
-  false: { title: 'Inactive', color: 'error' }
+  false: { title: 'Inactive', color: 'error' },
+  pending: { title: 'Pending', color: 'warning' }
 }
-
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -45,7 +45,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const TransferApprovalListTable = () => {
-  const router = useRouter() // Initialize router for navigation
+  const router = useRouter()
   const defaultPageSize = parseInt(localStorage.getItem('categoryPageSize')) || 10
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -59,6 +59,16 @@ const TransferApprovalListTable = () => {
   })
   const [gridRef, setGridRef] = useState(null)
 
+  const getStatusColor = status => {
+    const s = status?.toLowerCase()
+    if (s.includes('pending')) return 'warning'
+    if (s.includes('approved')) return 'success'
+    if (s.includes('rejected')) return 'error'
+    if (s.includes('done')) return 'success'
+    if (s.includes('active')) return 'info'
+    return 'default'
+  }
+
   const fetchData = async (page = 1, pageSize = pagination.pageSize) => {
     try {
       setLoading(true)
@@ -68,21 +78,14 @@ const TransferApprovalListTable = () => {
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
         const mappedData = response.data.data.slice(0, pageSize).map(item => ({
-          id: item._id?.toString() || `temp-${Math.random()}`, // Fallback ID
+          id: item._id?.toString() || `temp-${Math.random()}`,
+          assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
           assetName: item.asset?.map(asset => asset.asset_name).join(', ') || 'None',
           newLocation: item.new_location?.location || 'None',
-           remarks: item.remark || item.transfer_remark || 'None',
-        // status: item.transfer_status?.status?.toLowerCase() || 'pending',
-status: item.transfer_status?.status?.toLowerCase() || 'pending',
-
+          remarks: item.remark || item.transfer_remark || 'None',
+          status: item.transfer_status?.status?.toLowerCase() || 'pending',
           createdDate: item.created_date || new Date().toISOString()
         }))
-
-        if (mappedData.length === 0) {
-          toast.info('No transfer data available.')
-        } else {
-          console.log('Mapped Data:', mappedData)
-        }
 
         setData(mappedData)
         setFilteredData(mappedData)
@@ -95,23 +98,13 @@ status: item.transfer_status?.status?.toLowerCase() || 'pending',
             currentPage: page,
             pageSize
           }))
-        } else {
-          setPagination(prev => ({
-            ...prev,
-            totalItems: mappedData.length,
-            totalPages: Math.ceil(mappedData.length / pageSize) || 1,
-            currentPage: page,
-            pageSize
-          }))
         }
       } else {
-        console.error('Unexpected response:', response.data)
         toast.error(response.data.message || 'Failed to fetch transfer data.')
         setData([])
         setFilteredData([])
       }
     } catch (error) {
-      console.error('Fetch error:', error)
       toast.error(error.response?.data?.message || 'Error fetching transfer data.')
       setData([])
       setFilteredData([])
@@ -124,66 +117,78 @@ status: item.transfer_status?.status?.toLowerCase() || 'pending',
     fetchData(pagination.currentPage, pagination.pageSize)
   }, [pagination.currentPage, pagination.pageSize])
 
-  const columnDefs = useMemo(
-    () => [
-      {
-        headerName: 'Asset Name',
-        field: 'assetName',
-        width: 250,
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-      },
-      {
-        headerName: 'New Location',
-        field: 'newLocation',
-        width: 250,
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-      },
-      {
-        headerName: 'Remarks',
-        field: 'remarks',
-        width: 250,
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-      },
-      {
-        headerName: 'Status',
-        field: 'status',
-        width: 250,
-        filter: 'agTextColumnFilter',
-        cellRenderer: params => (
-          <Chip
-            label={productStatusObj[params.data.status]?.title || 'Pending'}
-            variant='tonal'
-            color={productStatusObj[params.data.status]?.color || 'warning'}
+  useEffect(() => {
+    const shouldReload = localStorage.getItem('reloadTransferList')
+    if (shouldReload) {
+      localStorage.removeItem('reloadTransferList')
+      fetchData(pagination.currentPage, pagination.pageSize)
+    }
+  }, [])
+
+  const columnDefs = useMemo(() => [
+    {
+      headerName: 'Asset Code',
+      field: 'assetCode',
+      width: 200,
+      filter: 'agTextColumnFilter',
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+    },
+    {
+      headerName: 'Asset Name',
+      field: 'assetName',
+      width: 250,
+      filter: 'agTextColumnFilter',
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+    },
+    {
+      headerName: 'New Location',
+      field: 'newLocation',
+      width: 250,
+      filter: 'agTextColumnFilter',
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+    },
+    {
+      headerName: 'Remarks',
+      field: 'remarks',
+      width: 250,
+      filter: 'agTextColumnFilter',
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+    },
+    {
+      headerName: 'Status',
+      field: 'status',
+      width: 250,
+      filter: 'agTextColumnFilter',
+      cellRenderer: params => (
+        <Chip
+          label={params.data.status || 'Pending'}
+          variant='tonal'
+          color={getStatusColor(params.data.status)}
+          size='small'
+        />
+      ),
+      cellStyle: { display: 'flex', alignItems: 'center' }
+    },
+    {
+      headerName: 'Actions',
+      field: 'actions',
+      width: 210,
+      sortable: false,
+      filter: false,
+      cellRenderer: params => (
+        <div className='flex items-center gap-1 h-full'>
+          <IconButton
             size='small'
-          />
-        ),
-        cellStyle: { display: 'flex', alignItems: 'center' }
-      },
-      {
-        headerName: 'Actions',
-        field: 'actions',
-        width: 210,
-        sortable: false,
-        filter: false,
-        cellRenderer: params => (
-          <div className='flex items-center gap-1 h-full'>
-            <IconButton
-              size='small'
-              onClick={() => {
-                router.push(`/asset-managements/view-transferapproval/${params.data.id}`) // Navigate to detail page
-              }}
-            >
-              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-            </IconButton>
-          </div>
-        )
-      }
-    ],
-    []
-  )
+            onClick={() => {
+              router.push(`/asset-managements/view-transferapproval/${params.data.id}`)
+            }}
+          >
+            <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+          </IconButton>
+        </div>
+      )
+    }
+  ], [])
 
   const handlePageChange = (event, newPage) => {
     setPagination(prev => ({ ...prev, currentPage: newPage }))
@@ -194,9 +199,9 @@ status: item.transfer_status?.status?.toLowerCase() || 'pending',
     if (value) {
       const filtered = data.filter(
         item =>
-          (item.assetName?.toLowerCase() || '').includes(value.toLowerCase()) ||
-          (item.newLocation?.toLowerCase() || '').includes(value.toLowerCase()) ||
-          (item.remarks?.toLowerCase() || '').includes(value.toLowerCase()) ||
+          item.assetName?.toLowerCase().includes(value.toLowerCase()) ||
+          item.newLocation?.toLowerCase().includes(value.toLowerCase()) ||
+          item.remarks?.toLowerCase().includes(value.toLowerCase()) ||
           new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
       )
       setFilteredData(filtered)
@@ -221,7 +226,6 @@ status: item.transfer_status?.status?.toLowerCase() || 'pending',
         <Divider />
         <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search Transfer Approval' />
-
         </div>
         <div className='px-6'>
           {filteredData.length === 0 ? (

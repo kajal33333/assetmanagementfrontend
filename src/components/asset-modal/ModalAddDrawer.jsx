@@ -95,7 +95,10 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
         }
 
         // Update parent component's data
-        setData(prevData => [...prevData, newModel])
+
+        setData(prevData => [ newModel, ...prevData])
+
+        // newCategory, ...(prev || [])
 
         toast.success(response.data.message)
         handleReset()

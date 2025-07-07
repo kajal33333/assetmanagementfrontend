@@ -32,21 +32,40 @@
 // }
 
 // export default AgGridWrapper
+
+
+
+
+
+
+
+
+
 import { AgGridReact } from 'ag-grid-react'
-import { themeBalham, ModuleRegistry, provideGlobalGridOptions } from 'ag-grid-community'
+import { themeBalham, ModuleRegistry, provideGlobalGridOptions, AllCommunityModule } from 'ag-grid-community'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-balham.css'
 
 provideGlobalGridOptions({ theme: 'balham' })
 const myTheme = themeBalham.withParams({ accentColor: 'red' })
 
-ModuleRegistry.registerModules([])
+// ModuleRegistry.registerModules([])
+// Import ModuleRegistry and the required module
+// import {
+//     ModuleRegistry,
+//     AllCommunityModule, // or AllEnterpriseModule
+// } from 'ag-grid-community';
+
+// Register the module
+ModuleRegistry.registerModules([
+    AllCommunityModule, // or AllEnterpriseModule
+]);
 
 const AgGridWrapper = ({ gridRef, columnDefs, rowData, pageSize, ...gridProps }) => {
   return (
     <div className='ag-theme-balham' style={{ height: '500px', width: '100%' }}>
       <AgGridReact
-        ref={gridRef}
+        ref={gridRef} theme={"legacy"}
         columnDefs={columnDefs}
         rowData={rowData}
         rowModelType='clientSide'

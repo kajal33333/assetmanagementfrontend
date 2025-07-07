@@ -147,6 +147,9 @@ const DepartmentListTable = () => {
         field: 'departmentName',
         width: 250,
         filter: 'agTextColumnFilter',
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Status',
@@ -167,6 +170,9 @@ const DepartmentListTable = () => {
         field: 'createdBy',
         width: 240,
         filter: 'agTextColumnFilter',
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Created Date',
@@ -174,6 +180,9 @@ const DepartmentListTable = () => {
         width: 240,
         filter: 'agDateColumnFilter',
         valueFormatter: params => formatDate(params.value),
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',

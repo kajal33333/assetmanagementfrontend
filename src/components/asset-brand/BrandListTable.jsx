@@ -152,14 +152,17 @@ const BrandListTable = () => {
       {
         headerName: 'Brand Name',
         field: 'categoryName',
-        width: 220,
+        width: 250,
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Status',
         field: 'status',
-        width: 220,
+        width: 250,
         filter: 'agSetColumnFilter',
         cellRenderer: params => (
           <Chip
@@ -170,26 +173,35 @@ const BrandListTable = () => {
           />
         ),
         headerClass: 'header-spacing',
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Created By',
         field: 'createdBy',
-        width: 220,
+        width: 250,
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Created Date',
         field: 'createdDate',
-        width: 220,
+        width: 250,
         filter: 'agDateColumnFilter',
         valueFormatter: params => formatDate(params.value),
         headerClass: 'header-spacing',
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',
         field: 'actions',
-        width: 200,
+        width: 240,
         sortable: false,
         filter: false,
         cellRenderer: params => (

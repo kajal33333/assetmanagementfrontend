@@ -210,17 +210,15 @@ const TaxListTable = () => {
           filterOptions: ['contains', 'startsWith', 'endsWith'],
           suppressAndOrCondition: true,
         },
-        cellRenderer: params => (
-          <Typography className='font-medium' color='#000000'>
-            {params.data.tax_code}
-          </Typography>
-        ),
+        cellRenderer: params =>
+
+            params.data.tax_code,
+
+
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Tax Type',
@@ -231,35 +229,26 @@ const TaxListTable = () => {
           values: Object.keys(taxTypeObj),
           suppressSelectAll: true,
         },
-        cellRenderer: params => (
-          <div className='flex items-center gap-3'>
+        cellRenderer: params =>params.data.tax_type,
 
-            <Typography color='#000000'>{params.data.tax_type}</Typography>
-          </div>
-        ),
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Tax Percentage',
         field: 'tax_percentage',
         width: 200,
         filter: 'agNumberColumnFilter',
-        cellRenderer: params => (
-          <Typography color='#000000'>
-            {params.data.tax_percentage ? `${params.data.tax_percentage}%` : 'N/A'}
-          </Typography>
-        ),
+        cellRenderer: params =>
+
+            params.data.tax_percentage,
+
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Description',
@@ -270,39 +259,33 @@ const TaxListTable = () => {
           filterOptions: ['contains', 'startsWith', 'endsWith'],
           suppressAndOrCondition: true,
         },
-        cellRenderer: params => <Typography color='#000000'>{params.data.description}</Typography>,
+        cellRenderer: params =>params.data.description,
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'GST Type',
         field: 'gst_type',
         width: 200,
         filter: 'agTextColumnFilter',
-        cellRenderer: params => <Typography color='#000000'>{params.data.gst_type}</Typography>,
+        cellRenderer: params => params.data.gst_type,
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' },
       },
       {
         headerName: 'State Type',
         field: 'state_type',
         width: 200,
         filter: 'agTextColumnFilter',
-        cellRenderer: params => <Typography color='#000000'>{params.data.state_type}</Typography>,
+        cellRenderer: params => params.data.state_type,
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' },
       },
       {
         headerName: 'Status',
@@ -322,40 +305,20 @@ const TaxListTable = () => {
           />
         ),
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
-      {
+     {
         headerName: 'Created Date',
         field: 'createdDate',
         width: 200,
-        filter: 'agDateColumnFilter',
-        filterParams: {
-          comparator: (filterLocalDateAtMidnight, cellValue) => {
-            const cellDate = new Date(cellValue);
-            const filterDate = new Date(filterLocalDateAtMidnight);
-            return cellDate.setHours(0, 0, 0, 0) - filterDate.setHours(0, 0, 0, 0);
-          },
-          browserDatePicker: true,
-        },
-        cellRenderer: params => {
-          const date = new Date(params.data.createdDate);
-          const day = ('0' + date.getDate()).slice(-2);
-          const month = ('0' + (date.getMonth() + 1)).slice(-2);
-          const year = date.getFullYear();
-          const formattedDate = `${day}-${month}-${year}`;
-          return <Typography color='#000000'>{formattedDate}</Typography>;
-        },
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+        valueFormatter: params => formatDate(params.value),
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
+
       {
         headerName: 'Actions',
         field: 'actions',

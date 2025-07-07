@@ -78,6 +78,7 @@ const ViewApprovalTransfer = () => {
       toast.success(res.data.message || `${actionType} successful!`)
       setOpenDialog(false)
       setRemarks('')
+      localStorage.setItem('reloadTransferList', 'true') // ✅ Trigger reload in list
       fetchTransfer()
     } catch (error) {
       toast.error(error.response?.data?.message || `${actionType} failed.`)
@@ -199,7 +200,6 @@ const ViewApprovalTransfer = () => {
         </div>
       </Card>
 
-      {/* Dialog for remarks */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)} fullWidth maxWidth='sm'>
         <DialogTitle>{actionType === 'approve' ? 'Approve Transfer' : 'Reject Transfer'}</DialogTitle>
         <DialogContent>

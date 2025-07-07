@@ -120,9 +120,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href='/assetAudit/manage-audit' target='_blank'>
             {dictionary['navigation'].manageAudit}
           </MenuItem>
-          <MenuItem href='/assetAudit/audit-config' target='_blank'>
-            {dictionary['navigation'].auditConfig}
-          </MenuItem>
+          <MenuItem href={`/${locale}/assetAudit/audit-config`}>{dictionary['navigation'].auditConfig}</MenuItem>
           <MenuItem href='/assetAudit/self-audit' target='_blank'>
             {dictionary['navigation'].selfAudit}
           </MenuItem>
@@ -133,20 +131,14 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           label={dictionary['navigation'].reports}
           icon={<i className='ri-file-chart-line' style={{ fontSize: '20px' }} />}
         >
-          <SubMenu label={dictionary['navigation'].assetreports}>
-            <MenuItem href={`/${locale}/pages/assetreports/asset-report1`} target='_blank'>
+
+
+  <MenuItem href={`/${locale}/assetreports/discard-report`}>{dictionary['navigation'].discardorsell}</MenuItem>
+            {/* <MenuItem href={`/${locale}/pages/assetreports/asset-report1`} target='_blank'>
               {dictionary['navigation'].assetreport1}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/assetreports/assetreport2`} target='_blank'>
-              {dictionary['navigation'].assetreport2}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/assetreports/asset-report3`} target='_blank'>
-              {dictionary['navigation'].assetreport3}
-            </MenuItem>
-            <MenuItem href={`/${locale}/pages/assetreports/assetreport4`} target='_blank'>
-              {dictionary['navigation'].assetreport4}
-            </MenuItem>
-          </SubMenu>
+            </MenuItem> */}
+
+
         </SubMenu>
 
         {/* <SubMenu label={dictionary['navigation'].masters} icon={<GraduationCap width={22} height={22} />}> */}

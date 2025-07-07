@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -24,7 +23,7 @@ import axiosInstance from '@/utils/axiosinstance'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
-const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => {
+const UserAddDrawer = ({ open, handleClose, setData, userData, refreshData }) => {
   const [loading, setLoading] = useState(false)
   const [roles, setRoles] = useState([])
   const [departments, setDepartments] = useState([])
@@ -46,8 +45,9 @@ const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => 
       mobile: '',
       password: '',
       isAdmin: false,
-      status: true
-    }
+      status: '' // Changed to string to match UI
+    },
+    mode: 'onChange' // Enable real-time validation
   })
 
   // Fetch roles, departments, and users for dropdowns
@@ -105,7 +105,7 @@ const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => 
         mobile: data.mobile.trim(),
         password: data.password.trim(),
         is_admin: data.isAdmin,
-        status: data.status
+        status: data.status === 'Published' // Map 'Published' to true, 'Inactive' to false
       }
 
       const response = await axiosInstance.post('/user', payload)
@@ -116,7 +116,7 @@ const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => 
         const deptObj = departments.find(d => d._id === data.departmentId) || { department: 'Unknown' }
         const reportedToUser = data.reportedTo ? users.find(u => u._id === data.reportedTo) : null
 
-       refreshData()
+        refreshData()
         toast.success(response.data.message)
         resetForm()
         handleClose()
@@ -271,10 +271,10 @@ const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => 
                   name='email'
                   control={control}
                   rules={{
-                    required: 'Email is required.',
+                    required: 'Email is required',
                     pattern: {
-                      value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                      message: 'Invalid email address.'
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: 'Invalid email format'
                     }
                   }}
                   render={({ field }) => (
@@ -293,10 +293,10 @@ const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => 
                   name='mobile'
                   control={control}
                   rules={{
-                    required: 'Mobile number is required.',
+                    required: 'Mobile number is required',
                     pattern: {
-                      value: /^\+?[0-9]{10,}$/,
-                      message: 'Invalid mobile number. Must be at least 10 digits.'
+                      value: /^\d{10}$/,
+                      message: 'Mobile number must be 10 digits'
                     }
                   }}
                   render={({ field }) => (
@@ -307,6 +307,17 @@ const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => 
                       placeholder='Enter mobile number'
                       error={Boolean(errors.mobile)}
                       helperText={errors.mobile?.message}
+                      inputProps={{
+                        maxLength: 10,
+                        type: 'text',
+                        inputMode: 'numeric',
+                        onChange: e => {
+                          const numeric = e.target.value.replace(/\D/g, '')
+                          if (numeric.length <= 10) {
+                            field.onChange(numeric)
+                          }
+                        }
+                      }}
                     />
                   )}
                 />
@@ -348,26 +359,25 @@ const UserAddDrawer = ({ open, handleClose, setData, userData,refreshData }) => 
                   )}
                 />
 
-                <Controller
-                  name='status'
-                  control={control}
-                  render={({ field }) => (
-                    <FormControl fullWidth>
-                      <InputLabel id='status-label'>Status</InputLabel>
-                      <Select
-                        {...field}
-                        labelId='status-label'
-                        id='status-select'
-                        label='Status'
-                        value={field.value ? 'Active' : 'Inactive'}
-                        onChange={e => field.onChange(e.target.value === 'Active')}
-                      >
-                        <MenuItem value='Active'>Active</MenuItem>
+                {/* Status */}
+                <FormControl fullWidth error={Boolean(errors.status)}>
+                  <InputLabel id='status-select'>Status</InputLabel>
+                  <Controller
+                    name='status'
+                    control={control}
+                    rules={{ required: 'Status cannot be empty' }}
+                    render={({ field }) => (
+                      <Select {...field} labelId='status-select' label='Status' value={field.value || ''}>
+                        <MenuItem value='' disabled>
+                          Select Status
+                        </MenuItem>
+                        <MenuItem value='Published'>Active</MenuItem>
                         <MenuItem value='Inactive'>Inactive</MenuItem>
                       </Select>
-                    </FormControl>
-                  )}
-                />
+                    )}
+                  />
+                  {errors.status && <FormHelperText>Status cannot be empty</FormHelperText>}
+                </FormControl>
 
                 <div className='flex items-center gap-4'>
                   <Button variant='contained' type='submit' disabled={loading || dropdownLoading}>

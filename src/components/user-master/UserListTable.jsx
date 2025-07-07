@@ -147,12 +147,12 @@ const UserListTable = () => {
     try {
       setDeleteLoading(true)
       const response = await axiosInstance.delete(`user/${selectedRowId}`)
-      if (response.status === 200 || response.status === 204) {
+      if (response.data.status === 200 || response.status === 204) {
         setData(prevData => prevData.filter(item => item.id !== selectedRowId))
         setFilteredData(prevData => prevData.filter(item => item.id !== selectedRowId))
-        toast.success('User deleted successfully')
+        toast.success(response.data.message,'User deleted successfully')
       } else {
-        toast.error('Failed to delete user')
+        toast.error( response.data.message,'Failed to delete user')
       }
     } catch (error) {
       console.error('Error deleting user:', error)
@@ -180,17 +180,14 @@ const UserListTable = () => {
           filterOptions: ['contains', 'startsWith', 'endsWith'],
           suppressAndOrCondition: true
         },
-        cellRenderer: params => (
-          <Typography className='font-medium' color='#000000'>
-            {params.data.user_name}
-          </Typography>
-        ),
+        cellRenderer: params =>
+
+            params.data.user_name,
+
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Role',
@@ -201,30 +198,25 @@ const UserListTable = () => {
           filterOptions: ['contains', 'startsWith', 'endsWith'],
           suppressAndOrCondition: true
         },
-        cellRenderer: params => (
-          <Typography color='#000000'>{params.data.role_name}</Typography>
-        ),
+        cellRenderer: params => params.data.role_name,
+
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Email',
         field: 'email',
         width: 200,
         filter: 'agTextColumnFilter',
-        cellRenderer: params => (
-          <Typography color='#000000'>{params.data.email}</Typography>
-        ),
+        cellRenderer: params =>
+          params.data.email,
+
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Mobile',
@@ -235,26 +227,22 @@ const UserListTable = () => {
           filterOptions: ['contains', 'startsWith', 'endsWith'],
           suppressAndOrCondition: true
         },
-        cellRenderer: params => <Typography color='#000000'>{params.data.mobile}</Typography>,
+        cellRenderer: params => params.data.mobile,
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Department',
         field: 'department',
         width: 200,
         filter: 'agTextColumnFilter',
-        cellRenderer: params => <Typography color='#000000'>{params.data.department}</Typography>,
+        cellRenderer: params =>params.data.department,
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Status',
@@ -285,13 +273,11 @@ const UserListTable = () => {
         field: 'is_admin',
         width: 200,
         filter: 'agTextColumnFilter',
-        cellRenderer: params => <Typography color='#000000'>{params.data.is_admin}</Typography>,
+        cellRenderer: params => params.data.is_admin,
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
 
       {
@@ -299,36 +285,19 @@ const UserListTable = () => {
         field: 'createdBy',
         width: 200,
         filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing'
+        headerClass: 'header-spacing',
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Created Date',
         field: 'createdDate',
         width: 200,
-        filter: 'agDateColumnFilter',
-        filterParams: {
-          comparator: (filterLocalDateAtMidnight, cellValue) => {
-            const cellDate = new Date(cellValue)
-            const filterDate = new Date(filterLocalDateAtMidnight)
-            return cellDate.setHours(0, 0, 0, 0) - filterDate.setHours(0, 0, 0, 0)
-          },
-          browserDatePicker: true
-        },
-        cellRenderer: params => {
-          const date = new Date(params.data.createdDate)
-          const day = ('0' + date.getDate()).slice(-2)
-          const month = ('0' + (date.getMonth() + 1)).slice(-2)
-          const year = date.getFullYear()
-          const formattedDate = `${day}-${month}-${year}`
-
-          return <Typography color='#000000'>{formattedDate}</Typography>
-        },
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px'
-        }
+        valueFormatter: params => formatDate(params.value),
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',

@@ -132,37 +132,31 @@ const StatusListTable = () => {
   const columnDefs = useMemo(
     () => [
       {
-        headerName: ' Transfer Status',
+        headerName: '  Status',
         field: 'categoryName',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          height: '100%'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Created By',
         field: 'createdBy',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          height: '100%'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Created Date',
         field: 'formattedCreatedDate',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          height: '100%'
-        }
+         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',

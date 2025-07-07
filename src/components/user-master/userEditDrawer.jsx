@@ -1,4 +1,3 @@
-
 'use client'
 
 // React Imports
@@ -9,9 +8,6 @@ import Button from '@mui/material/Button'
 import Drawer from '@mui/material/Drawer'
 import Divider from '@mui/material/Divider'
 import FormControl from '@mui/material/FormControl'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import Radio from '@mui/material/Radio'
-import RadioGroup from '@mui/material/RadioGroup'
 import InputLabel from '@mui/material/InputLabel'
 import MenuItem from '@mui/material/MenuItem'
 import Select from '@mui/material/Select'
@@ -19,7 +15,6 @@ import TextField from '@mui/material/TextField'
 import FormHelperText from '@mui/material/FormHelperText'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
-import Box from '@mui/material/Box'
 
 // Third-party Imports
 import PerfectScrollbar from 'react-perfect-scrollbar'
@@ -51,9 +46,9 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
       reported_to: '',
       role: '',
       department: '',
-      is_admin: 'false',
       status: ''
-    }
+    },
+    mode: 'onChange' // Enable real-time validation
   })
 
   // Fetch user, roles, and departments data
@@ -74,8 +69,7 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
             setValue('reported_to', user.reported_to || '')
             setValue('role', user.role?._id || '')
             setValue('department', user.department?._id || '')
-            setValue('is_admin', user.is_admin ? 'true' : 'false')
-            setValue('status', user.status ? 'Active' : 'Inactive')
+            setValue('status', user.status ? 'Published' : 'Inactive')
           } else {
             toast.error('Failed to fetch user details')
             reset()
@@ -132,15 +126,14 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
   const onSubmit = async data => {
     setIsSubmitting(true)
     const payload = {
-      user_name: data.user_name,
-      email: data.email,
-      mobile: data.mobile,
-      password: data.password || undefined, // Only include password if provided
+      user_name: data.user_name.trim(),
+      email: data.email.trim(),
+      mobile: data.mobile.trim(),
+      password: data.password ? data.password.trim() : undefined, // Only include password if provided
       reported_to: data.reported_to || null, // Allow null for reported_to
       role: data.role,
       department: data.department,
-      is_admin: data.is_admin === 'true',
-      status: data.status === 'Active'
+      status: data.status === 'Published'
     }
 
     try {
@@ -158,7 +151,6 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
                   reported_to: updatedUser.reported_to || 'N/A',
                   role_name: roleOptions.find(role => role.id === updatedUser.role?._id)?.role_name || 'N/A',
                   department: departmentOptions.find(dept => dept.id === updatedUser.department?._id)?.department || 'N/A',
-                  is_admin: updatedUser.is_admin ? 'Yes' : 'No',
                   status: updatedUser.status,
                   createdBy: updatedUser.created_by?.user_name || 'Unknown',
                   createdDate: updatedUser.created_date
@@ -293,8 +285,8 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
                 rules={{
                   required: 'Email is required',
                   pattern: {
-                    value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                    message: 'Invalid email address'
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: 'Invalid email format'
                   }
                 }}
                 render={({ field }) => (
@@ -314,8 +306,8 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
                 rules={{
                   required: 'Mobile number is required',
                   pattern: {
-                    value: /^\+?\d{10,15}$/,
-                    message: 'Invalid mobile number'
+                    value: /^\d{10}$/,
+                    message: 'Mobile number must be 10 digits'
                   }
                 }}
                 render={({ field }) => (
@@ -323,57 +315,42 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
                     {...field}
                     fullWidth
                     label='Mobile'
-                    placeholder='e.g., +1234567890'
+                    placeholder='e.g., 1234567890'
                     error={Boolean(errors.mobile)}
                     helperText={errors.mobile?.message}
+                    inputProps={{
+                      maxLength: 10,
+                      type: 'text',
+                      inputMode: 'numeric',
+                      onChange: e => {
+                        const numeric = e.target.value.replace(/\D/g, '')
+                        if (numeric.length <= 10) {
+                          field.onChange(numeric)
+                        }
+                      }
+                    }}
                   />
                 )}
               />
-
-
-              <Controller
-                name='is_admin'
-                control={control}
-                rules={{ required: 'Admin status is required' }}
-                render={({ field }) => (
-                  <Typography fullWidth error={Boolean(errors.is_admin)}>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 2,
-                        border: '1px solid',
-                        borderColor: errors.is_admin ? 'error.main' : 'divider',
-                        borderRadius: 1,
-                        p: 2
-                      }}
-                    >
-                      <FormControlLabel
-                        control={<Radio {...field} checked={field.value === 'true'} value='true' />}
-                        label=""
-                      />
-                      <Typography variant='body1'>Is Admin</Typography>
-                    </Box>
-                    {errors.is_admin && <FormHelperText>{errors.is_admin.message}</FormHelperText>}
-                  </Typography>
-                )}
-              />
-              <Controller
-                name='status'
-                control={control}
-                rules={{ required: 'Status is required' }}
-                render={({ field }) => (
-                  <FormControl fullWidth error={Boolean(errors.status)}>
-                    <InputLabel id='status-label'>Status</InputLabel>
-                    <Select {...field} labelId='status-label' id='status-select' label='Status'>
-                      <MenuItem value=''>Select Status</MenuItem>
-                      <MenuItem value='Active'>Active</MenuItem>
+              
+              <FormControl fullWidth error={Boolean(errors.status)}>
+                <InputLabel id='status-select'>Status</InputLabel>
+                <Controller
+                  name='status'
+                  control={control}
+                  rules={{ required: 'Status cannot be empty' }}
+                  render={({ field }) => (
+                    <Select {...field} labelId='status-select' id='status-select' label='Status' value={field.value || ''}>
+                      <MenuItem value='' disabled>
+                        Select Status
+                      </MenuItem>
+                      <MenuItem value='Published'>Active</MenuItem>
                       <MenuItem value='Inactive'>Inactive</MenuItem>
                     </Select>
-                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-                  </FormControl>
-                )}
-              />
+                  )}
+                />
+                {errors.status && <FormHelperText>Status cannot be empty</FormHelperText>}
+              </FormControl>
               <div className='flex items-center gap-4'>
                 <Button variant='contained' type='submit' disabled={isSubmitting}>
                   {isSubmitting ? 'Updating...' : 'Update'}
@@ -391,4 +368,3 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
 }
 
 export default UserEditDrawer
-

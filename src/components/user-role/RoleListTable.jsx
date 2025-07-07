@@ -113,7 +113,7 @@ const RoleListTable = () => {
     try {
       setDeleteLoading(true)
       const response = await axiosInstance.delete(`role/${selectedRow.id}`)
-      if (response.status === 200) {
+      if (response.data.status === 200) {
         fetchData(pagination.currentPage, pagination.pageSize)
         toast.success(response.data.message)
       } else {
@@ -166,7 +166,10 @@ const RoleListTable = () => {
 
   const columnDefs = useMemo(() => [
     {
-      headerName: 'Role Name', field: 'roleName', width: 200
+      headerName: 'Role Name', field: 'roleName', width: 200,
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
     },
     {
       headerName: 'Status', field: 'status', width: 200,
@@ -180,14 +183,23 @@ const RoleListTable = () => {
       )
     },
     {
-      headerName: 'Created By', field: 'createdBy', width: 200
+      headerName: 'Created By', field: 'createdBy', width: 200,
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
     },
     {
       headerName: 'Created Date', field: 'createdDate', width: 200,
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' },
       valueFormatter: params => format(new Date(params.value), 'dd-MM-yyyy')
     },
     {
       headerName: 'Updated Date', field: 'updatedDate', width: 200,
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' },
       valueFormatter: params => format(new Date(params.value), 'dd-MM-yyyy')
     },
     {

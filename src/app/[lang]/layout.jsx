@@ -11,6 +11,10 @@ import 'react-toastify/dist/ReactToastify.css'
 
 // Component Imports
 
+import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
 // HOC Imports
 import TranslationWrapper from '@/hocs/TranslationWrapper'
 
