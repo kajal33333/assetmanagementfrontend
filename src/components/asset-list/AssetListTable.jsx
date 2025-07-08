@@ -30,7 +30,7 @@ import tableStyles from '@core/styles/table.module.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import { toast } from 'react-toastify'
 
-// Register AG Grid modules once, outside the component
+
 ModuleRegistry.registerModules([AllCommunityModule])
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -52,7 +52,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AssetListTable = () => {
-  // Safely access localStorage only in the browser
+
   const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
 
   const [rowData, setRowData] = useState([])
@@ -74,7 +74,7 @@ const AssetListTable = () => {
   const router = useRouter()
   const { lang: locale } = useParams()
   const gridRef = useRef(null)
-  const fileInputRef = useRef(null) // Reference for file input
+  const fileInputRef = useRef(null)
 
   const fetchAssets = async (page = 1, pageSize = pagination.pageSize) => {
     try {
@@ -149,7 +149,7 @@ const AssetListTable = () => {
     }
   }
 
-  // Handle file upload
+
   const handleFileUpload = async event => {
     const file = event.target.files[0]
     if (!file) {
@@ -171,26 +171,40 @@ const AssetListTable = () => {
       })
 
       if (response.data && response.data.status === 200) {
-        toast.success('Assets imported successfully!')
-        // Refresh the asset list after successful import
-        await fetchAssets(pagination.currentPage, pagination.pageSize)
-      } else {
-        throw new Error(response.data.message || 'Failed to import assets')
-      }
+  const { successMessage, errorMessage } = response.data.data || {}
+
+
+  toast.success(response.data.message || 'Assets imported successfully!')
+
+
+  if (successMessage) {
+    toast.success(successMessage)
+  }
+
+
+  if (errorMessage) {
+    toast.error(errorMessage)
+  }
+
+  await fetchAssets(pagination.currentPage, pagination.pageSize)
+} else {
+  throw new Error(response.data.message || 'Failed to import assets')
+}
+
     } catch (err) {
       console.error('Error importing assets:', err)
       setError(err.message || 'Error importing assets. Please try again.')
       toast.error(err.message || 'Error importing assets. Please try again.')
     } finally {
       setLoading(false)
-      // Reset file input
+
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
     }
   }
 
-  // Trigger file input click
+
   const handleImportClick = () => {
     if (fileInputRef.current) {
       fileInputRef.current.click()
@@ -518,7 +532,7 @@ const AssetListTable = () => {
                 variant='outlined'
                 className='max-sm:w-full'
                 startIcon={<i className='ri-download-2-line' />}
-                onClick={handleImportClick} // Trigger file input click
+                onClick={handleImportClick}
               >
                 Import
               </Button>
@@ -526,7 +540,7 @@ const AssetListTable = () => {
                 type='file'
                 ref={fileInputRef}
                 style={{ display: 'none' }}
-                accept='.csv,.xlsx' // Restrict to CSV or Excel files
+                accept='.csv,.xlsx'
                 onChange={handleFileUpload}
               />
               <Button variant='outlined' color='secondary' onClick={handleExport}>

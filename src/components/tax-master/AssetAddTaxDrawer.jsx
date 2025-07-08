@@ -50,10 +50,10 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
     defaultValues: initialData
   })
 
-  // Watch gstType and taxPercentage to generate taxCode
+
   const gstType = watch('gstType')
   const taxPercentage = watch('taxPercentage')
-  //const instance = axiosInstance()
+  
   useEffect(() => {
     if (gstType && taxPercentage) {
       setValue('taxCode', `${gstType}${taxPercentage}`)

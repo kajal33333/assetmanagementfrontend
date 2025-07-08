@@ -66,28 +66,20 @@ const AssetViewCustomerDrawer = ({ open, handleClose, categoryData }) => {
               </Select>
             </FormControl>
 
-            {/* <FormControl fullWidth variant='outlined'>
-              <InputLabel shrink>Status</InputLabel>
-              <Select value={categoryData?.status ? 'Active' : 'Inactive'} label='Status' disabled>
-                <MenuItem value={categoryData?.status ? 'Active' : 'Inactive'}>
-                  {categoryData?.status ? 'Active' : 'Inactive'}
-                </MenuItem>
-              </Select>
-            </FormControl> */}
             <FormControl fullWidth variant='outlined'>
-                          <InputLabel shrink>Status</InputLabel>
-                          <Select
-                            value={categoryData?.status === 'true' || categoryData?.status === true ? 'Active' : 'Inactive'}
-                            label='Status'
-                            disabled
-                          >
-                            <MenuItem value='Active'>Active</MenuItem>
-                            <MenuItem value='Inactive'>Inactive</MenuItem>
-                          </Select>
-                        </FormControl>
+              <InputLabel shrink>Status</InputLabel>
+              <Select
+                value={categoryData?.status === 'true' || categoryData?.status === true ? 'Active' : 'Inactive'}
+                label='Status'
+                disabled
+              >
+                <MenuItem value='Active'>Active</MenuItem>
+                <MenuItem value='Inactive'>Inactive</MenuItem>
+              </Select>
+            </FormControl>
 
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField label='Created Date' fullWidth disabled value={createdDate} format='MM-DD-YYYY' />
+              <DateField label='Created Date' fullWidth disabled value={createdDate} format='DD-MM-YYYY' />
             </LocalizationProvider>
 
             <TextField disabled label='Created By' value={categoryData?.createdBy || ''} fullWidth />

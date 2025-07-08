@@ -161,12 +161,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Audit Name',
@@ -175,12 +172,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Audit Type',
@@ -189,12 +183,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Audit Fields',
@@ -203,12 +194,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Start Date',
@@ -217,12 +205,9 @@ const ConfigListTable = () => {
         filter: 'agDateColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'End Date',
@@ -231,12 +216,9 @@ const ConfigListTable = () => {
         filter: 'agDateColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Category Name',
@@ -245,12 +227,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Department Name',
@@ -259,12 +238,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Status',
@@ -284,12 +260,9 @@ const ConfigListTable = () => {
         )},
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Condition Name',
@@ -298,12 +271,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Location Name',
@@ -312,12 +282,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Assigned To',
@@ -326,12 +293,9 @@ const ConfigListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          paddingLeft: '10px',
-          height: '100%'
-        }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',

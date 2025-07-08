@@ -88,9 +88,9 @@ const AssetAddStatusDrawer = ({ open, handleClose, setData, customerData, catego
         const updatedStatus = {
           id: resData._id,
           categoryName: resData.status,
-          parentCategory: 'None', // Align with StatusListTable, as API does not provide parent_category
-          parentCategoryId: null, // Align with StatusListTable
-          status: resData.status.toString(), // Use API response status
+          parentCategory: 'None',
+          parentCategoryId: null,
+          status: resData.status.toString(), 
           createdBy: resData.created_by?.user_name || 'Unknown',
           createdDate: resData.created_date
             ? new Date(resData.created_date).toISOString()

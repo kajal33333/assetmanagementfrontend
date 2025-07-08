@@ -139,6 +139,7 @@ const AddAsset = () => {
       newErrors.brand = formData.brand ? '' : 'Brand is required'
       newErrors.model = formData.model ? '' : 'Model is required'
       newErrors.condition = formData.condition ? '' : 'Condition is required'
+      newErrors.file = formData.file && formData.file.size > 5 * 1024 * 1024 ? 'File size must not exceed 5MB' : ''
     } else if (section === 'purchase_info') {
       newErrors.vendorName = formData.vendorName ? '' : 'Vendor Name is required'
       newErrors.invoiceNo = formData.invoiceNo ? '' : 'Invoice Number is required'
@@ -200,10 +201,27 @@ const AddAsset = () => {
   }
 
   const handleFileChange = e => {
-    if (e.target.files && e.target.files.length > 0) {
-      setFormData({ ...formData, file: e.target.files[0] })
+  if (e.target.files && e.target.files.length > 0) {
+    const file = e.target.files[0];
+    const maxSizeInBytes = 5 * 1024 * 1024; // 5MB in bytes
+
+    if (file.size > maxSizeInBytes) {
+      toast.error('File size exceeds 5MB. Please choose a smaller file.');
+      e.target.value = null // Reset the file input
+        setErrors({
+          ...errors,
+          asset_details: { ...errors.asset_details, file: 'File size must not exceed 5MB' }
+        })
+      return;
     }
+    setFormData({ ...formData, file })
+    
+      setErrors({ ...errors, asset_details: { ...errors.asset_details, file: '' } }) // Clear file error
+
+
+
   }
+};
 
   const formatDate = date => {
     if (!date) return null

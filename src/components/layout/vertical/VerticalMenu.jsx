@@ -101,9 +101,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           <MenuItem href='/ticket/add-ticket' target='_blank'>
             {dictionary['navigation'].addTicket}
           </MenuItem>
-          <MenuItem href='/ticket/ticket-list' target='_blank'>
+          {/* <MenuItem href='/ticket/ticket-list' target='_blank'>
             {dictionary['navigation'].ticketList}
-          </MenuItem>
+          </MenuItem> */}
+            <MenuItem href={`/${locale}/ticket/ticket-list`}>{dictionary['navigation'].ticketList}</MenuItem>
           <MenuItem href='/ticket/pending-ticket' target='_blank'>
             {dictionary['navigation'].pendingTicket}
           </MenuItem>
@@ -182,6 +183,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {dictionary['navigation'].taxMaster}
           </MenuItem> */}
            <MenuItem href={`/${locale}/masters/tax-master`}>{dictionary['navigation'].taxMaster}</MenuItem>
+            <MenuItem href={`/${locale}/masters/menu-master`}>{dictionary['navigation'].menuMaster}</MenuItem>
               <MenuItem href={`/${locale}/masters/user-role`}>{dictionary['navigation'].userRole}</MenuItem>
                  <MenuItem href={`/${locale}/masters/user-master`}>{dictionary['navigation'].userMaster}</MenuItem>
 

@@ -205,15 +205,10 @@ const ModalListTable = () => {
 
 
   headerClass: 'header-spacing',
-  cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 10px',
-    fontSize: '0.8125rem',
-    fontWeight: 400,
-    color: '#000000',
-  },
-},
+  cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
       {
   headerName: 'Brand',
   field: 'brandName',
@@ -228,15 +223,10 @@ const ModalListTable = () => {
       params.data.brandName,
 
   headerClass: 'header-spacing',
-  cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 10px',
-     fontSize: '0.8125rem',
-    fontWeight: 400,
-    color: '#000000',
-  },
-},
+ cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
 
       {
         headerName: 'Status',
@@ -267,7 +257,9 @@ const ModalListTable = () => {
         field: 'createdDate',
         width: 240,
         valueFormatter: params => formatDate(params.value),
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' },
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',

@@ -178,8 +178,7 @@ const TaxListTable = () => {
       setDeleteLoading(true);
       const response = await axiosInstance.delete(`tax/${selectedRowId}`);
       if (response.data.status === 200 || response.status === 204) {
-        // setData(prevData => prevData.filter(item => item.id !== selectedRowId));
-        // setFilteredData(prevData => prevData.filter(item => item.id !== selectedRowId));
+       
         toast.success( response.data.message,'Tax deleted successfully');
       } else {
         toast.error(response.data?.message || 'Failed to delete tax');

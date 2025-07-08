@@ -46,7 +46,7 @@ const StatusViewDrawer = ({ open, handleClose, categoryData }) => {
       sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
     >
       <div className='flex items-center justify-between p-5'>
-        <Typography variant='h5'>View Category Details</Typography>
+        <Typography variant='h5'>View Status Details</Typography>
         <IconButton size='small' onClick={handleClose}>
           <i className='ri-close-line text-2xl' />
         </IconButton>
@@ -57,19 +57,8 @@ const StatusViewDrawer = ({ open, handleClose, categoryData }) => {
           <form className='flex flex-col gap-5'>
             <TextField disabled label='Status Name' value={categoryData?.categoryName || ''} fullWidth />
 
-            
-
-            {/* <FormControl fullWidth variant='outlined'>
-              <InputLabel shrink>Status</InputLabel>
-              <Select value={categoryData?.status ? 'Active' : 'Inactive'} label='Status' disabled>
-                <MenuItem value={categoryData?.status ? 'Active' : 'Inactive'}>
-                  {categoryData?.status ? 'Active' : 'Inactive'}
-                </MenuItem>
-              </Select>
-            </FormControl> */}
-
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField label='Created Date' fullWidth disabled value={createdDate} format='MM-DD-YYYY' />
+              <DateField label='Created Date' fullWidth disabled value={createdDate} format='DD-MM-YYYY' />
             </LocalizationProvider>
 
             <TextField disabled label='Created By' value={categoryData?.createdBy || ''} fullWidth />

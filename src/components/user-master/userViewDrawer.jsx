@@ -1,22 +1,23 @@
-
-
 'use client'
 
 // React Imports
 import { useState, useEffect } from 'react'
 
 // MUI Imports
-import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
-import Divider from '@mui/material/Divider'
-import FormControl from '@mui/material/FormControl'
-import InputLabel from '@mui/material/InputLabel'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import IconButton from '@mui/material/IconButton'
-import CircularProgress from '@mui/material/CircularProgress'
+import {
+  Button,
+  Drawer,
+  Divider,
+  FormControl,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  Typography,
+  CircularProgress,
+  FormHelperText
+} from '@mui/material'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import { DateField } from '@mui/x-date-pickers/DateField'
@@ -29,13 +30,11 @@ import axiosInstance from '@/utils/axiosinstance'
 import dayjs from 'dayjs'
 
 const UserViewDrawer = ({ open, handleClose, taxId }) => {
-  // States
   const [isLoading, setIsLoading] = useState(false)
   const [reportedToOptions, setReportedToOptions] = useState([])
   const [roleOptions, setRoleOptions] = useState([])
   const [departmentOptions, setDepartmentOptions] = useState([])
 
-  // Hooks
   const {
     control,
     reset,
@@ -55,31 +54,17 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
     }
   })
 
-  // Format dates for display
-  const formatDate = dateString => {
-    if (!dateString) return null
-    try {
-      return dayjs(new Date(dateString))
-    } catch (e) {
-      console.error('Error formatting date:', e)
-      return null
-    }
-  }
-
-  // Fetch user, roles, and departments data
   useEffect(() => {
     const fetchData = async () => {
       if (open && taxId) {
         setIsLoading(true)
         try {
-          // Fetch user data
           const [userResponse, usersResponse, rolesResponse] = await Promise.all([
             axiosInstance.get(`user/${taxId}`),
             axiosInstance.get('user/all'),
             axiosInstance.get('role/all')
           ])
 
-          // Handle user data
           if (userResponse.status === 200 && userResponse.data?.data) {
             const user = userResponse.data.data
             setValue('user_name', user.user_name || '')
@@ -96,25 +81,25 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
             reset()
           }
 
-          // Handle reported_to and department options
           if (usersResponse.status === 200 && Array.isArray(usersResponse.data?.data)) {
             setReportedToOptions(usersResponse.data.data.map(user => ({
               id: user._id,
               user_name: user.user_name
             })))
+
             const departments = usersResponse.data.data
               .filter(user => user.department && user.department._id && user.department.department)
               .map(user => ({
                 id: user.department._id,
                 department: user.department.department
               }))
+
             const uniqueDepartments = Array.from(
               new Map(departments.map(dept => [dept.id, dept])).values()
             )
             setDepartmentOptions(uniqueDepartments)
           }
 
-          // Handle role options
           if (rolesResponse.status === 200 && Array.isArray(rolesResponse.data?.data)) {
             setRoleOptions(rolesResponse.data.data.map(role => ({
               id: role._id,
@@ -171,26 +156,19 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
                 name='user_name'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='User Name'
-                    disabled
-                    error={Boolean(errors.user_name)}
-                    helperText={errors.user_name?.message}
-                  />
+                  <TextField {...field} fullWidth label='User Name' disabled />
                 )}
               />
+
               <Controller
                 name='reported_to'
                 control={control}
                 render={({ field }) => (
-                  <FormControl fullWidth error={Boolean(errors.reported_to)}>
+                  <FormControl fullWidth>
                     <InputLabel id='reported-to-label'>Reported To</InputLabel>
                     <Select
                       {...field}
                       labelId='reported-to-label'
-                      id='reported-to-select'
                       label='Reported To'
                       disabled
                     >
@@ -201,20 +179,19 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
                         </MenuItem>
                       ))}
                     </Select>
-                    {errors.reported_to && <FormHelperText>{errors.reported_to.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
+
               <Controller
                 name='role'
                 control={control}
                 render={({ field }) => (
-                  <FormControl fullWidth error={Boolean(errors.role)}>
+                  <FormControl fullWidth>
                     <InputLabel id='role-label'>Role</InputLabel>
                     <Select
                       {...field}
                       labelId='role-label'
-                      id='role-select'
                       label='Role'
                       disabled
                     >
@@ -225,20 +202,19 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
                         </MenuItem>
                       ))}
                     </Select>
-                    {errors.role && <FormHelperText>{errors.role.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
+
               <Controller
                 name='department'
                 control={control}
                 render={({ field }) => (
-                  <FormControl fullWidth error={Boolean(errors.department)}>
+                  <FormControl fullWidth>
                     <InputLabel id='department-label'>Department</InputLabel>
                     <Select
                       {...field}
                       labelId='department-label'
-                      id='department-select'
                       label='Department'
                       disabled
                     >
@@ -249,93 +225,79 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
                         </MenuItem>
                       ))}
                     </Select>
-                    {errors.department && <FormHelperText>{errors.department.message}</FormHelperText>}
                   </FormControl>
                 )}
               />
+
               <Controller
                 name='email'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Email'
-                    disabled
-                    error={Boolean(errors.email)}
-                    helperText={errors.email?.message}
-                  />
+                  <TextField {...field} fullWidth label='Email' disabled />
                 )}
               />
+
               <Controller
                 name='mobile'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Mobile'
-                    disabled
-                    error={Boolean(errors.mobile)}
-                    helperText={errors.mobile?.message}
-                  />
+                  <TextField {...field} fullWidth label='Mobile' disabled />
                 )}
               />
+
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <Controller
                   name='created_date'
                   control={control}
-                  render={({ field }) => (
-                    <DateField
-                      label='Created Date'
-                      fullWidth
-                      disabled
-                      value={formatDate(field.value)}
-                      format='MM-DD-YYYY'
-                    />
-                  )}
+                  render={({ field }) => {
+                    const value = field.value ? dayjs(field.value) : null
+                    return (
+                      <DateField
+                        label='Created Date'
+                        fullWidth
+                        disabled
+                        value={value && value.isValid() ? value : null}
+                        format='DD-MM-YYYY'
+                      />
+                    )
+                  }}
                 />
               </LocalizationProvider>
+
               <Controller
                 name='created_by'
                 control={control}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Created By'
-                    disabled
-                  />
+                  <TextField {...field} fullWidth label='Created By' disabled />
                 )}
               />
 
-<Controller
-  name='status'
-  control={control}
-  render={({ field }) => (
-    <FormControl fullWidth error={Boolean(errors.status)}>
-      <InputLabel id='status-label'>Status</InputLabel>
-      <Select
-        {...field}
-        labelId='status-label'
-        id='status-select'
-        label='Status'
-        disabled
-      >
-        <MenuItem value=''>Select Status</MenuItem>
-        <MenuItem value='Active'>Active</MenuItem>
-        <MenuItem value='Inactive'>Inactive</MenuItem>
-      </Select>
-      {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-    </FormControl>
-  )}
-/>
-<div className='flex justify-end'>
-  <Button variant='contained' onClick={handleReset}>
-    Close
-  </Button>
-</div>
-</form>
+              <Controller
+                name='status'
+                control={control}
+                render={({ field }) => (
+                  <FormControl fullWidth>
+                    <InputLabel id='status-label'>Status</InputLabel>
+                    <Select
+                      {...field}
+                      labelId='status-label'
+                      label='Status'
+                      disabled
+                    >
+                      <MenuItem value=''>Select Status</MenuItem>
+                      <MenuItem value='Active'>Active</MenuItem>
+                      <MenuItem value='Inactive'>Inactive</MenuItem>
+                    </Select>
+                  </FormControl>
+                )}
+              />
+
+              <div className='flex justify-end'>
+                <Button variant='contained' onClick={handleReset}>
+                  Close
+                </Button>
+              </div>
+            </form>
           )}
         </div>
       </PerfectScrollbar>

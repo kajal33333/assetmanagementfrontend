@@ -50,10 +50,9 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId, refres
   const gst_type = watch('gst_type')
   const tax_percentage = watch('tax_percentage')
 
-  // Valid tax percentage options
+
   const validTaxPercentages = ['28', '18', '12', '5', '0', '14', '9', '6']
-  //const instance = axiosInstance()
-  // Fetch tax data
+
   useEffect(() => {
     const fetchTax = async () => {
       if (open && taxId) {
@@ -63,9 +62,9 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId, refres
           if (response.status === 200 && response.data?.data) {
             const tax = response.data.data
             setValue('tax_code', tax.tax_code || '')
-            setValue('tax_type', 'GST') // Force GST
+            setValue('tax_type', 'GST')
 
-            // Normalize tax_perc to match dropdown options
+
             let taxPerc = ''
             if (tax.tax_perc != null) {
               if (typeof tax.tax_perc === 'object' && tax.tax_perc.$numberDecimal) {
@@ -111,7 +110,7 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId, refres
     fetchTax()
   }, [open, taxId, setValue, reset])
 
-  // Update tax_code when gst_type or tax_percentage changes
+  
   useEffect(() => {
     if (gst_type && tax_percentage) {
       setValue('tax_code', `${gst_type}${tax_percentage}`)

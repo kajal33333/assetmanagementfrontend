@@ -17,21 +17,21 @@ import TextField from '@mui/material/TextField'
 import FormHelperText from '@mui/material/FormHelperText'
 import Typography from '@mui/material/Typography'
 
-// Third-party Imports
+
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
 
 import axiosInstance from '@/utils/axiosinstance'
 
-// Vars
+
 const initialData = {
   condition: '',
   status: ''
 }
 
 const ConditionAddDrawer = ({ open, handleClose, setData, refreshData }) => {
-  // Hooks
+
   const {
     control,
     reset: resetForm,
@@ -44,13 +44,13 @@ const ConditionAddDrawer = ({ open, handleClose, setData, refreshData }) => {
     }
   })
 
-  //const instance = axiosInstance()
+
 
   const onSubmit = async data => {
     try {
       const payload = {
         condition: data.condition,
-        status: data.status === 'true' // Convert to boolean: true -> true, false -> false
+        status: data.status === 'true' 
       }
 
       const response = await axiosInstance.post('condition', payload)

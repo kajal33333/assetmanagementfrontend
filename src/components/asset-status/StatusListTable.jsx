@@ -1,5 +1,3 @@
-
-
 'use client'
 
 import { useEffect, useMemo, useState, useCallback } from 'react'
@@ -30,12 +28,10 @@ import 'react-toastify/dist/ReactToastify.css'
 
 import StatusViewDrawer from './StatusViewDrawer'
 import StatusEditDrawer from './StatusEditDrawer'
-import StatusFilter from './StatusFilter'
 import AssetAddStatusDrawer from './AssetAddStatusDrawer'
 import axiosInstance from '@/utils/axiosinstance'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import PaginationComponent from '../pagination/pagination'
-
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -52,19 +48,27 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
 
-const formatDateToDDMMYYYY = (dateString) => {
-  if (!dateString) return 'N/A';
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return 'Invalid Date';
+const formatDateToDDMMYYYY = dateString => {
+  if (!dateString) return 'N/A'
+  const date = new Date(dateString)
+  if (isNaN(date.getTime())) return 'Invalid Date'
 
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}-${month}-${year}`;
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const year = date.getFullYear()
+  return `${day}-${month}-${year}`
 }
 
 const StatusListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('statusPageSize')) || 10;
+  const [defaultPageSize, setDefaultPageSize] = useState(10)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedPageSize = parseInt(localStorage.getItem('statusPageSize')) || 10
+      setDefaultPageSize(storedPageSize)
+    }
+  }, [])
+
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -81,49 +85,56 @@ const StatusListTable = () => {
     totalItems: 0,
     totalPages: 1,
     currentPage: 1,
-    pageSize: defaultPageSize,
+    pageSize: defaultPageSize
   })
 
-  const fetchData = useCallback(async (page = 1, pageSize = pagination.pageSize) => {
-    try {
-      setLoading(true)
-      const response = await axiosInstance.get('status/all', {
-        params: { page, pageSize },
-      })
+  useEffect(() => {
+    setPagination(prev => ({ ...prev, pageSize: defaultPageSize }))
+  }, [defaultPageSize])
 
-      if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
-        const mappedData = response.data.data.map(item => ({
-          id: item._id,
-          categoryName: item.status,
-          parentCategory: item.parent_category?.category_name || 'None',
-          parentCategoryId: item.parent_category?._id || null,
-          status: item.status.toString(),
-          createdBy: item.created_by?.user_name || 'Unknown',
-          createdDate: item.created_date,
-          formattedCreatedDate: formatDateToDDMMYYYY(item.created_date)
-        }))
+  const fetchData = useCallback(
+    async (page = 1, pageSize = pagination.pageSize) => {
+      try {
+        setLoading(true)
+        const response = await axiosInstance.get('status/all', {
+          params: { page, pageSize }
+        })
 
-        setData(mappedData)
-        setFilteredData(mappedData)
+        if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
+          const mappedData = response.data.data.map(item => ({
+            id: item._id,
+            categoryName: item.status,
+            parentCategory: item.parent_category?.category_name || 'None',
+            parentCategoryId: item.parent_category?._id || null,
+            status: item.status.toString(),
+            createdBy: item.created_by?.user_name || 'Unknown',
+            createdDate: item.created_date,
+            formattedCreatedDate: formatDateToDDMMYYYY(item.created_date)
+          }))
 
-        if (response.data.pagination) {
-          setPagination({
-            totalItems: response.data.pagination.totalItems || 0,
-            totalPages: response.data.pagination.totalPages || 1,
-            currentPage: response.data.pagination.currentPage || 1,
-            pageSize: response.data.pagination.pageSize || pageSize,
-          })
+          setData(mappedData)
+          setFilteredData(mappedData)
+
+          if (response.data.pagination) {
+            setPagination({
+              totalItems: response.data.pagination.totalItems || 0,
+              totalPages: response.data.pagination.totalPages || 1,
+              currentPage: response.data.pagination.currentPage || 1,
+              pageSize: response.data.pagination.pageSize || pageSize
+            })
+          }
+        } else {
+          toast.error(response.data?.message || 'Failed to fetch status data')
         }
-      } else {
-        toast.error(response.data?.message || 'Failed to fetch status data')
+      } catch (error) {
+        console.error('Error fetching status data:', error)
+        toast.error(error.response?.data?.message || 'Failed to fetch status data')
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error('Error fetching status data:', error)
-      toast.error(error.response?.data?.message || 'Failed to fetch status data')
-    } finally {
-      setLoading(false)
-    }
-  }, [pagination.pageSize])
+    },
+    [pagination.pageSize]
+  )
 
   useEffect(() => {
     fetchData(pagination.currentPage, pagination.pageSize)
@@ -132,31 +143,25 @@ const StatusListTable = () => {
   const columnDefs = useMemo(
     () => [
       {
-        headerName: '  Status',
+        headerName: 'Status',
         field: 'categoryName',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Created By',
         field: 'createdBy',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Created Date',
         field: 'formattedCreatedDate',
         width: 310,
         filter: 'agTextColumnFilter',
-         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Actions',
@@ -193,11 +198,7 @@ const StatusListTable = () => {
             </IconButton>
           </div>
         ),
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          height: '100%'
-        }
+        cellStyle: { display: 'flex', alignItems: 'center', height: '100%' }
       }
     ],
     []
@@ -267,11 +268,14 @@ const StatusListTable = () => {
   }, [])
 
   const handlePageSizeChange = useCallback(newSize => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('statusPageSize', newSize)
+    }
     setPagination(prev => ({
       ...prev,
       pageSize: newSize,
       currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize),
+      totalPages: Math.ceil(prev.totalItems / newSize)
     }))
   }, [])
 
@@ -289,7 +293,6 @@ const StatusListTable = () => {
       <Card>
         <div className='flex flex-col'>
           <CardHeader title='Asset Status' />
-          {/* <StatusFilter setData={setFilteredData} productData={data} /> */}
           <Divider />
         </div>
 
@@ -332,7 +335,6 @@ const StatusListTable = () => {
           setData={setData}
           customerData={data}
         />
-
         <StatusEditDrawer
           open={categoryEditOpen}
           handleClose={() => setCategoryEditOpen(false)}
@@ -340,7 +342,6 @@ const StatusListTable = () => {
           customerData={data}
           categoryId={selectedRow?.id}
         />
-
         <StatusViewDrawer
           open={categoryViewOpen}
           handleClose={() => setCategoryViewOpen(false)}

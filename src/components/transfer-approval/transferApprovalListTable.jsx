@@ -131,29 +131,37 @@ const TransferApprovalListTable = () => {
       field: 'assetCode',
       width: 200,
       filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-    },
+    cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
     {
       headerName: 'Asset Name',
       field: 'assetName',
       width: 250,
       filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-    },
+     cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
     {
       headerName: 'New Location',
       field: 'newLocation',
       width: 250,
       filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-    },
+      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
     {
       headerName: 'Remarks',
       field: 'remarks',
       width: 250,
       filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
-    },
+     cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
     {
       headerName: 'Status',
       field: 'status',
@@ -167,8 +175,10 @@ const TransferApprovalListTable = () => {
           size='small'
         />
       ),
-      cellStyle: { display: 'flex', alignItems: 'center' }
-    },
+    cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
     {
       headerName: 'Actions',
       field: 'actions',

@@ -10,14 +10,14 @@ import {
 } from '@mui/material'
 
 import { Html5Qrcode } from 'html5-qrcode'
-//import { ShieldCloseIcon } from 'lucide-react'
+
 import CloseIcon from '@mui/icons-material/Close'
 const QrScan = ({ open, onClose, onScan }) => {
   const qrCodeRegionId = 'html5qr-code-full-region'
   const scannerRef = useRef(null)
   const [cameraStarted, setCameraStarted] = useState(false)
 
-  // Start scanner when dialog opens
+
   useEffect(() => {
     const startScanner = async () => {
       await new Promise(res => setTimeout(res, 300)) // wait for modal DOM
@@ -51,14 +51,14 @@ const QrScan = ({ open, onClose, onScan }) => {
                 const trimmed = qrCodeMessage.trim()
                 const isLikelyJSON = trimmed.startsWith('{') || trimmed.startsWith('[')
                 const parsed = isLikelyJSON ? JSON.parse(trimmed) : trimmed
-                
+
                 onScan(parsed)
               } catch (e) {
                 onScan(qrCodeMessage)
               }
             },
             error => {
-              // optional error callback
+             
             }
           )
           setCameraStarted(true)
@@ -71,7 +71,7 @@ const QrScan = ({ open, onClose, onScan }) => {
     if (open) {
       startScanner()
     } else {
-      // Stop scanner immediately when dialog closes
+
       if (scannerRef.current && cameraStarted) {
         scannerRef.current
           .stop()
@@ -84,7 +84,7 @@ const QrScan = ({ open, onClose, onScan }) => {
       }
     }
 
-    // Cleanup on unmount
+
     return () => {
       if (scannerRef.current && cameraStarted) {
         scannerRef.current

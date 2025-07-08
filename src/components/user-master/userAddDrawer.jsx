@@ -45,9 +45,9 @@ const UserAddDrawer = ({ open, handleClose, setData, userData, refreshData }) =>
       mobile: '',
       password: '',
       isAdmin: false,
-      status: '' // Changed to string to match UI
+      status: ''
     },
-    mode: 'onChange' // Enable real-time validation
+    mode: 'onChange'
   })
 
   // Fetch roles, departments, and users for dropdowns
@@ -105,13 +105,13 @@ const UserAddDrawer = ({ open, handleClose, setData, userData, refreshData }) =>
         mobile: data.mobile.trim(),
         password: data.password.trim(),
         is_admin: data.isAdmin,
-        status: data.status === 'Published' // Map 'Published' to true, 'Inactive' to false
+        status: data.status === 'Published'
       }
 
       const response = await axiosInstance.post('/user', payload)
 
       if (response.data?.status === 200) {
-        // Find the role and department objects for the new user
+
         const roleObj = roles.find(r => r._id === data.roleId) || { role_name: 'Unknown' }
         const deptObj = departments.find(d => d._id === data.departmentId) || { department: 'Unknown' }
         const reportedToUser = data.reportedTo ? users.find(u => u._id === data.reportedTo) : null

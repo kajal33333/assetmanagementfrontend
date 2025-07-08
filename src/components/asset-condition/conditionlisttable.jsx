@@ -69,7 +69,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />;
 };
 
-// Custom No Rows Overlay Component
+
 const NoRowsOverlay = () => (
   <div className='flex justify-center items-center h-64'>
     <Typography color='#000000'>No conditions found</Typography>
@@ -158,14 +158,10 @@ const ConditionListTable = () => {
   },
   cellRenderer: params => params.data.conditionName,
   headerClass: 'header-spacing',
-  cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 10px',
-    fontSize: '0.8125rem', // same as MUI Typography body2
-    fontWeight: 400,
-    color: '#000000',
-  },
+ cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+
 },
 
 
@@ -199,25 +195,28 @@ const ConditionListTable = () => {
         width: 200,
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-        },
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+
       },
       {
         headerName: 'Created Date',
         field: 'createdDate',
         width: 200,
         valueFormatter: params => formatDate(params.value),
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' },
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Updated Date',
         field: 'updatedDate',
         width: 200,
         valueFormatter: params => formatDate(params.value),
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' },
+        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',

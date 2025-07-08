@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -16,12 +15,10 @@ import {
   Typography,
   CircularProgress
 } from '@mui/material'
-
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
-
 import axiosInstance from '@/utils/axiosinstance'
 
 const AssetEditCustomerDrawer = ({ open, handleClose, setData, customerData, categoryId }) => {
@@ -50,7 +47,7 @@ const AssetEditCustomerDrawer = ({ open, handleClose, setData, customerData, cat
         const initialData = {
           categoryName: category.categoryName || '',
           parentCategory: category.parentCategoryId || '',
-          status: category.status === 'true' ? 'Published' : 'Inactive'
+          status: category.status === true || category.status === 'true' ? 'true' : 'false'
         }
 
         setValue('categoryName', initialData.categoryName)
@@ -89,7 +86,7 @@ const AssetEditCustomerDrawer = ({ open, handleClose, setData, customerData, cat
       const payload = {
         category_name: data.categoryName,
         parent_category: data.parentCategory || null,
-        status: data.status === 'Published'
+        status: data.status === 'true'
       }
 
       const response = await axiosInstance.put(`/category/${categoryId}`, payload)
@@ -132,107 +129,106 @@ const AssetEditCustomerDrawer = ({ open, handleClose, setData, customerData, cat
   }
 
   return (
-    <>
-      
-      <Drawer
-        open={open}
-        anchor='right'
-        variant='temporary'
-        onClose={handleReset}
-        ModalProps={{ keepMounted: true }}
-        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
-      >
-        <div className='flex items-center justify-between p-5'>
-          <Typography variant='h5'>{categoryId ? 'Edit Category' : 'Add Category'}</Typography>
-          <IconButton size='small' onClick={handleReset}>
-            <i className='ri-close-line text-2xl' />
-          </IconButton>
-        </div>
-        <Divider />
-        <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
-          <div className='p-5'>
-            <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
+    <Drawer
+      open={open}
+      anchor='right'
+      variant='temporary'
+      onClose={handleReset}
+      ModalProps={{ keepMounted: true }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+    >
+      <div className='flex items-center justify-between p-5'>
+        <Typography variant='h5'>{categoryId ? 'Edit Category' : 'Add Category'}</Typography>
+        <IconButton size='small' onClick={handleReset}>
+          <i className='ri-close-line text-2xl' />
+        </IconButton>
+      </div>
+      <Divider />
+      <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
+        <div className='p-5'>
+          <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
+            <Controller
+              name='categoryName'
+              control={control}
+              rules={{ required: 'Category name is required' }}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  fullWidth
+                  label='Category Name'
+                  placeholder='Enter category name'
+                  error={Boolean(errors.categoryName)}
+                  helperText={errors.categoryName?.message}
+                />
+              )}
+            />
+
+            <FormControl fullWidth error={Boolean(errors.parentCategory)}>
+              <InputLabel id='parent-category-label'>Parent Category</InputLabel>
               <Controller
-                name='categoryName'
+                name='parentCategory'
                 control={control}
-                rules={{ required: 'Category name is required' }}
                 render={({ field }) => (
-                  <TextField
+                  <Select
                     {...field}
-                    fullWidth
-                    label='Category Name'
-                    placeholder='Enter category name'
-                    error={Boolean(errors.categoryName)}
-                    helperText={errors.categoryName?.message}
-                  />
+                    labelId='parent-category-label'
+                    label='Parent Category'
+                    value={field.value || ''}
+                  >
+                    <MenuItem value=''>None</MenuItem>
+                    {customerData
+                      ?.filter(item => item.status === true || item.status === 'true')
+                      .filter(item => item.id !== categoryId)
+                      .map(category => (
+                        <MenuItem key={category.id} value={category.id}>
+                          {category.categoryName}
+                        </MenuItem>
+                      ))}
+                  </Select>
                 )}
               />
+            </FormControl>
 
-              <FormControl fullWidth error={Boolean(errors.parentCategory)}>
-                <InputLabel id='parent-category-label'>Parent Category</InputLabel>
-                <Controller
-                  name='parentCategory'
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId='parent-category-label'
-                      label='Parent Category'
-                      value={field.value || ''}
-                    >
-                      <MenuItem value=''>None</MenuItem>
-                      {customerData
-                        ?.filter(item => item.status === 'true' && item.id !== categoryId)
-                        .map(category => (
-                          <MenuItem key={category.id} value={category.id}>
-                            {category.categoryName}
-                          </MenuItem>
-                        ))}
-                    </Select>
-                  )}
-                />
-              </FormControl>
+            <FormControl fullWidth error={Boolean(errors.status)}>
+              <InputLabel id='status-label'>Status</InputLabel>
+              <Controller
+                name='status'
+                control={control}
+                rules={{ required: 'Status is required' }}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    labelId='status-label'
+                    label='Status'
+                    value={field.value || ''}
+                  >
+                    <MenuItem value=''>Select Status</MenuItem>
+                    <MenuItem value='true'>Active</MenuItem>
+                    <MenuItem value='false'>Inactive</MenuItem>
+                  </Select>
+                )}
+              />
+              {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
+            </FormControl>
 
-              <FormControl fullWidth error={Boolean(errors.status)}>
-                <InputLabel id='status-label'>Status</InputLabel>
-                <Controller
-                  name='status'
-                  control={control}
-                  rules={{ required: 'Status is required' }}
-                  render={({ field }) => (
-                    <Select
-                      {...field}
-                      labelId='status-label'
-                      label='Status'
-                      value={field.value || ''}
-                    >
-                      <MenuItem value='Published'>Active</MenuItem>
-                      <MenuItem value='Inactive'>Inactive</MenuItem>
-                    </Select>
-                  )}
-                />
-                {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
-              </FormControl>
+            {apiError && (
+              <Typography color='error' variant='body2'>
+                {apiError}
+              </Typography>
+            )}
 
-              {apiError && (
-                <Typography color='error' variant='body2'>
-                  {apiError}
-                </Typography>
-              )}
-
-              <div className='flex items-center gap-4'>
-                <Button variant='contained' type='submit' disabled={loading}>
-                  {loading ? <CircularProgress size={24} /> : 'Submit'}
-                </Button>
-                <Button variant='outlined' color='secondary' onClick={handleReset}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          </div>
-        </PerfectScrollbar>
-      </Drawer>
-    </>
+            <div className='flex items-center gap-4'>
+              <Button variant='contained' type='submit' disabled={loading}>
+                {loading ? <CircularProgress size={24} /> : 'Submit'}
+              </Button>
+              <Button variant='outlined' color='secondary' onClick={handleReset}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </div>
+      </PerfectScrollbar>
+    </Drawer>
   )
 }
 

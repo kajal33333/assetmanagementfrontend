@@ -1,6 +1,3 @@
-
-
-
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -45,14 +42,14 @@ const RoleEditDrawer = ({ open, handleClose, setData, customerData, categoryId, 
     if (categoryId && customerData?.length) {
       const role = customerData.find(item => item.id === categoryId)
       if (role) {
-        const normalizedStatus = role.status === 'true' || role.status === true ? 'Active' : 'Inactive'
+        const normalizedStatus = role.status === true || role.status === 'true' ? 'true' : 'false'
 
         setOriginalData({
           roleName: role.roleName,
           status: normalizedStatus
         })
 
-        setValue('roleName', role.roleName)  // Fixed: Changed from RoleEditDrawerName to roleName
+        setValue('roleName', role.roleName)
         setValue('status', normalizedStatus)
       }
     } else {
@@ -80,8 +77,8 @@ const RoleEditDrawer = ({ open, handleClose, setData, customerData, categoryId, 
 
     try {
       const payload = {
-        role_name: data.roleName.trim(),  // Changed from 'role' to 'role_name' to match API
-        status: data.status === 'Active'
+        role_name: data.roleName.trim(),
+        status: data.status === 'true' // converts string to boolean
       }
 
       const response = await axiosInstance.put(`/role/${categoryId}`, payload)
@@ -89,8 +86,8 @@ const RoleEditDrawer = ({ open, handleClose, setData, customerData, categoryId, 
       if (response.data?.status === 200) {
         const updatedRole = {
           id: response.data.data._id,
-          roleName: response.data.data.role_name,  // Fixed field name
-          status: response.data.data.status,
+          roleName: response.data.data.role_name,
+          status: response.data.data.status === true ? 'true' : 'false',
           createdBy: response.data.data.created_by?.user_name || 'Unknown',
           createdDate: response.data.data.created_date,
           updatedDate: response.data.data.updated_date
@@ -100,7 +97,7 @@ const RoleEditDrawer = ({ open, handleClose, setData, customerData, categoryId, 
         toast.success(response.data.message)
         resetForm()
         handleClose()
-        refreshData()  // Call refreshData to ensure the parent component updates
+        refreshData()
       } else {
         toast.error(response.data.message)
       }
@@ -157,21 +154,22 @@ const RoleEditDrawer = ({ open, handleClose, setData, customerData, categoryId, 
                 )}
               />
 
-              <FormControl fullWidth error={Boolean(errors.status)}>
-                <InputLabel id='status-label'>Status</InputLabel>
-                <Controller
-                  name='status'
-                  control={control}
-                  rules={{ required: 'Status is required.' }}
-                  render={({ field }) => (
-                    <Select {...field} labelId='status-label' label='Status'>
-                      <MenuItem value='Active'>Active</MenuItem>
-                      <MenuItem value='Inactive'>Inactive</MenuItem>
+              <Controller
+                name='status'
+                control={control}
+                rules={{ required: 'Status is required.' }}
+                render={({ field }) => (
+                  <FormControl fullWidth error={Boolean(errors.status)}>
+                    <InputLabel id='status-label'>Status</InputLabel>
+                    <Select {...field} labelId='status-label' id='status-select' label='Status'>
+                      <MenuItem value=''>Select Status</MenuItem>
+                      <MenuItem value='true'>Active</MenuItem>
+                      <MenuItem value='false'>Inactive</MenuItem>
                     </Select>
-                  )}
-                />
-                {errors.status && <FormHelperText>{errors.status?.message}</FormHelperText>}
-              </FormControl>
+                    {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
+                  </FormControl>
+                )}
+              />
 
               <div className='flex items-center gap-4'>
                 <Button variant='contained' type='submit' disabled={loading}>

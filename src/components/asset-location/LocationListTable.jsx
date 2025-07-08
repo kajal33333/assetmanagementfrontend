@@ -25,7 +25,7 @@ import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 
-import LocationFilter from './LocationFilter'
+
 import LocationViewDrawer from './LocationViewDrawer'
 import LocationEditDrawer from './LocationEditDrawer'
 import AssetAddLocationDrawer from './AssetAddLocationDrawer'
@@ -202,15 +202,10 @@ const LocationListTable = () => {
     suppressAndOrCondition: true
   },
   cellRenderer: params => params.data.locationName,
-  cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 10px',
-    fontSize: '0.8125rem',
-    fontWeight: 400,
-    color: '#000000',
-  },
-},
+  cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
 
       {
   headerName: 'Parent Location',
@@ -222,14 +217,10 @@ const LocationListTable = () => {
     suppressAndOrCondition: true
   },
   cellRenderer: params => params.data.parentLocation,
- cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 10px',
-    fontSize: '0.8125rem',
-    fontWeight: 400,
-    color: '#000000',
-  },
+ cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+
 },
 
       {
@@ -255,7 +246,9 @@ const LocationListTable = () => {
           const date = new Date(params.value)
           return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
         },
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px' }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
       },
       {
         headerName: 'Actions',

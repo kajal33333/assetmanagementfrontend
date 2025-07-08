@@ -75,7 +75,7 @@ const TransferAsset = () => {
           setLocationOptions(
             response.data.data.map(loc => ({
               id: loc._id,
-              name: loc.location // ✅ FIXED HERE
+              name: loc.location 
             }))
           )
         } else {

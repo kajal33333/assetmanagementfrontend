@@ -4,13 +4,13 @@
 
 'use client';
 
-// React Imports
+
 import { useEffect, useMemo, useState, useCallback } from 'react';
 
-// Next Imports
+
 import { useParams, useSearchParams } from 'next/navigation';
 
-// MUI Imports
+
 import {
   Card,
   CardHeader,
@@ -46,9 +46,8 @@ import BrandViewDrawer from './BrandViewDrawer';
 import BrandAddDrawer from './BrandAddDrawer';
 import AgGridWrapper from '../agGrid/AgGridWrapper';
 import PaginationComponent from '../pagination/pagination';
-//import PaginationComponent from '../PaginationComponent'; // Import the reusable PaginationComponent
 
-// Register AG Grid Community Modules
+
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 const productStatusObj = {
@@ -56,7 +55,7 @@ const productStatusObj = {
   false: { title: 'Inactive', color: 'error' },
 };
 
-// Custom Date Formatter (dd-mm-yyyy)
+
 const formatDate = isoString => {
   if (!isoString) return '';
   const date = new Date(isoString);

@@ -1,5 +1,3 @@
-
-
 import { useEffect, useState } from 'react'
 import Button from '@mui/material/Button'
 import Drawer from '@mui/material/Drawer'
@@ -11,24 +9,19 @@ import MenuItem from '@mui/material/MenuItem'
 import Select from '@mui/material/Select'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
-import { DateField } from '@mui/x-date-pickers/DateField'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import dayjs from 'dayjs'
 
 const BrandViewDrawer = ({ open, handleClose, categoryData }) => {
   const formatDate = dateString => {
-    if (!dateString) return null
+    if (!dateString) return ''
     try {
-      return dayjs(new Date(dateString))
+      return dayjs(dateString).format('DD-MM-YYYY') // <-- Proper formatting here
     } catch (e) {
       console.error('Error formatting date:', e)
-      return null
+      return ''
     }
   }
-
-  const createdDate = formatDate(categoryData?.createdDate)
 
   return (
     <Drawer
@@ -63,9 +56,12 @@ const BrandViewDrawer = ({ open, handleClose, categoryData }) => {
               </Select>
             </FormControl>
 
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField label='Created Date' fullWidth disabled value={createdDate} format='MM-DD-YYYY' />
-            </LocalizationProvider>
+            <TextField
+              disabled
+              label='Created Date'
+              value={formatDate(categoryData?.createdDate)}
+              fullWidth
+            />
 
             <TextField disabled label='Created By' value={categoryData?.createdBy || ''} fullWidth />
 
@@ -82,3 +78,4 @@ const BrandViewDrawer = ({ open, handleClose, categoryData }) => {
 }
 
 export default BrandViewDrawer
+

@@ -64,7 +64,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
       if (response.data?.status === 200) {
         const res = response.data.data
 
-        // Resolve parent category name from customerData
+
         const parentCategoryData = customerData?.find(category => category.id === res.parent_category) || null
 
         const newCategory = {
@@ -182,7 +182,7 @@ const AssetAddCustomerDrawer = ({ open, handleClose, setData, customerData }) =>
                 {errors.status && <FormHelperText>Status cannot be empty</FormHelperText>}
               </FormControl>
 
-              {/* API Error Message */}
+            
               {apiError && (
                 <Typography color='error' variant='body2'>
                   {apiError}

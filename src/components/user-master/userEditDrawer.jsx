@@ -48,7 +48,7 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
       department: '',
       status: ''
     },
-    mode: 'onChange' // Enable real-time validation
+    mode: 'onChange'
   })
 
   // Fetch user, roles, and departments data
@@ -129,8 +129,8 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
       user_name: data.user_name.trim(),
       email: data.email.trim(),
       mobile: data.mobile.trim(),
-      password: data.password ? data.password.trim() : undefined, // Only include password if provided
-      reported_to: data.reported_to || null, // Allow null for reported_to
+      password: data.password ? data.password.trim() : undefined,
+      reported_to: data.reported_to || null, 
       role: data.role,
       department: data.department,
       status: data.status === 'Published'
@@ -332,7 +332,7 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
                   />
                 )}
               />
-              
+
               <FormControl fullWidth error={Boolean(errors.status)}>
                 <InputLabel id='status-select'>Status</InputLabel>
                 <Controller

@@ -1,6 +1,3 @@
-
-
-
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -59,7 +56,7 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
     if (categoryId && customerData?.length) {
       const department = customerData.find(item => item.id === categoryId)
       if (department) {
-        const normalizedStatus = department.status === 'true' || department.status === true ? 'Active' : 'Inactive'
+        const normalizedStatus = department.status === true || department.status === 'true' ? 'true' : 'false'
         setOriginalData({
           departmentName: department.departmentName,
           status: normalizedStatus
@@ -88,19 +85,16 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
       return
     }
 
-    if (loading) return; // Prevent multiple submissions
-
+    if (loading) return;
     setLoading(true)
 
     try {
       const payload = {
         department: data.departmentName.trim(),
-        status: data.status === 'Active'
+        status: data.status === 'true'
       }
 
-      console.log('Payload sent to API:', payload)
       const response = await axiosInstance.put(`/dept/${categoryId}`, payload)
-      console.log('API Response:', response.data)
 
       if (response.data?.status === 200) {
         const resData = response.data.data
@@ -111,12 +105,11 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
           createdBy: resData.created_by?.user_name || 'Unknown',
           createdDate: resData.created_date,
           updatedDate: resData.updated_date,
-          formattedCreatedDate: formatDate(resData.created_date) // Add for table display
+          formattedCreatedDate: formatDate(resData.created_date)
         }
 
         setData(prev => {
           const newData = prev.map(item => (item.id === updatedDepartment.id ? updatedDepartment : item))
-          console.log('Updated data:', newData)
           return newData
         })
 
@@ -141,73 +134,72 @@ const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, catego
   }
 
   return (
-    <>
-      <Drawer
-        open={open}
-        anchor='right'
-        variant='temporary'
-        onClose={handleReset}
-        ModalProps={{ keepMounted: true }}
-        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
-      >
-        <div className='flex items-center justify-between p-5'>
-          <Typography variant='h5'>Edit Department</Typography>
-          <IconButton size='small' onClick={handleReset}>
-            <i className='ri-close-line text-2xl' />
-          </IconButton>
-        </div>
-        <Divider />
-        <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
-          <div className='p-5'>
-            <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
+    <Drawer
+      open={open}
+      anchor='right'
+      variant='temporary'
+      onClose={handleReset}
+      ModalProps={{ keepMounted: true }}
+      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+    >
+      <div className='flex items-center justify-between p-5'>
+        <Typography variant='h5'>Edit Department</Typography>
+        <IconButton size='small' onClick={handleReset}>
+          <i className='ri-close-line text-2xl' />
+        </IconButton>
+      </div>
+      <Divider />
+      <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
+        <div className='p-5'>
+          <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
+            <Controller
+              name='departmentName'
+              control={control}
+              rules={{
+                required: 'This field is required.',
+                maxLength: { value: 50, message: 'Cannot exceed 50 characters.' }
+              }}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  fullWidth
+                  label='Department Name'
+                  placeholder='Enter department name'
+                  error={Boolean(errors.departmentName)}
+                  helperText={errors.departmentName?.message}
+                />
+              )}
+            />
+
+            <FormControl fullWidth error={Boolean(errors.status)}>
+              <InputLabel id='status-label'>Status</InputLabel>
               <Controller
-                name='departmentName'
+                name='status'
                 control={control}
-                rules={{
-                  required: 'This field is required.',
-                  maxLength: { value: 50, message: 'Cannot exceed 50 characters.' }
-                }}
+                rules={{ required: 'Status is required.' }}
                 render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Department Name'
-                    placeholder='Enter department name'
-                    error={Boolean(errors.departmentName)}
-                    helperText={errors.departmentName?.message}
-                  />
+                  <Select {...field} labelId='status-label' label='Status' value={field.value || ''}>
+                    <MenuItem value=''>Select Status</MenuItem>
+                    <MenuItem value='true'>Active</MenuItem>
+                    <MenuItem value='false'>Inactive</MenuItem>
+                  </Select>
                 )}
               />
+              {errors.status && <FormHelperText>{errors.status?.message}</FormHelperText>}
+            </FormControl>
 
-              <FormControl fullWidth error={Boolean(errors.status)}>
-                <InputLabel id='status-label'>Status</InputLabel>
-                <Controller
-                  name='status'
-                  control={control}
-                  rules={{ required: 'Status is required.' }}
-                  render={({ field }) => (
-                    <Select {...field} labelId='status-label' label='Status'>
-                      <MenuItem value='Active'>Active</MenuItem>
-                      <MenuItem value='Inactive'>Inactive</MenuItem>
-                    </Select>
-                  )}
-                />
-                {errors.status && <FormHelperText>{errors.status?.message}</FormHelperText>}
-              </FormControl>
-
-              <div className='flex items-center gap-4'>
-                <Button variant='contained' type='submit' disabled={loading}>
-                  {loading ? <CircularProgress size={24} /> : 'Update'}
-                </Button>
-                <Button variant='outlined' color='secondary' onClick={handleReset}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          </div>
-        </PerfectScrollbar>
-      </Drawer>
-    </>
+            <div className='flex items-center gap-4'>
+              <Button variant='contained' type='submit' disabled={loading}>
+                {loading ? <CircularProgress size={24} /> : 'Update'}
+              </Button>
+              <Button variant='outlined' color='secondary' onClick={handleReset}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </div>
+      </PerfectScrollbar>
+    </Drawer>
   )
 }
 

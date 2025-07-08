@@ -325,16 +325,7 @@ const VendorListTable = () => {
 
   return (
     <>
-      <style jsx>{`
-        .ag-theme-alpine .ag-filter {
-          background-color: #fff;
-          z-index: 1000;
-        }
-        .ag-theme-alpine .header-spacing {
-          padding-left: 12px !important;
-          padding-right: 12px !important;
-        }
-      `}</style>
+      
 
       <Card className='flex flex-col'>
         <div className='flex flex-col'>

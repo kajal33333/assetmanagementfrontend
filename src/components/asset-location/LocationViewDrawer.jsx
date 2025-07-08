@@ -1,4 +1,3 @@
-
 'use client'
 
 // React Imports
@@ -19,6 +18,7 @@ import MenuItem from '@mui/material/MenuItem'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { toast } from 'react-toastify'
 import axiosInstance from '@/utils/axiosinstance'
+import dayjs from 'dayjs'
 
 // Vars
 const initialData = {
@@ -32,10 +32,8 @@ const initialData = {
 }
 
 const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => {
-  // States
   const [formData, setFormData] = useState(initialData)
   const [parentLocations, setParentLocations] = useState([])
-  // const instance = axiosInstance()
 
   // Fetch parent locations
   useEffect(() => {
@@ -74,8 +72,8 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
             setFormData({
               locationName: location.location || 'N/A',
               parentLocationId: location.parent_location?._id || '',
-              status: location.status ? 'Published' : 'Inactive',
-              createdDate: location.created_date ? new Date(location.created_date).toISOString().split('T')[0] : 'N/A',
+              status: location.status ? 'Active' : 'Inactive',
+              createdDate: location.created_date ? dayjs(location.created_date).format('DD-MM-YYYY') : 'N/A',
               createdBy: location.created_by?.user_name || 'Unknown',
               location_lat:
                 location.location_lat != null && !isNaN(location.location_lat) ? location.location_lat.toString() : '0',
@@ -147,7 +145,7 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
             <FormControl fullWidth>
               <InputLabel id='status-label'>Status</InputLabel>
               <Select labelId='status-label' id='status-select' value={formData.status} label='Status' disabled>
-                <MenuItem value='Published'>Publish</MenuItem>
+                <MenuItem value='Active'>Active</MenuItem>
                 <MenuItem value='Inactive'>Inactive</MenuItem>
               </Select>
             </FormControl>

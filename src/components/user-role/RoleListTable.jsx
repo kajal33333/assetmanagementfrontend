@@ -171,17 +171,21 @@ const RoleListTable = () => {
           fontSize: '0.875rem',
           color: '#000000' }
     },
-    {
-      headerName: 'Status', field: 'status', width: 200,
-      cellRenderer: params => (
-        <Chip
-          label={productStatusObj[params.data.status]?.title}
-          variant='tonal'
-          color={productStatusObj[params.data.status]?.color}
-          size='small'
-        />
-      )
-    },
+   {
+          headerName: 'Status',
+          field: 'status',
+          width: 200,
+          filter: 'agTextColumnFilter',
+          cellRenderer: params => (
+            <Chip
+              label={productStatusObj[params.data.status]?.title}
+              variant='tonal'
+              color={productStatusObj[params.data.status]?.color}
+              size='small'
+            />
+          ),
+          cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+        },
     {
       headerName: 'Created By', field: 'createdBy', width: 200,
        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',

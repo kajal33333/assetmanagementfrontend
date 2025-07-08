@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect, useState } from 'react'
@@ -13,10 +12,6 @@ import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import PerfectScrollbar from 'react-perfect-scrollbar'
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
-import { DateField } from '@mui/x-date-pickers/DateField'
-import dayjs from 'dayjs'
 
 const ConditionViewDrawer = ({ open, handleClose, categoryData }) => {
   const [conditionData, setConditionData] = useState({
@@ -49,6 +44,14 @@ const ConditionViewDrawer = ({ open, handleClose, categoryData }) => {
     })
     handleClose()
   }
+  const formatDate = dateString => {
+    if (!dateString) return ''
+    const date = new Date(dateString)
+    const day = String(date.getDate()).padStart(2, '0')
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const year = date.getFullYear()
+    return `${day}-${month}-${year}`
+  }
 
   return (
     <Drawer
@@ -78,44 +81,26 @@ const ConditionViewDrawer = ({ open, handleClose, categoryData }) => {
             />
             <FormControl fullWidth variant='outlined'>
               <InputLabel id='status-label'>Status</InputLabel>
-              <Select
-                labelId='status-label'
-                id='status-select'
-                value={conditionData.status}
-                label='Status'
-                disabled
-              >
+              <Select labelId='status-label' id='status-select' value={conditionData.status} label='Status' disabled>
                 <MenuItem value='true'>Active</MenuItem>
                 <MenuItem value='false'>Inactive</MenuItem>
               </Select>
             </FormControl>
+            <TextField disabled id='created-by' label='Created By' value={conditionData.createdBy} fullWidth />
             <TextField
               disabled
-              id='created-by'
-              label='Created By'
-              value={conditionData.createdBy}
+              id='created-date'
+              label='Created Date'
+              value={formatDate(conditionData.createdDate)}
               fullWidth
             />
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField
-                id='created-date'
-                label='Created Date'
-                value={dayjs(conditionData.createdDate)}
-                fullWidth
-                disabled
-                format='MM-DD-YYYY'
-              />
-            </LocalizationProvider>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField
-                id='updated-date'
-                label='Updated Date'
-                value={dayjs(conditionData.updatedDate)}
-                fullWidth
-                disabled
-                format='MM-DD-YYYY'
-              />
-            </LocalizationProvider>
+            <TextField
+              disabled
+              id='updated-date'
+              label='Updated Date'
+              value={formatDate(conditionData.updatedDate)}
+              fullWidth
+            />
             <div className='flex justify-end'>
               <Button variant='contained' onClick={handleReset}>
                 Close

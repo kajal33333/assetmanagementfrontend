@@ -1,4 +1,3 @@
-
 'use client'
 
 // React Imports
@@ -31,11 +30,9 @@ const initialData = {
 }
 
 const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, categoryId }) => {
-  // States
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [brands, setBrands] = useState([])
 
-  // Hooks
   const {
     control,
     reset,
@@ -45,25 +42,22 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
   } = useForm({
     defaultValues: initialData
   })
-  //const instance = axiosInstance()
-  // Fetch model details and brands
+
   useEffect(() => {
     const fetchData = async () => {
       if (open && categoryId) {
         try {
-          // Fetch model details
           const modelResponse = await axiosInstance.get(`model/${categoryId}`)
           if (modelResponse.status === 200 && modelResponse.data?.data) {
             const model = modelResponse.data.data
             setValue('modelName', model.model_name || '')
             setValue('brandId', model.brand?._id || '')
-            setValue('status', model.status ? 'Active' : 'Inactive')
+            setValue('status', model.status === true || model.status === 'true' ? 'true' : 'false')
           } else {
             toast.error('Failed to fetch model details')
             reset(initialData)
           }
 
-          // Fetch brands for dropdown
           const brandResponse = await axiosInstance.get('brand/all')
           if (brandResponse.status === 200 && Array.isArray(brandResponse.data?.data)) {
             setBrands(brandResponse.data.data)
@@ -90,7 +84,7 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
     const payload = {
       model_name: data.modelName,
       brand: data.brandId,
-      status: data.status === 'Active'
+      status: data.status === 'true'
     }
 
     try {
@@ -103,12 +97,11 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
           id: responseData._id || categoryId,
           modelName: responseData.model_name || data.modelName,
           brandName: brandObj?.name || responseData.brand?.name || 'N/A',
-          status: responseData.status != null ? responseData.status : data.status === 'Active',
+          status: responseData.status === true || responseData.status === 'true' ? 'true' : 'false',
           createdBy: responseData.created_by?.user_name || 'Unknown',
           createdDate: responseData.created_date || new Date().toISOString()
         }
 
-        // Update parent component's data
         setData(prevData => prevData.map(item => (item.id === categoryId ? updatedModel : item)))
 
         toast.success(response.data.message)
@@ -196,8 +189,9 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
                 <FormControl fullWidth error={Boolean(errors.status)}>
                   <InputLabel id='status-label'>Status</InputLabel>
                   <Select {...field} labelId='status-label' id='status-select' label='Status'>
-                    <MenuItem value='Active'>Active</MenuItem>
-                    <MenuItem value='Inactive'>Inactive</MenuItem>
+                    <MenuItem value=''>Select Status</MenuItem>
+                    <MenuItem value='true'>Active</MenuItem>
+                    <MenuItem value='false'>Inactive</MenuItem>
                   </Select>
                   {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
                 </FormControl>

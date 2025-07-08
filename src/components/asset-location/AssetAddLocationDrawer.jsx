@@ -18,13 +18,13 @@ import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import CircularProgress from '@mui/material/CircularProgress'
 
-// Third-party Imports
+
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import axiosInstance from '@/utils/axiosinstance'
 
-// Vars
+
 const initialData = {
   location: '',
   parentLocationId: '',
@@ -48,8 +48,7 @@ const AssetAddLocationDrawer = ({ open, handleClose, setData, customerData, refr
   } = useForm({
     defaultValues: initialData
   })
-  // const instance = axiosInstance()
-  // Fetch parent locations
+
   useEffect(() => {
     const fetchParentLocations = async () => {
       setIsFetching(true)
@@ -84,7 +83,7 @@ const AssetAddLocationDrawer = ({ open, handleClose, setData, customerData, refr
   }, [open])
 
   const onSubmit = async data => {
-    // Client-side validation for duplicate location
+
     const isDuplicate = customerData?.some(loc => loc.locationName.toLowerCase() === data.location.toLowerCase())
     if (isDuplicate) {
       toast.error('Location Already Exists')
@@ -108,12 +107,9 @@ const AssetAddLocationDrawer = ({ open, handleClose, setData, customerData, refr
           ? parentLocations.find(loc => loc._id === data.parentLocationId)
           : null
 
-        refreshData() // Refresh parent component's data
+        refreshData()
 
-        // Update parent component's data
-        // setData(prevData => [...prevData, newLocation])
-
-        // Add new location to parent locations dropdown
+      
         setParentLocations(prevLocations => [
           ...prevLocations,
           {

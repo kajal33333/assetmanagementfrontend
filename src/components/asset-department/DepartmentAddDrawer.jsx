@@ -43,7 +43,7 @@ const DepartmentAddDrawer = ({ open, handleClose, setData }) => {
     try {
       const payload = {
         department: data.departmentName.trim(),
-        status: data.status.trim().toLowerCase() === 'active' // convert to boolean
+        status: data.status.trim().toLowerCase() === 'active'
       }
 
       const response = await axiosInstance.post(`/dept`, payload)
@@ -57,7 +57,7 @@ const DepartmentAddDrawer = ({ open, handleClose, setData }) => {
           createdDate: response.data.data.created_date
         }
 
-        //setData(prevData => [...(prevData ?? []), newDepartment])
+      
         setData(prev => [newDepartment,...(prev ?? [])])
         toast.success(response.data.message)
         resetForm()

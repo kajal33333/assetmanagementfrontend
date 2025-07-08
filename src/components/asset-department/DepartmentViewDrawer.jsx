@@ -1,4 +1,3 @@
-
 'use client'
 
 // React Imports
@@ -72,8 +71,8 @@ const DepartmentViewDrawer = ({ open, handleClose, departmentData }) => {
             </FormControl>
 
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField label='Created Date' fullWidth disabled value={createdDate} format='MM-DD-YYYY' />
-              <DateField label='Updated Date' fullWidth disabled value={updatedDate} format='MM-DD-YYYY' />
+              <DateField label='Created Date' fullWidth disabled value={createdDate} format='DD-MM-YYYY' />
+              <DateField label='Updated Date' fullWidth disabled value={updatedDate} format='DD-MM-YYYY' />
             </LocalizationProvider>
 
             <TextField disabled label='Created By' value={departmentData?.createdBy || ''} fullWidth />

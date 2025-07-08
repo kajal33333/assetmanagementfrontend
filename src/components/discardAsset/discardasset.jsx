@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -21,12 +20,13 @@ import {
   FormControl,
   InputLabel,
   Box,
-  Alert,
+  Alert
 } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { CloudUpload } from 'lucide-react'
 import AppReactDatepicker from '@/libs/styles/AppReactDatepicker'
 import axiosInstance from '@/utils/axiosinstance'
+import moment from 'moment/moment'
 
 const AssetSellForm = () => {
   const router = useRouter()
@@ -47,7 +47,7 @@ const AssetSellForm = () => {
     vendorName: '',
     remarks2: '',
     file: null,
-    location: '',
+    location: ''
   }
 
   const [formList, setFormList] = useState([initialFormData])
@@ -88,7 +88,7 @@ const AssetSellForm = () => {
         return
       }
 
-      const endpoints = ['/asset/fetch', '/assets/bulk-fetch', '/assets/fetch-by-ids', '/asset/batch']
+      const endpoints = ['/asset/fetch']
       const payloads = [{ ids }, { data: ids }, { assetIds: ids }, { asset_ids: ids }, ids]
       let response = null
       let success = false
@@ -122,10 +122,9 @@ const AssetSellForm = () => {
         purchasePrice: asset.purchase_price || '',
         priceDifference: '',
         discardDate: null,
-        vendorName: asset.vendor?.vendor_name || '',
+
         remarks2: '',
-        file: null,
-        location: asset.location?._id || '',
+        file: null
       }))
 
       setFormList(assets.length ? assets : [initialFormData])
@@ -152,15 +151,23 @@ const AssetSellForm = () => {
   }
 
   const handleFileChange = (e, idx) => {
-    if (e.target.files?.[0]) {
+    const file = e.target.files?.[0]
+    if (file) {
+      const maxSize = 5 * 1024 * 1024
+      if (file.size > maxSize) {
+        toast.error('File size exceeds 5 MB limit, Please choose a smaller file')
+        return
+      }
+
       const updated = [...formList]
-      updated[idx].file = e.target.files[0]
+      updated[idx].file = file
       setFormList(updated)
     }
   }
 
   const handleSubmit = async (e, idx) => {
     e.preventDefault()
+
     try {
       const fd = new FormData()
       const data = formList[idx]
@@ -170,10 +177,8 @@ const AssetSellForm = () => {
       fd.append('purchase_value', data.id)
       fd.append('reason', data.remarks2 || '')
       fd.append('location', data.location || '')
-      fd.append(
-        'discard_date',
-        data.discardDate ? new Date(data.discardDate).toISOString().split('T')[0] : ''
-      )
+
+      fd.append('discard_date', data?.discardDate ? moment(data?.discardDate).format('YYYY-MM-DD') : '')
 
       const selectedVendor = vendorOptions.find(v => v.name === data.vendorName)
       if (selectedVendor) {
@@ -185,24 +190,21 @@ const AssetSellForm = () => {
       }
 
       const res = await axiosInstance.post('/sell', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        headers: { 'Content-Type': 'multipart/form-data' }
       })
 
       if (res.data.status === 200) {
         toast.success(res.data.message || 'Asset submitted successfully')
 
-        // Remove the submitted asset from the form list
         const updatedList = formList.filter((_, i) => i !== idx)
         setFormList(updatedList)
         setSubmittedCount(prev => prev + 1)
 
-        // If all assets are submitted, redirect
         if (updatedList.length === 0) {
           setTimeout(() => {
             router.push(`/${searchParams.get('lang') || 'en'}/asset-managements/asset-list`)
           }, 1500)
         } else {
-          // Auto-expand the next asset form
           setExpandedIndex(0)
         }
       } else {
@@ -225,7 +227,7 @@ const AssetSellForm = () => {
   return (
     <div>
       <ToastContainer
-        position="top-right"
+        position='top-right'
         autoClose={3000}
         hideProgressBar={false}
         newestOnTop={false}
@@ -236,7 +238,11 @@ const AssetSellForm = () => {
         pauseOnHover
       />
 
-      {error && <Alert severity='error' sx={{ mb: 2 }}>{error}</Alert>}
+      {error && (
+        <Alert severity='error' sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
       {formList.length === 0 ? (
         <Card className='flex items-center justify-center p-10'>
           <Typography variant='body1'>All assets have been submitted. Redirecting...</Typography>
@@ -244,7 +250,10 @@ const AssetSellForm = () => {
       ) : (
         formList.map((formData, idx) => (
           <Box key={idx} mb={3}>
-            <Accordion expanded={expandedIndex === idx} onChange={() => setExpandedIndex(prev => (prev === idx ? null : idx))}>
+            <Accordion
+              expanded={expandedIndex === idx}
+              onChange={() => setExpandedIndex(prev => (prev === idx ? null : idx))}
+            >
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography variant='h6'>{formData.assetCode || 'No Code'}</Typography>
               </AccordionSummary>
@@ -253,11 +262,15 @@ const AssetSellForm = () => {
             {expandedIndex === idx && (
               <Card>
                 <form onSubmit={e => handleSubmit(e, idx)}>
-                  <Typography variant='h6' className='m-4'>Discard OR Sell</Typography>
+                  <Typography variant='h6' className='m-4'>
+                    Discard OR Sell
+                  </Typography>
                   <Divider sx={{ my: 2 }} />
                   <CardContent sx={{ maxHeight: '40vh', overflowY: 'auto' }}>
                     <Grid container spacing={5}>
-                      <Grid item xs={12}><Typography fontWeight={600}>Asset Info</Typography></Grid>
+                      <Grid item xs={12}>
+                        <Typography fontWeight={600}>Asset Info</Typography>
+                      </Grid>
                       <Grid item xs={12} sm={4}>
                         <TextField fullWidth label='Asset Code' value={formData.assetCode} disabled />
                       </Grid>
@@ -266,25 +279,40 @@ const AssetSellForm = () => {
                       </Grid>
                       <Grid item xs={12} sm={4}>
                         <TextField
-                          fullWidth label='Sold Value' type='number'
+                          fullWidth
+                          label='Sold Value'
+                          type='number'
                           value={formData.soldValue}
                           onChange={e => handleChange(idx, 'soldValue', e.target.value)}
                         />
                       </Grid>
                       <Grid item xs={12} sm={4}>
-                        <TextField fullWidth label='Purchase Price' type='number' value={formData.purchasePrice} disabled />
+                        <TextField
+                          fullWidth
+                          label='Purchase Price'
+                          type='number'
+                          value={formData.purchasePrice}
+                          disabled
+                        />
                       </Grid>
                       <Grid item xs={12} sm={4}>
                         <TextField fullWidth label='Price Difference' value={formData.priceDifference} disabled />
                       </Grid>
 
-                      <Grid item xs={12}><Divider /></Grid>
+                      <Grid item xs={12}>
+                        <Divider />
+                      </Grid>
 
-                      <Grid item xs={12}><Typography fontWeight={600}>Discard Info</Typography></Grid>
+                      <Grid item xs={12}>
+                        <Typography fontWeight={600}>Discard Info</Typography>
+                      </Grid>
 
                       <Grid item xs={12} sm={4}>
                         <AppReactDatepicker
                           selected={formData.discardDate}
+                          showYearDropdown
+                          showMonthDropdown
+                          dateFormat='dd-MM-yyyy'
                           onChange={date => handleChange(idx, 'discardDate', date)}
                           placeholderText='DD/MM/YYYY'
                           customInput={<TextField fullWidth label='Discard Date' />}
@@ -300,7 +328,9 @@ const AssetSellForm = () => {
                             onChange={e => handleChange(idx, 'vendorName', e.target.value)}
                           >
                             {vendorOptions.map(v => (
-                              <MenuItem key={v.id} value={v.name}>{v.name}</MenuItem>
+                              <MenuItem key={v.id} value={v.name}>
+                                {v.name}
+                              </MenuItem>
                             ))}
                           </Select>
                         </FormControl>
@@ -308,7 +338,8 @@ const AssetSellForm = () => {
 
                       <Grid item xs={12} sm={4}>
                         <TextField
-                          fullWidth label='Reason'
+                          fullWidth
+                          label='Reason'
                           value={formData.remarks2}
                           onChange={e => handleChange(idx, 'remarks2', e.target.value)}
                         />
@@ -331,26 +362,32 @@ const AssetSellForm = () => {
                         </FormControl>
                       </Grid>
 
-                       <Grid item xs={12} sm={4}>
-  <Button
-    variant='outlined'
-    component='label'
-    fullWidth
-    sx={{ height: '56px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
-  >
-    <CloudUpload className='text-gray-500' /> Attach File
-    <input type='file' hidden onChange={e => handleFileChange(e, idx)} />
-  </Button>
-  {formData.file && (
-    <Typography variant='body2' mt={1}>{formData.file.name}</Typography>
-  )}
-</Grid>
+                      <Grid item xs={12} sm={4}>
+                        <Button
+                          variant='outlined'
+                          component='label'
+                          fullWidth
+                          sx={{ height: '56px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+                        >
+                          <CloudUpload className='text-gray-500' /> Attach File
+                          <input type='file' hidden onChange={e => handleFileChange(e, idx)} />
+                        </Button>
+                        {formData.file && (
+                          <Typography variant='body2' mt={1}>
+                            {formData.file.name}
+                          </Typography>
+                        )}
+                      </Grid>
                     </Grid>
                   </CardContent>
                   <Divider />
                   <CardActions sx={{ p: 2 }}>
-                    <Button type='submit' variant='contained'>Submit</Button>
-                    <Button variant='outlined' onClick={() => router.back()}>Cancel</Button>
+                    <Button type='submit' variant='contained'>
+                      Submit
+                    </Button>
+                    <Button variant='outlined' onClick={() => router.back()}>
+                      Cancel
+                    </Button>
                   </CardActions>
                 </form>
               </Card>

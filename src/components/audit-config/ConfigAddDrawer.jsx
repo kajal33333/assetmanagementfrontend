@@ -119,7 +119,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
         Object.assign(errs, validateField(key, formData[key]))
       }
     })
-    console.log('Validation errors:', errs) // Debug log
+    console.log('Validation errors:', errs)
     return errs
   }
 
@@ -159,7 +159,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
 
       if (response.data?.status === 200) {
         const newAudit = response.data.data
-        refreshData() // Refresh data after adding new audit
+        refreshData() 
 
 
         toast.success(response.data.message || 'Audit added successfully')
