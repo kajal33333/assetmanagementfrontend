@@ -245,24 +245,24 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
                 )}
               />
 
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <Controller
-                  name='created_date'
-                  control={control}
-                  render={({ field }) => {
-                    const value = field.value ? dayjs(field.value) : null
-                    return (
-                      <DateField
-                        label='Created Date'
-                        fullWidth
-                        disabled
-                        value={value && value.isValid() ? value : null}
-                        format='DD-MM-YYYY'
-                      />
-                    )
-                  }}
-                />
-              </LocalizationProvider>
+             <Controller
+  name='created_date'
+  control={control}
+  render={({ field }) => (
+    <TextField
+      {...field}
+      fullWidth
+      label='Created Date'
+      disabled
+      value={
+        field.value && dayjs(field.value).isValid()
+          ? dayjs(field.value).format('DD-MM-YYYY')
+          : ''
+      }
+    />
+  )}
+/>
+
 
               <Controller
                 name='created_by'

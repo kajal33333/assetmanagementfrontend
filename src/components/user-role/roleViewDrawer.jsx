@@ -128,22 +128,24 @@ const RoleViewDrawer = ({ open, handleClose, roleId }) => {
                 fullWidth
               />
 
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DateField
-                  label='Created Date'
-                  fullWidth
-                  disabled
-                  value={formatDate(roleData?.createdDate)}
-                  format='DD-MM-YYYY'
-                />
-                <DateField
-                  label='Updated Date'
-                  fullWidth
-                  disabled
-                  value={formatDate(roleData?.updatedDate)}
-                  format='DD-MM-YYYY'
-                />
-              </LocalizationProvider>
+             <TextField
+  disabled
+  label='Created Date'
+  value={
+    roleData?.createdDate ? dayjs(roleData.createdDate).format('DD-MM-YYYY') : 'N/A'
+  }
+  fullWidth
+/>
+
+<TextField
+  disabled
+  label='Updated Date'
+  value={
+    roleData?.updatedDate ? dayjs(roleData.updatedDate).format('DD-MM-YYYY') : 'N/A'
+  }
+  fullWidth
+/>
+
 
               <div className='flex justify-end'>
                 <Button variant='contained' onClick={handleClose}>

@@ -57,9 +57,13 @@ const StatusViewDrawer = ({ open, handleClose, categoryData }) => {
           <form className='flex flex-col gap-5'>
             <TextField disabled label='Status Name' value={categoryData?.categoryName || ''} fullWidth />
 
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField label='Created Date' fullWidth disabled value={createdDate} format='DD-MM-YYYY' />
-            </LocalizationProvider>
+            <TextField
+  disabled
+  label='Created Date'
+  value={createdDate ? dayjs(createdDate).format('DD-MM-YYYY') : ''}
+  fullWidth
+/>
+
 
             <TextField disabled label='Created By' value={categoryData?.createdBy || ''} fullWidth />
 

@@ -70,10 +70,22 @@ const DepartmentViewDrawer = ({ open, handleClose, departmentData }) => {
               </Select>
             </FormControl>
 
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
+            {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DateField label='Created Date' fullWidth disabled value={createdDate} format='DD-MM-YYYY' />
               <DateField label='Updated Date' fullWidth disabled value={updatedDate} format='DD-MM-YYYY' />
-            </LocalizationProvider>
+            </LocalizationProvider> */}
+            <TextField
+  disabled
+  label='Created Date'
+  value={createdDate ? dayjs(createdDate).format('DD-MM-YYYY') : ''}
+  fullWidth
+/><TextField
+  disabled
+  label='Updated Date'
+  value={updatedDate ? dayjs(updatedDate).format('DD-MM-YYYY') : ''}
+  fullWidth
+/>
+
 
             <TextField disabled label='Created By' value={departmentData?.createdBy || ''} fullWidth />
 

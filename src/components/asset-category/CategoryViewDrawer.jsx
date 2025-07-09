@@ -78,9 +78,13 @@ const AssetViewCustomerDrawer = ({ open, handleClose, categoryData }) => {
               </Select>
             </FormControl>
 
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField label='Created Date' fullWidth disabled value={createdDate} format='DD-MM-YYYY' />
-            </LocalizationProvider>
+            <TextField
+  disabled
+  label='Created Date'
+  value={createdDate ? dayjs(createdDate).format('DD-MM-YYYY') : ''}
+  fullWidth
+/>
+
 
             <TextField disabled label='Created By' value={categoryData?.createdBy || ''} fullWidth />
 

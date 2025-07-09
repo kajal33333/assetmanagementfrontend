@@ -70,7 +70,7 @@ const colorSchemes = skin => {
         text: {
           primary: `rgb(var(--mui-mainColorChannels-light) / 0.9)`,
           secondary: `rgb(var(--mui-mainColorChannels-light) / 0.7)`,
-          disabled: `rgb(var(--mui-mainColorChannels-light) / 0.4)`,
+          disabled: `rgb(var(--mui-mainColorChannels-light) / 0.8)`,
           primaryChannel: 'var(--mui-mainColorChannels-light)',
           secondaryChannel: 'var(--mui-mainColorChannels-light)'
         },

@@ -98,31 +98,29 @@ const AssetViewVendorDrawer = ({ open, handleClose, categoryData }) => {
                 )}
               </div>
 
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DemoContainer components={['DateField']}>
-                  <DateField
-                    label='Created Date'
-                    fullWidth
-                    disabled
-                    value={categoryData?.createdDate ? dayjs(categoryData.createdDate) : null}
-                    format='DD-MM-YYYY'
-                  />
-                </DemoContainer>
-              </LocalizationProvider>
+             <TextField
+  disabled
+  label='Created Date'
+  fullWidth
+  value={
+    categoryData?.createdDate && dayjs(categoryData.createdDate).isValid()
+      ? dayjs(categoryData.createdDate).format('DD-MM-YYYY')
+      : ''
+  }
+/>
 
               <TextField disabled label='Created By' value={categoryData?.createdBy || ''} />
 
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DemoContainer components={['DateField']}>
-                  <DateField
-                    label='Updated Date'
-                    fullWidth
-                    disabled
-                    value={categoryData?.updatedDate ? dayjs(categoryData.updatedDate) : null}
-                    format='DD-MM-YYYY'
-                  />
-                </DemoContainer>
-              </LocalizationProvider>
+             <TextField
+  disabled
+  label='Updated Date'
+  fullWidth
+  value={
+    categoryData?.updatedDate && dayjs(categoryData.updatedDate).isValid()
+      ? dayjs(categoryData.updatedDate).format('DD-MM-YYYY')
+      : ''
+  }
+/>
 
               <FormControl fullWidth>
                 <InputLabel id='status-select-label'>Status</InputLabel>
