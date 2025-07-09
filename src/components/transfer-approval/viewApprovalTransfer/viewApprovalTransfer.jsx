@@ -78,7 +78,7 @@ const ViewApprovalTransfer = () => {
       toast.success(res.data.message || `${actionType} successful!`)
       setOpenDialog(false)
       setRemarks('')
-      localStorage.setItem('reloadTransferList', 'true') 
+      localStorage.setItem('reloadTransferList', 'true')
       fetchTransfer()
     } catch (error) {
       toast.error(error.response?.data?.message || `${actionType} failed.`)
@@ -158,7 +158,10 @@ const ViewApprovalTransfer = () => {
                   <TableCell>{transfer.asset?.map(asset => asset.asset_name).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.asset?.map(asset => asset.asset_code).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.new_location?.location || 'None'}</TableCell>
-                  <TableCell>{transfer.remark || 'None'}</TableCell>
+                <TableCell>
+  {transfer.approval_remark || transfer.transfer_remark || transfer.remark || 'None'}
+</TableCell>
+
                   <TableCell>{getStatusLabel()}</TableCell>
                 </TableRow>
               </TableBody>

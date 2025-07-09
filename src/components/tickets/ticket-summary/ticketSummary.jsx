@@ -44,7 +44,7 @@ const TicketSummary = () => {
       const response = await axiosInstance.get(`/ticket/${id}`)
       if (response.data.status === 200) {
         setTicket(response.data.data)
-        setStatus(response.data.data.status?._id || '') // ✅ use _id
+        setStatus(response.data.data.status?._id || '')
       }
     } catch (error) {
       console.error('Error fetching ticket:', error)
@@ -79,10 +79,9 @@ const TicketSummary = () => {
     }
 
     const formData = new FormData()
-    formData.append('status', status) // ✅ send _id
+    formData.append('status', status)
     formData.append('comment', comment)
-    if (file) formData.append('file', file) // ✅ optional file
-
+    if (file) formData.append('file', file) 
     try {
       const response = await axiosInstance.put(`/ticket/${ticketId}`, formData)
       if (response.data.status === 200) {
