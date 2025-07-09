@@ -98,13 +98,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           label={dictionary['navigation'].ticket}
           icon={<i className='ri-ticket-line' style={{ fontSize: '22px' }} />}
         >
-          <MenuItem href='/ticket/add-ticket' target='_blank'>
+          {/* <MenuItem href='/ticket/add-ticket' target='_blank'>
             {dictionary['navigation'].addTicket}
-          </MenuItem>
-          {/* <MenuItem href='/ticket/ticket-list' target='_blank'>
-            {dictionary['navigation'].ticketList}
           </MenuItem> */}
+
             <MenuItem href={`/${locale}/ticket/ticket-list`}>{dictionary['navigation'].ticketList}</MenuItem>
+              {/* <MenuItem href={`/${locale}/ticket/ticket-summary`}>{dictionary['navigation'].ticketSummary}</MenuItem> */}
           <MenuItem href='/ticket/pending-ticket' target='_blank'>
             {dictionary['navigation'].pendingTicket}
           </MenuItem>

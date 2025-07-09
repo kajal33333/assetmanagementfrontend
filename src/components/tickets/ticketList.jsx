@@ -24,6 +24,7 @@ import 'react-toastify/dist/ReactToastify.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import TicketAddDrawer from './addTicket'
 import TicketEditDrawer from './editTicketDrawer'
+import { useRouter } from 'next/navigation'
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -36,7 +37,9 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const TicketListTable = () => {
+  const router = useRouter()
   const [defaultPageSize, setDefaultPageSize] = useState(10)
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const storedPageSize = parseInt(localStorage.getItem('ticketPageSize')) || 10
@@ -75,6 +78,7 @@ const TicketListTable = () => {
         const mappedData = response.data.data.slice(0, pageSize).map(item => ({
           id: item._id,
           ticketType: item.ticket_type,
+          assetName: item.asset?.asset_name || 'N/A',
           ticketLocation: item.ticket_loc?.location || 'N/A',
           assetLocation: item.asset_loc?.location || 'N/A',
           ticketNo: item.ticket_no || 'N/A',
@@ -106,14 +110,35 @@ const TicketListTable = () => {
     fetchData(pagination.currentPage, pagination.pageSize)
   }, [pagination.currentPage, pagination.pageSize])
 
+  const defaultCellStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
+
   const columnDefs = useMemo(
     () => [
-      { headerName: 'Ticket Type', field: 'ticketType', width: 150, },
-
-      { headerName: 'Ticket Location', field: 'ticketLocation', width: 180 },
-      { headerName: 'Asset Location', field: 'assetLocation', width: 180 },
-      { headerName: 'Ticket No', field: 'ticketNo', width: 150 },
-      { headerName: 'Assigned To', field: 'assignedTo', width: 180 },
+      {
+        headerName: 'Ticket No',
+        field: 'ticketNo',
+        width: 150,
+        cellRenderer: params => (
+          <button
+            onClick={() => router.push(`/en/ticket/ticket-summary?id=${params.data.id}`)}
+            className='text-blue-600 hover:underline cursor-pointer'
+          >
+            {params.value}
+          </button>
+        ),
+        cellStyle: defaultCellStyle
+      },
+      { headerName: 'Ticket Type', field: 'ticketType', width: 150, cellStyle: defaultCellStyle },
+      { headerName: 'Asset Name', field: 'assetName', width: 150, cellStyle: defaultCellStyle },
+      { headerName: 'Ticket Location', field: 'ticketLocation', width: 180, cellStyle: defaultCellStyle },
+      { headerName: 'Asset Location', field: 'assetLocation', width: 180, cellStyle: defaultCellStyle },
+      { headerName: 'Assigned To', field: 'assignedTo', width: 180, cellStyle: defaultCellStyle },
       {
         headerName: 'Status',
         field: 'status',
@@ -125,9 +150,10 @@ const TicketListTable = () => {
             color={params.value === 'open' ? 'success' : 'default'}
             size='small'
           />
-        )
+        ),
+        cellStyle: defaultCellStyle
       },
-      { headerName: 'Priority', field: 'priority', width: 130 },
+      { headerName: 'Priority', field: 'priority', width: 130, cellStyle: defaultCellStyle },
       {
         headerName: 'Created Date',
         field: 'createdDate',
@@ -135,7 +161,8 @@ const TicketListTable = () => {
         valueFormatter: params => {
           const date = new Date(params.value)
           return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
-        }
+        },
+        cellStyle: defaultCellStyle
       },
       {
         headerName: 'Actions',
@@ -147,25 +174,17 @@ const TicketListTable = () => {
               size='small'
               onClick={() => {
                 setSelectedRow(params.data)
-                setEditOpen(true)
-              }}
-            >
-              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
-            </IconButton>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
                 setOpenConfirm(true)
               }}
             >
               <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
             </IconButton>
           </div>
-        )
+        ),
+        cellStyle: defaultCellStyle
       }
     ],
-    []
+    [router]
   )
 
   const handleDeleteConfirm = async () => {
@@ -198,6 +217,7 @@ const TicketListTable = () => {
       const filtered = data.filter(
         item =>
           item.ticketType.toLowerCase().includes(value.toLowerCase()) ||
+          item.assetName.toLowerCase().includes(value.toLowerCase()) ||
           item.ticketLocation.toLowerCase().includes(value.toLowerCase()) ||
           item.assignedTo.toLowerCase().includes(value.toLowerCase()) ||
           item.status.toLowerCase().includes(value.toLowerCase())
@@ -271,12 +291,12 @@ const TicketListTable = () => {
         </div>
 
         <TicketAddDrawer open={addOpen} handleClose={() => setAddOpen(false)} setData={setData} fetchData={fetchData} />
-      <TicketEditDrawer
-  open={editOpen}
-  handleClose={() => setEditOpen(false)}
-  setData={setData}
-fetchData={fetchData}
-/>
+        <TicketEditDrawer
+          open={editOpen}
+          handleClose={() => setEditOpen(false)}
+          setData={setData}
+          fetchData={fetchData}
+        />
 
         <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
           <DialogTitle>Confirm</DialogTitle>

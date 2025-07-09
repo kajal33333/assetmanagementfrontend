@@ -9,10 +9,12 @@
     "assetList": "Asset List",
     "config":"Config",
     "auditConfirm": "Audit Confirm",
+
     "ticket": "Ticket",
     "Dashboard": "Dashboard",
     "addTicket": "Add Ticket",
     "ticketList": "Ticket List",
+   
     "pendingTicket": "Pending Ticket",
     "pendingForApporval": "Pending For Apporval",
     "manageAudit": "Manage Audit",

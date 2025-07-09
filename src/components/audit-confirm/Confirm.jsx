@@ -8,7 +8,7 @@ import {
   CircularProgress
 } from '@mui/material'
 import { useState, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import { toast } from 'react-toastify'
 import axiosInstance from '@/utils/axiosinstance'
 
@@ -35,7 +35,7 @@ const Confirm = () => {
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const searchParams = useSearchParams()
-
+const router = useRouter()
   // Fetch asset data based on qr_code
   useEffect(() => {
     const qrCode = searchParams.get('qr_code')
@@ -139,6 +139,7 @@ const Confirm = () => {
         setFormData(initialValues)
         setChecks(initialChecks)
         setErrors({})
+        router.push(`/en/assetAudit/audit-config`)
       } else {
         toast.error(response.data?.message || 'Failed to submit audit')
       }
