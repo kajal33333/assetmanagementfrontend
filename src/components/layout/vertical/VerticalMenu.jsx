@@ -183,12 +183,24 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
             {dictionary['navigation'].taxMaster}
           </MenuItem> */}
            <MenuItem href={`/${locale}/masters/tax-master`}>{dictionary['navigation'].taxMaster}</MenuItem>
-            <MenuItem href={`/${locale}/masters/menu-master`}>{dictionary['navigation'].menuMaster}</MenuItem>
+            {/* <MenuItem href={`/${locale}/masters/menu-master`}>{dictionary['navigation'].menuMaster}</MenuItem> */}
               <MenuItem href={`/${locale}/masters/user-role`}>{dictionary['navigation'].userRole}</MenuItem>
                  <MenuItem href={`/${locale}/masters/user-master`}>{dictionary['navigation'].userMaster}</MenuItem>
 
         </SubMenu>
+ <SubMenu
+          label={dictionary['navigation'].config}
+          icon={<i className='ri-file-chart-line' style={{ fontSize: '20px' }} />}
+        >
 
+
+  <MenuItem href={`/${locale}/config/menu-master`}>{dictionary['navigation'].menuMaster}</MenuItem>
+            {/* <MenuItem href={`/${locale}/pages/assetreports/asset-report1`} target='_blank'>
+              {dictionary['navigation'].assetreport1}
+            </MenuItem> */}
+
+
+        </SubMenu>
         {/* <SubMenu label={dictionary['navigation'].frontPages} icon={<i className='ri-file-copy-line' />}>
           <MenuItem href='/front-pages/landing-page' target='_blank'>
             {dictionary['navigation'].landing}

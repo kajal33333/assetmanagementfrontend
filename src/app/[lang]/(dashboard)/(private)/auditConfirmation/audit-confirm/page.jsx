@@ -11,22 +11,22 @@ import ProductCard from '@views/apps/ecommerce/products/list/ProductCard'
 
 // Data Imports
 import { getEcommerceData } from '@/app/server/asset-category'
-import StatusListTable from '@/components/asset-status/StatusListTable'
-import MenuListTable from '@/components/menu-master/menuListTable'
 
 
+import Confirm from '@/components/audit-confirm/Confirm'
 
 // Component Imports
 // import MaterialTable from '@/views/material-table/materialTable'
 // import ProductCard from '@/views/apps/ecommerce/products/list/ProductCard'
 // import ProductListTable from '@/views/apps/ecommerce/products/list/ProductListTable'
 
-const MenuList = async () => {
+const AssetaddList = async () => {
   // Vars
   const data = await getEcommerceData()
 
   return (
-    <Grid container spacing={6}>
+
+   <Grid container spacing={6}>
       {/* <Grid size={{ xs: 12 }}>
         <Typography variant='h4'>Asset Category</Typography>
       </Grid> */}
@@ -34,10 +34,12 @@ const MenuList = async () => {
         <ProductCard />
       </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <MenuListTable productData={data?.products} />
+        <Confirm productData={data?.products} />
       </Grid>
     </Grid>
   )
 }
 
-export default MenuList
+export default AssetaddList
+
+ 

@@ -108,7 +108,8 @@ const TicketListTable = () => {
 
   const columnDefs = useMemo(
     () => [
-      { headerName: 'Ticket Type', field: 'ticketType', width: 150 },
+      { headerName: 'Ticket Type', field: 'ticketType', width: 150, },
+
       { headerName: 'Ticket Location', field: 'ticketLocation', width: 180 },
       { headerName: 'Asset Location', field: 'assetLocation', width: 180 },
       { headerName: 'Ticket No', field: 'ticketNo', width: 150 },

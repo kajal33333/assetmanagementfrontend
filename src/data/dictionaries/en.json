@@ -7,6 +7,8 @@
     "assetManagement": "Asset Management",
     "addAsset": "Add Asset",
     "assetList": "Asset List",
+    "config":"Config",
+    "auditConfirm": "Audit Confirm",
     "ticket": "Ticket",
     "Dashboard": "Dashboard",
     "addTicket": "Add Ticket",
