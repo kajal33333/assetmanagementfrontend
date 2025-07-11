@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import {
   Card,
   CardHeader,
@@ -31,9 +31,6 @@ import PaginationComponent from '../pagination/pagination'
 import ConfigAddDrawer from './ConfigAddDrawer'
 import ConfigEditDrawer from './ConfigEditDrawer'
 import ConfigViewDrawer from './ConfigViewDrawer'
-// import ConfigAddDrawer from './ConfigAddDwawer'
-// import ConfigEditDrawer from './ConfigEditDrawet'
-// import ConfigViewDrawer from './ConfigViewDrawer'
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -46,11 +43,14 @@ const productStatusObj = {
 const formatDate = isoString => {
   if (!isoString) return 'N/A'
   try {
-    return new Date(isoString).toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).split('/').join('-')
+    return new Date(isoString)
+      .toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      })
+      .split('/')
+      .join('-')
   } catch (e) {
     console.error('Error formatting date:', e)
     return 'Invalid Date'
@@ -77,6 +77,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const ConfigListTable = () => {
   const defaultPageSize = parseInt(localStorage.getItem('vendorPageSize')) || 10
   const { lang: locale } = useParams()
+  const router = useRouter()
 
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -96,213 +97,183 @@ const ConfigListTable = () => {
   })
   const isInitialFetch = useRef(true)
 
-  const fetchData = useCallback(async (page = 1, pageSize = pagination.pageSize) => {
-    try {
-      setLoading(true)
-      const response = await axiosInstance.get('/config/all', {
-        params: { page, pageSize }
-      })
+  const fetchData = useCallback(
+    async (page = 1, pageSize = pagination.pageSize) => {
+      try {
+        setLoading(true)
+        const response = await axiosInstance.get('/config/all', {
+          params: { page, pageSize }
+        })
 
-      if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
-        const mappedData = response.data.data.map(item => ({
-
-          id: item._id,
-          auditCode: item.audit_code,
-          auditName: item.audit_name,
-          auditType: item.audit_type,
-          auditFields: Array.isArray(item.audit_field) ? item.audit_field.join(', ') : 'N/A',
-          startDate: formatDate(item.audit_startdate),
-          endDate: formatDate(item.audit_enddate),
-          categoryName: item.category?.category_name || 'N/A',
-          departmentName: item.dept?.department || 'N/A',
-          status: item?.status,
-          condition: item.condition?.condition || 'N/A',
-          location: item.location?.location || 'N/A',
-          assignedTo: item.assigned_to?.map(user => user.user_name).join(', ') || 'N/A',
-          createdDate: formatDate(item.created_date),
-          updatedDate: formatDate(item.updated_date),
-          formattedCreatedDate: formatDate(item.created_date)
-        }))
-      console.log('Fetched data:', mappedData)
-        setData(mappedData)
-        setFilteredData(mappedData)
-
-        if (response.data.pagination && isInitialFetch.current) {
-          setPagination(prev => ({
-            ...prev,
-            totalItems: response.data.pagination.totalItems || 0,
-            totalPages: response.data.pagination.totalPages || 1,
-            currentPage: response.data.pagination.currentPage || 1,
-            pageSize: response.data.pagination.pageSize || pageSize
+        if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
+          const mappedData = response.data.data.map(item => ({
+            id: item._id,
+            auditCode: item.audit_code,
+            auditName: item.audit_name,
+            auditType: item.audit_type,
+            auditFields: Array.isArray(item.audit_field) ? item.audit_field.join(', ') : 'N/A',
+            startDate: formatDate(item.audit_startdate),
+            endDate: formatDate(item.audit_enddate),
+            categoryName: item.category?.category_name || 'N/A',
+            departmentName: item.dept?.department || 'N/A',
+            status: item?.status,
+            totalAsset: item.total_asset || 0,
+            condition: item.condition?.condition || 'N/A',
+            location: item.location?.location || 'N/A',
+            assignedTo: item.assigned_to?.map(user => user.user_name).join(', ') || 'N/A',
+            createdDate: formatDate(item.created_date),
+            updatedDate: formatDate(item.updated_date),
+            formattedCreatedDate: formatDate(item.created_date)
           }))
-          isInitialFetch.current = false
+          setData(mappedData)
+          setFilteredData(mappedData)
+
+          if (response.data.pagination && isInitialFetch.current) {
+            setPagination(prev => ({
+              ...prev,
+              totalItems: response.data.pagination.totalItems || 0,
+              totalPages: response.data.pagination.totalPages || 1,
+              currentPage: response.data.pagination.currentPage || 1,
+              pageSize: response.data.pagination.pageSize || pageSize
+            }))
+            isInitialFetch.current = false
+          }
+        } else {
+          toast.error(response.data?.message || 'Failed to fetch audit data.')
         }
-      } else {
-        toast.error(response.data?.message || 'Failed to fetch audit data.')
+      } catch (error) {
+        console.error('Error fetching data:', error)
+        toast.error(error.response?.data?.message || 'Error fetching audit data.')
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error('Error fetching data:', error)
-      toast.error(error.response?.data?.message || 'Error fetching audit data.')
-    } finally {
-      setLoading(false)
-    }
-  }, [pagination.pageSize])
+    },
+    [pagination.pageSize]
+  )
 
   useEffect(() => {
     fetchData(pagination.currentPage, pagination.pageSize)
   }, [fetchData, pagination.currentPage])
 
+  const baseStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
   const columnDefs = useMemo(
     () => [
       {
         headerName: 'Audit Code',
         field: 'auditCode',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Audit Name',
         field: 'auditName',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Audit Type',
         field: 'auditType',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
+      },
+      {
+        headerName: 'Total Asset',
+        field: 'totalAsset',
+        width: 200,
+        cellRenderer: params => (
+          <span
+            onClick={() => router.push(`/assetAudit/audit-info/${params.data.id}`)}
+            style={{
+              color: '#1976d2',
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              display: 'inline-block',
+              width: '100%'
+            }}
+          >
+            {params.value}
+          </span>
+        ),
+        cellStyle: baseStyle
+      },
+      {
+        headerName: 'Audiited Asset',
+        field: 'auditAsset',
+        width: 200,
+        cellStyle: baseStyle
       },
       {
         headerName: 'Audit Fields',
         field: 'auditFields',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Start Date',
         field: 'startDate',
         width: 180,
-        filter: 'agDateColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'End Date',
         field: 'endDate',
         width: 200,
-        filter: 'agDateColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Category Name',
         field: 'categoryName',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Department Name',
         field: 'departmentName',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Status',
         field: 'status',
         width: 200,
-        filter: 'agSetColumnFilter',
-        cellRenderer: params => {
-          console.log('params',params);
-           return (
-
+        cellRenderer: params => (
           <Chip
             label={params.data?.status?.status || 'N/A'}
             variant='tonal'
             color={productStatusObj[params.data.status]?.color || 'default'}
             size='small'
           />
-        )},
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        ),
+        cellStyle: baseStyle
       },
       {
         headerName: 'Condition Name',
         field: 'condition',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Location Name',
         field: 'location',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Assigned To',
         field: 'assignedTo',
         width: 200,
-        filter: 'agTextColumnFilter',
-        headerClass: 'header-spacing',
-        suppressMenu: true,
-       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: baseStyle
       },
       {
         headerName: 'Actions',
         field: 'actions',
         width: 200,
-        sortable: false,
-        filter: false,
         cellRenderer: params => (
           <div className='flex items-center gap-1 h-full'>
             <IconButton
@@ -334,19 +305,19 @@ const ConfigListTable = () => {
             </IconButton>
           </div>
         ),
-        headerClass: 'header-spacing'
+        cellStyle: baseStyle
       }
     ],
-    []
+    [router]
   )
+
+  // const baseStyle = { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
 
   const handleDeleteConfirm = useCallback(async () => {
     if (!selectedRow) return
-
     try {
       setDeleteLoading(true)
       const response = await axiosInstance.delete(`config/${selectedRow.id}`)
-
       if (response.data?.status === 200) {
         setData(prev => prev.filter(item => item.id !== selectedRow.id))
         setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
@@ -355,7 +326,6 @@ const ConfigListTable = () => {
         toast.error(response.data?.message || 'Failed to delete audit.')
       }
     } catch (error) {
-      console.error('Error deleting audit:', error)
       toast.error(error.response?.data?.message || 'An error occurred during deletion.')
     } finally {
       setOpenConfirm(false)
@@ -367,22 +337,15 @@ const ConfigListTable = () => {
   const handleFilterChange = useCallback(
     value => {
       setGlobalFilter(value)
-      if (value) {
-        const filtered = data.filter(
-          item =>
-            item.auditCode?.toLowerCase().includes(value.toLowerCase()) ||
-            item.auditName?.toLowerCase().includes(value.toLowerCase()) ||
-            item.auditType?.toLowerCase().includes(value.toLowerCase()) ||
-            item.auditFields?.some(field => field.toLowerCase().includes(value.toLowerCase())) ||
-            item.categoryName?.toLowerCase().includes(value.toLowerCase()) ||
-            item.departmentName?.toLowerCase().includes(value.toLowerCase()) ||
-            item.assignedTo?.toLowerCase().includes(value.toLowerCase()) ||
-            formatDate(item.createdDate).toLowerCase().includes(value.toLowerCase())
-        )
-        setFilteredData(filtered)
-      } else {
-        setFilteredData(data)
-      }
+      setFilteredData(
+        value
+          ? data.filter(
+              item =>
+                item.auditCode?.toLowerCase().includes(value.toLowerCase()) ||
+                item.auditName?.toLowerCase().includes(value.toLowerCase())
+            )
+          : data
+      )
     },
     [data]
   )
@@ -391,16 +354,19 @@ const ConfigListTable = () => {
     setPagination(prev => ({ ...prev, currentPage: newPage }))
   }, [])
 
-  const handlePageSizeChange = useCallback(newSize => {
-    localStorage.setItem('vendorPageSize', newSize)
-    setPagination(prev => ({
-      ...prev,
-      pageSize: newSize,
-      currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize)
-    }))
-    fetchData(1, newSize)
-  }, [fetchData])
+  const handlePageSizeChange = useCallback(
+    newSize => {
+      localStorage.setItem('vendorPageSize', newSize)
+      setPagination(prev => ({
+        ...prev,
+        pageSize: newSize,
+        currentPage: 1,
+        totalPages: Math.ceil(prev.totalItems / newSize)
+      }))
+      fetchData(1, newSize)
+    },
+    [fetchData]
+  )
 
   if (loading) {
     return (
@@ -411,95 +377,70 @@ const ConfigListTable = () => {
   }
 
   return (
-    <>
-      <style jsx>{`
-        .ag-theme-alpine .ag-filter {
-          background-color: #fff;
-          z-index: 1000;
-        }
-        .ag-theme-alpine .header-spacing {
-          padding-left: 12px !important;
-          padding-right: 12px !important;
-        }
-      `}</style>
-
-      <Card className='flex flex-col'>
-        <div className='flex flex-col'>
-          <CardHeader title='Audit Configuration' />
-          <Divider />
+    <Card className='flex flex-col'>
+      <CardHeader title='Audit Configuration' />
+      <Divider />
+      <div className='flex justify-between flex-col sm:flex-row gap-y-4 p-5'>
+        <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search audits' />
+        <div className='flex gap-4'>
+          <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
+            Export
+          </Button>
+          <Button
+            variant='contained'
+            onClick={() => setCustomerUserOpen(true)}
+            startIcon={<i className='ri-add-line' />}
+          >
+            Add Audit
+          </Button>
         </div>
-
-        <div>
-          <div className='flex justify-between flex-col sm:flex-row gap-y-4 p-5'>
-            <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search audits' />
-            <div className='flex gap-4'>
-              <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
-                Export
-              </Button>
-              <Button
-                variant='contained'
-                onClick={() => setCustomerUserOpen(true)}
-                startIcon={<i className='ri-add-line' />}
-              >
-                Add Audit
-              </Button>
-            </div>
-          </div>
-
-          <div className='px-6'>
-            <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
-          </div>
-
-          <PaginationComponent
-            totalItems={pagination.totalItems}
-            totalPages={pagination.totalPages}
-            currentPage={pagination.currentPage}
-            pageSize={pagination.pageSize}
-            onPageChange={handlePageChange}
-            onPageSizeChange={handlePageSizeChange}
-            storageKey='vendorPageSize'
-          />
-        </div>
-
-        <ConfigAddDrawer
-          open={customerUserOpen}
-          handleClose={() => setCustomerUserOpen(false)}
-          setData={setData}
-          customerData={data}
-          refreshData={fetchData}
-        />
-
-        <ConfigEditDrawer
-          open={categoryEditOpen}
-          handleClose={() => setCategoryEditOpen(false)}
-          setData={setData}
-          vendorId={selectedRow?.id}
-          vendorData={data}
-          refreshData={fetchData}
-        />
-
-        <ConfigViewDrawer
-          open={categoryViewOpen}
-          handleClose={() => setCategoryViewOpen(false)}
-          categoryData={selectedRow}
-        />
-
-        <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
-          <DialogTitle>Confirm</DialogTitle>
-          <DialogContent>Are you sure you want to delete this audit?</DialogContent>
-          <DialogActions>
-            <Button onClick={() => setOpenConfirm(false)} color='inherit'>
-              Cancel
-            </Button>
-            <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleteLoading}>
-              {deleteLoading ? <CircularProgress size={24} /> : 'Delete'}
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </Card>
-    </>
+      </div>
+      <div className='px-6'>
+        <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
+      </div>
+      <PaginationComponent
+        totalItems={pagination.totalItems}
+        totalPages={pagination.totalPages}
+        currentPage={pagination.currentPage}
+        pageSize={pagination.pageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        storageKey='vendorPageSize'
+      />
+      <ConfigAddDrawer
+        open={customerUserOpen}
+        handleClose={() => setCustomerUserOpen(false)}
+        setData={setData}
+        customerData={data}
+        refreshData={fetchData}
+      />
+      <ConfigEditDrawer
+        open={categoryEditOpen}
+        handleClose={() => setCategoryEditOpen(false)}
+        setData={setData}
+        vendorId={selectedRow?.id}
+        vendorData={data}
+        refreshData={fetchData}
+      />
+      <ConfigViewDrawer
+        open={categoryViewOpen}
+        handleClose={() => setCategoryViewOpen(false)}
+        categoryData={selectedRow}
+      />
+      <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
+        <DialogTitle>Confirm</DialogTitle>
+        <DialogContent>Are you sure you want to delete this audit?</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenConfirm(false)} color='inherit'>
+            Cancel
+          </Button>
+          <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleteLoading}>
+            {deleteLoading ? <CircularProgress size={24} /> : 'Delete'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Card>
   )
 }
 
 export default ConfigListTable
-

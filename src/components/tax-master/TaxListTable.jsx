@@ -178,7 +178,7 @@ const TaxListTable = () => {
       setDeleteLoading(true);
       const response = await axiosInstance.delete(`tax/${selectedRowId}`);
       if (response.data.status === 200 || response.status === 204) {
-       
+
         toast.success( response.data.message,'Tax deleted successfully');
       } else {
         toast.error(response.data?.message || 'Failed to delete tax');
@@ -411,14 +411,14 @@ const TaxListTable = () => {
               className='max-sm:is-full'
             />
             <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <Button
+              {/* <Button
                 color='secondary'
                 variant='outlined'
                 className='max-sm:is-full is-auto'
                 startIcon={<i className='ri-upload-2-line' />}
               >
                 Export
-              </Button>
+              </Button> */}
               <Button
                 variant='contained'
                 color='primary'

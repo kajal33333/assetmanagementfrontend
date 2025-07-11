@@ -23,7 +23,7 @@ import { FormLabel, RadioGroup, FormControlLabel, Radio } from '@mui/material'
 import { CloudUpload } from 'lucide-react'
 
 // Toastify Imports
-import { ToastContainer, toast } from 'react-toastify'
+import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
 // Axios Import
@@ -41,7 +41,8 @@ const AddAsset = () => {
   const [brands, setBrands] = useState([])
   const [conditions, setConditions] = useState([])
   const [users, setUsers] = useState([])
-  const [model, setModel] = useState([])
+  const [allModels, setAllModels] = useState([]) // Store all models
+  const [filteredModels, setFilteredModels] = useState([]) // Store filtered models
   const [vendor, setVendor] = useState([])
   const [department, setDepartment] = useState([])
   const [loading, setLoading] = useState(false)
@@ -93,19 +94,20 @@ const AddAsset = () => {
     const fetchData = async () => {
       try {
         const categoryResponse = await axiosInstance.get('category/all')
+
         setCategories(categoryResponse.data.data || [])
 
         const locationResponse = await axiosInstance.get('location/all')
+
         setLocations(locationResponse.data.data || [])
 
         const statusResponse = await axiosInstance.get('status/all')
+
         setStatuses(statusResponse.data.data || [])
 
         const brandResponse = await axiosInstance.get('brand/all')
+        
         setBrands(brandResponse.data.data || [])
-
-        const modelResponse = await axiosInstance.get('model/all')
-        setModel(modelResponse.data.data || [])
 
         const conditionResponse = await axiosInstance.get('condition/all')
         setConditions(conditionResponse.data.data || [])
@@ -118,6 +120,9 @@ const AddAsset = () => {
 
         const departmentResponse = await axiosInstance.get('dept/all')
         setDepartment(departmentResponse.data.data || [])
+
+        const modelResponse = await axiosInstance.get('model/all')
+        setAllModels(modelResponse.data.data || [])
       } catch (error) {
         console.error('Error fetching data:', error)
         toast.error('Failed to fetch dropdown data')
@@ -126,6 +131,21 @@ const AddAsset = () => {
 
     fetchData()
   }, [])
+
+  // Filter models based on selected brand
+  useEffect(() => {
+    if (formData.brand) {
+      const filtered = allModels.filter(model => model.brand._id === formData.brand)
+      setFilteredModels(filtered)
+
+      if (!filtered.some(model => model._id === formData.model)) {
+        setFormData(prev => ({ ...prev, model: '' }))
+      }
+    } else {
+      setFilteredModels([])
+      setFormData(prev => ({ ...prev, model: '' }))
+    }
+  }, [formData.brand, allModels])
 
   const tabs = ['asset_details', 'purchase_info', 'finance_info', 'alloted_info', 'warranty_info']
 
@@ -201,27 +221,23 @@ const AddAsset = () => {
   }
 
   const handleFileChange = e => {
-  if (e.target.files && e.target.files.length > 0) {
-    const file = e.target.files[0];
-    const maxSizeInBytes = 5 * 1024 * 1024; // 5MB in bytes
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0]
+      const maxSizeInBytes = 5 * 1024 * 1024 // 5MB in bytes
 
-    if (file.size > maxSizeInBytes) {
-      toast.error('File size exceeds 5MB. Please choose a smaller file.');
-      e.target.value = null // Reset the file input
+      if (file.size > maxSizeInBytes) {
+        toast.error('File size exceeds 5MB. Please choose a smaller file.')
+        e.target.value = null // Reset the file input
         setErrors({
           ...errors,
           asset_details: { ...errors.asset_details, file: 'File size must not exceed 5MB' }
         })
-      return;
-    }
-    setFormData({ ...formData, file })
-    
+        return
+      }
+      setFormData({ ...formData, file })
       setErrors({ ...errors, asset_details: { ...errors.asset_details, file: '' } }) // Clear file error
-
-
-
+    }
   }
-};
 
   const formatDate = date => {
     if (!date) return null
@@ -389,9 +405,9 @@ const AddAsset = () => {
                         value={formData.category}
                         onChange={e => setFormData({ ...formData, category: e.target.value })}
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select Category
-                                                                                 </MenuItem>
+                        <MenuItem value='' disabled>
+                          Select Category
+                        </MenuItem>
                         {categories.map(category => (
                           <MenuItem key={category._id} value={category._id}>
                             {category.category_name}
@@ -413,9 +429,9 @@ const AddAsset = () => {
                         value={formData.location}
                         onChange={e => setFormData({ ...formData, location: e.target.value })}
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select location
-                                                                                 </MenuItem>
+                        <MenuItem value='' disabled>
+                          Select location
+                        </MenuItem>
                         {locations.map(location => (
                           <MenuItem key={location._id} value={location._id}>
                             {location.location}
@@ -437,9 +453,9 @@ const AddAsset = () => {
                         value={formData.status}
                         onChange={e => setFormData({ ...formData, status: e.target.value })}
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select Status
-                                                                                 </MenuItem>
+                        <MenuItem value='' disabled>
+                          Select Status
+                        </MenuItem>
                         {statuses.map(status => (
                           <MenuItem key={status._id} value={status._id}>
                             {status.status}
@@ -461,9 +477,9 @@ const AddAsset = () => {
                         value={formData.brand}
                         onChange={e => setFormData({ ...formData, brand: e.target.value })}
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select brand
-                                                                                 </MenuItem>
+                        <MenuItem value='' disabled>
+                          Select brand
+                        </MenuItem>
                         {brands.map(brand => (
                           <MenuItem key={brand._id} value={brand._id}>
                             {brand.name}
@@ -484,11 +500,12 @@ const AddAsset = () => {
                         label='Model'
                         value={formData.model}
                         onChange={e => setFormData({ ...formData, model: e.target.value })}
+                        disabled={!formData.brand} // Disable until a brand is selected
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select model
-                                                                                 </MenuItem>
-                        {model.map(model => (
+                        <MenuItem value='' disabled>
+                          {formData.brand ? 'Select model' : 'Select a brand first'}
+                        </MenuItem>
+                        {filteredModels.map(model => (
                           <MenuItem key={model._id} value={model._id}>
                             {model.model_name}
                           </MenuItem>
@@ -527,9 +544,9 @@ const AddAsset = () => {
                         value={formData.condition}
                         onChange={e => setFormData({ ...formData, condition: e.target.value })}
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select condition
-                                                                                 </MenuItem>
+                        <MenuItem value='' disabled>
+                          Select condition
+                        </MenuItem>
                         {conditions.map(condition => (
                           <MenuItem key={condition._id} value={condition._id}>
                             {condition.condition}
@@ -563,6 +580,7 @@ const AddAsset = () => {
                 </Grid>
               </TabPanel>
 
+              {/* Other TabPanels remain unchanged */}
               <TabPanel value='purchase_info'>
                 <Grid container spacing={5}>
                   <Grid item xs={12} sm={4}>
@@ -573,9 +591,9 @@ const AddAsset = () => {
                         value={formData.vendorName}
                         onChange={e => setFormData({ ...formData, vendorName: e.target.value })}
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select Vendor
-                                                                                 </MenuItem>
+                        <MenuItem value='' disabled>
+                          Select Vendor
+                        </MenuItem>
                         {vendor.map(vendor => (
                           <MenuItem key={vendor._id} value={vendor._id}>
                             {vendor.vendor_name}
@@ -657,7 +675,6 @@ const AddAsset = () => {
                   </Grid>
                 </Grid>
               </TabPanel>
-
               <TabPanel value='finance_info'>
                 <Grid container spacing={5}>
                   <Grid item xs={12} sm={4}>
@@ -739,7 +756,6 @@ const AddAsset = () => {
                   </Grid>
                 </Grid>
               </TabPanel>
-
               <TabPanel value='alloted_info'>
                 <Grid container spacing={5}>
                   <Grid item xs={12} sm={4}>
@@ -750,9 +766,9 @@ const AddAsset = () => {
                         value={formData.departmentId}
                         onChange={e => setFormData({ ...formData, departmentId: e.target.value })}
                       >
-                         <MenuItem value='' disabled>
-                                                                                   Select department
-                                                                                 </MenuItem>
+                        <MenuItem value='' disabled>
+                          Select department
+                        </MenuItem>
                         {department.map(department => (
                           <MenuItem key={department._id} value={department._id}>
                             {department.department}
@@ -774,6 +790,9 @@ const AddAsset = () => {
                         value={formData.allotedTo}
                         onChange={e => setFormData({ ...formData, allotedTo: e.target.value })}
                       >
+                        <MenuItem value='' disabled>
+                          Select user
+                        </MenuItem>
                         {users.map(user => (
                           <MenuItem key={user._id} value={user._id}>
                             {user.user_name}
@@ -809,7 +828,6 @@ const AddAsset = () => {
                   </Grid>
                 </Grid>
               </TabPanel>
-
               <TabPanel value='warranty_info'>
                 <Grid container spacing={5} className='flex flex-col'>
                   <Grid item xs={12} sm={4}>

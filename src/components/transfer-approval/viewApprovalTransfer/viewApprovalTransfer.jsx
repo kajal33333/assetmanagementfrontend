@@ -28,21 +28,10 @@ import 'react-toastify/dist/ReactToastify.css'
 import axiosInstance from '@/utils/axiosinstance'
 import Link from 'next/link'
 
-const productStatusObj = {
-  'transfer pending': { title: 'Pending', color: 'warning' },
-  'transfer approved': { title: 'Approved', color: 'success' },
-  'transfer rejected': { title: 'Rejected', color: 'error' },
-  done: { title: 'Done', color: 'success' },
-  active: { title: 'Active', color: 'success' },
-  shipped: { title: 'Shipped', color: 'info' },
-  false: { title: 'Inactive', color: 'error' }
-}
-
 const ViewApprovalTransfer = () => {
   const { id } = useParams()
   const [transfer, setTransfer] = useState(null)
   const [loading, setLoading] = useState(true)
-
   const [openDialog, setOpenDialog] = useState(false)
   const [actionType, setActionType] = useState('')
   const [remarks, setRemarks] = useState('')
@@ -85,16 +74,13 @@ const ViewApprovalTransfer = () => {
     }
   }
 
-  const getStatusLabel = () => {
-    const status = transfer?.transfer_status?.status?.toLowerCase()
-    return (
-      <Chip
-        label={productStatusObj[status]?.title || 'Pending'}
-        color={productStatusObj[status]?.color || 'warning'}
-        size='small'
-        variant='tonal'
-      />
-    )
+  const getStatusColor = status => {
+    const s = status?.toLowerCase()
+    if (s.includes('pending')) return 'warning'
+    if (s.includes('approved')) return 'success'
+    if (s.includes('reject')) return 'error'
+    if (s.includes('done')) return 'success'
+    return 'default'
   }
 
   const isFinalStatus = () => {
@@ -136,33 +122,31 @@ const ViewApprovalTransfer = () => {
             <Table size='small'>
               <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                 <TableRow>
-                  <TableCell>
-                    <strong>Asset Name</strong>
-                  </TableCell>
-                  <TableCell>
-                    <strong>Asset Code</strong>
-                  </TableCell>
-                  <TableCell>
-                    <strong>New Location</strong>
-                  </TableCell>
-                  <TableCell>
-                    <strong>Remarks</strong>
-                  </TableCell>
-                  <TableCell>
-                    <strong>Status</strong>
-                  </TableCell>
+                  <TableCell><strong>Asset Name</strong></TableCell>
+                  <TableCell><strong>Asset Code</strong></TableCell>
+                  <TableCell><strong>Old Location</strong></TableCell>
+                  <TableCell><strong>New Location</strong></TableCell>
+                  <TableCell><strong>Remarks</strong></TableCell>
+                  <TableCell><strong>Status</strong></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 <TableRow>
                   <TableCell>{transfer.asset?.map(asset => asset.asset_name).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.asset?.map(asset => asset.asset_code).join(', ') || 'None'}</TableCell>
+                  <TableCell>{transfer.asset?.map(asset => asset.location?.location).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.new_location?.location || 'None'}</TableCell>
-                <TableCell>
-  {transfer.approval_remark || transfer.transfer_remark || transfer.remark || 'None'}
-</TableCell>
-
-                  <TableCell>{getStatusLabel()}</TableCell>
+                  <TableCell>
+                    {transfer.approval_remark || transfer.transfer_remark || transfer.remark || 'None'}
+                  </TableCell>
+                  <TableCell>
+                    <Chip
+                      label={transfer.transfer_status?.status || 'Pending'}
+                      color={getStatusColor(transfer.transfer_status?.status)}
+                      variant='tonal'
+                      size='small'
+                    />
+                  </TableCell>
                 </TableRow>
               </TableBody>
             </Table>

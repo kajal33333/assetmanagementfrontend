@@ -81,6 +81,7 @@ const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
       payload.append('status', data.status === 'true')
       payload.append('icon', file)
 
+      
       const response = await axiosInstance.post('/menu', payload, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })

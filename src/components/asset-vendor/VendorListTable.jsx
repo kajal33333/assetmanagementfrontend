@@ -159,9 +159,7 @@ const VendorListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Vendor Code',
@@ -170,9 +168,7 @@ const VendorListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Status',
@@ -189,9 +185,7 @@ const VendorListTable = () => {
         ),
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Created By',
@@ -200,9 +194,7 @@ const VendorListTable = () => {
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
         suppressMenu: true,
-        cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Created Date',
@@ -212,9 +204,7 @@ const VendorListTable = () => {
         valueFormatter: params => formatDate(params.value),
         headerClass: 'header-spacing',
         suppressMenu: true,
-         cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
         headerName: 'Actions',
@@ -325,8 +315,6 @@ const VendorListTable = () => {
 
   return (
     <>
-      
-
       <Card className='flex flex-col'>
         <div className='flex flex-col'>
           <CardHeader title='Asset Vendor' />
@@ -337,9 +325,9 @@ const VendorListTable = () => {
           <div className='flex justify-between flex-col sm:flex-row gap-y-4 p-5'>
             <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search vendor' />
             <div className='flex gap-4'>
-              <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
+              {/* <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
                 Export
-              </Button>
+              </Button> */}
               <Button
                 variant='contained'
                 onClick={() => setCustomerUserOpen(true)}

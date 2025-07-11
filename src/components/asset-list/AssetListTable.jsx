@@ -23,13 +23,12 @@ import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-material.css'
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
-import { Trash2 } from 'lucide-react'
+import { Box, Trash2 } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
 import AssetFilter from './AssetFilter'
 import tableStyles from '@core/styles/table.module.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import { toast } from 'react-toastify'
-
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -52,7 +51,6 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AssetListTable = () => {
-
   const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
 
   const [rowData, setRowData] = useState([])
@@ -70,6 +68,8 @@ const AssetListTable = () => {
     currentPage: 1,
     pageSize: defaultPageSize
   })
+  const [openImportModal, setOpenImportModal] = useState(false)
+  const [selectedFile, setSelectedFile] = useState(null)
 
   const router = useRouter()
   const { lang: locale } = useParams()
@@ -149,16 +149,14 @@ const AssetListTable = () => {
     }
   }
 
-
-  const handleFileUpload = async event => {
-    const file = event.target.files[0]
-    if (!file) {
+  const handleFileUpload = async () => {
+    if (!selectedFile) {
       toast.error('Please select a file to upload.')
       return
     }
 
     const formData = new FormData()
-    formData.append('file', file)
+    formData.append('file', selectedFile)
 
     try {
       setLoading(true)
@@ -171,44 +169,59 @@ const AssetListTable = () => {
       })
 
       if (response.data && response.data.status === 200) {
-  const { successMessage, errorMessage } = response.data.data || {}
+        const { successMessage, errorMessage } = response.data.data || {}
 
+        toast.success(response.data.message || 'Assets imported successfully!')
 
-  toast.success(response.data.message || 'Assets imported successfully!')
+        if (successMessage) {
+          toast.success(successMessage)
+        }
 
+        if (errorMessage) {
+          toast.error(errorMessage)
+        }
 
-  if (successMessage) {
-    toast.success(successMessage)
-  }
-
-
-  if (errorMessage) {
-    toast.error(errorMessage)
-  }
-
-  await fetchAssets(pagination.currentPage, pagination.pageSize)
-} else {
-  throw new Error(response.data.message || 'Failed to import assets')
-}
-
+        await fetchAssets(pagination.currentPage, pagination.pageSize)
+        setOpenImportModal(false)
+        setSelectedFile(null)
+      } else {
+        throw new Error(response.data.message || 'Failed to import assets')
+      }
     } catch (err) {
       console.error('Error importing assets:', err)
       setError(err.message || 'Error importing assets. Please try again.')
       toast.error(err.message || 'Error importing assets. Please try again.')
     } finally {
       setLoading(false)
-
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
     }
   }
 
+  const handleDownloadSample = async () => {
+    try {
+      const sampleFileUrl = '/sample.xlsx'
+      const link = document.createElement('a')
+      link.href = sampleFileUrl
+      link.download = 'sample.xlsx'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      toast.success('Sample file downloaded successfully.')
+    } catch (err) {
+      console.error('Error downloading sample file:', err)
+      toast.error('Error downloading sample file. Please try again.')
+    }
+  }
 
   const handleImportClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click()
-    }
+    setOpenImportModal(true)
+  }
+
+  const handleFileChange = event => {
+    const file = event.target.files[0]
+    setSelectedFile(file)
   }
 
   useEffect(() => {
@@ -442,7 +455,7 @@ const AssetListTable = () => {
 
   const handleFilterApply = useCallback(activeFilters => {
     setFilters(activeFilters)
-    setPagination(prev => ({ ...prev, currentPage: 1 })) // Reset to first page on filter change
+    setPagination(prev => ({ ...prev, currentPage: 1 }))
   }, [])
 
   const handleFilterChange = useCallback(
@@ -536,14 +549,7 @@ const AssetListTable = () => {
               >
                 Import
               </Button>
-              <input
-                type='file'
-                ref={fileInputRef}
-                style={{ display: 'none' }}
-                accept='.csv,.xlsx'
-                onChange={handleFileUpload}
-              />
-              <Button variant='outlined' color='secondary' onClick={handleExport}>
+              <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
                 Export
               </Button>
               <Button
@@ -602,6 +608,62 @@ const AssetListTable = () => {
           </div>
         </div>
 
+        {/* Import Modal */}
+        <Dialog open={openImportModal} onClose={() => setOpenImportModal(false)} maxWidth='xs' fullWidth>
+          <DialogTitle>Import Assets</DialogTitle>
+          <DialogContent>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px' }}>
+              {/* Sample File Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <Typography variant='body2' color='text.secondary' style={{ fontWeight: 500, width: '80px' }}>
+                  Sample File:
+                </Typography>
+                <Button
+                  variant='outlined'
+                  color='primary'
+                  startIcon={<i className='ri-download-line' />}
+                  onClick={handleDownloadSample}
+                  style={{ textTransform: 'none' }}
+                >
+                  Download
+                </Button>
+              </div>
+
+              {/* Your File Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <Typography variant='body2' color='text.secondary' style={{ fontWeight: 500, width: '80px' }}>
+                  Your File:
+                </Typography>
+                <div style={{ flexGrow: 1 }}>
+                  <TextField
+                    type='file'
+                    inputRef={fileInputRef}
+                    inputProps={{ accept: '.csv,.xlsx' }}
+                    onChange={handleFileChange}
+                    fullWidth
+                    size='small'
+                    variant='outlined'
+                  />
+                  {selectedFile && (
+                    <Typography variant='caption' color='text.secondary' style={{ marginTop: '8px', display: 'block' }}>
+                      Chosen: {selectedFile.name}
+                    </Typography>
+                  )}
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setOpenImportModal(false)} color='inherit'>
+              Cancel
+            </Button>
+            <Button onClick={handleFileUpload} color='primary' variant='contained' disabled={!selectedFile || loading}>
+              {loading ? 'Submitting...' : 'Submit'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Delete Confirmation Dialog */}
         <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
           <DialogTitle>Confirm</DialogTitle>
           <DialogContent>Are you sure you want to delete this asset?</DialogContent>

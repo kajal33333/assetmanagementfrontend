@@ -75,7 +75,7 @@ const TransferAsset = () => {
           setLocationOptions(
             response.data.data.map(loc => ({
               id: loc._id,
-              name: loc.location 
+              name: loc.location
             }))
           )
         } else {
@@ -90,7 +90,13 @@ const TransferAsset = () => {
     fetchStatusOptions()
     fetchLocationOptions()
   }, [])
-
+const baseStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
   const columnDefs = useMemo(
     () => [
       {
@@ -130,36 +136,32 @@ const TransferAsset = () => {
         field: 'assetcode',
         sortable: true,
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        width: 234
+          cellStyle: baseStyle
       },
       {
         headerName: 'Asset Name',
         field: 'assetname',
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        width: 234
+          cellStyle: baseStyle
       },
       {
         headerName: 'Location',
         field: 'location',
         valueGetter: params => params.data.location || 'N/A',
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        width: 234
+         cellStyle: baseStyle
       },
       {
         headerName: 'Category',
         field: 'category',
         valueGetter: params => params.data.category || 'N/A',
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        width: 234
+          cellStyle: baseStyle
       },
       {
         headerName: 'Status',
         field: 'status',
-        cellStyle: { display: 'flex', alignItems: 'center' },
+         cellStyle: baseStyle,
         cellRenderer: params => (
           <Chip
             label={params.value || 'N/A'}
@@ -176,24 +178,21 @@ const TransferAsset = () => {
         field: 'brand',
         valueGetter: params => params.data.brand || 'N/A',
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        width: 234
+          cellStyle: baseStyle
       },
       {
         headerName: 'Model',
         field: 'model',
         valueGetter: params => params.data.model || 'N/A',
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        width: 234
+          cellStyle: baseStyle
       },
       {
         headerName: 'Created Date',
         field: 'CreatedDate',
         valueGetter: params => params.data.CreatedDate || 'N/A',
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        width: 234
+         cellStyle: baseStyle
       }
     ],
     []
@@ -267,7 +266,7 @@ const TransferAsset = () => {
 
       if (response.data?.status === 200) {
         toast.success('Assets transferred successfully')
-        router.push('/asset-managements/asset-list')
+        router.push('/asset-managements/asset-transfer')
       } else {
         throw new Error(response.data?.message || 'Transfer failed')
       }

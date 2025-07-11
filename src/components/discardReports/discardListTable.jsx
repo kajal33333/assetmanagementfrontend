@@ -144,21 +144,21 @@ const DiscardListTable = () => {
         width: 150,
         valueFormatter: params => formatDate(params.value)
       },
-      {
-        headerName: 'Actions',
-        field: 'actions',
-        width: 100,
-        cellRenderer: params => (
-          <IconButton
-            onClick={() => {
-              setSelectedRow(params.data)
-              setOpenConfirm(true)
-            }}
-          >
-            <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
-          </IconButton>
-        )
-      }
+      // {
+      //   headerName: 'Actions',
+      //   field: 'actions',
+      //   width: 100,
+      //   cellRenderer: params => (
+      //     <IconButton
+      //       onClick={() => {
+      //         setSelectedRow(params.data)
+      //         setOpenConfirm(true)
+      //       }}
+      //     >
+      //       <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
+      //     </IconButton>
+      //   )
+      // }
     ],
     []
   )
@@ -247,7 +247,7 @@ const DiscardListTable = () => {
         <Divider />
         <div className='p-5 flex justify-between items-center flex-wrap gap-4'>
           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search...' />
-          <Button variant='outlined' color='secondary' onClick={handleExport}>
+          <Button variant='outlined'  startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
             Export
           </Button>
         </div>

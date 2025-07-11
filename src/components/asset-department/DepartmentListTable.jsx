@@ -309,9 +309,9 @@ const DepartmentListTable = () => {
         <div className='p-5 flex justify-between items-center flex-wrap gap-4'>
           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search department...' />
           <div className='flex gap-3'>
-            <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
+            {/* <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
               Export
-            </Button>
+            </Button> */}
             <Button
               variant='contained'
               onClick={() => setCustomerUserOpen(true)}

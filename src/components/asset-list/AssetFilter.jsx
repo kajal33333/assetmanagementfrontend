@@ -133,38 +133,7 @@ const AssetFilter = ({ onFilterApply, setData, productData, selectedRows, applie
         <Grid container spacing={2} justifyContent='space-between' alignItems='center'>
           <Grid item>
             <Grid container spacing={2}>
-              <Grid item>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  startIcon={<Columns4 size={18} />}
-                  onClick={onSticker}
-                  //onClick={() => router.push('/asset-managements/genrate-sticker')}
-                >
-                  Generate Stickers
-                </Button>
-              </Grid>
-              <Grid item>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  startIcon={<ArrowLeftRight size={18} />}
-                  //onClick={() => router.push('/asset-managements/asset-transfer')}
-                   onClick={onTransfer}
-                >
-                  Asset Transfer
-                </Button>
-              </Grid>
-              <Grid item>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  startIcon={<Ban size={18} />}
-                  onClick={handleDiscardOrSell}
-                >
-                  Discard or Sell
-                </Button>
-              </Grid>
+              
             </Grid>
           </Grid>
 

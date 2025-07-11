@@ -180,6 +180,11 @@ const ConfigEditDrawer = ({ open, handleClose, setData, vendorId, refreshData })
         assigned_to: formData.assigned_to.length > 0 ? formData.assigned_to : []
       }
 
+      for (const data in formDataToSend){
+        if(formDataToSend[data]=== null || formDataToSend[data]=== "" ){
+          delete formDataToSend[data]
+        }
+      }
       console.log('Submitting form data for update:', formDataToSend)
 
       const response = await axiosInstance.put(`/config/${vendorId}`, formDataToSend)

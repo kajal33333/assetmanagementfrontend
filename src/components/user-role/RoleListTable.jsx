@@ -236,9 +236,9 @@ const RoleListTable = () => {
       <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
         <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search role' />
         <div className='flex gap-4'>
-          <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />} disabled>
+          {/* <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />} disabled>
             Export
-          </Button>
+          </Button> */}
           <Button
             variant='contained'
             color='primary'

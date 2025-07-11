@@ -323,9 +323,9 @@ const BrandListTable = () => {
         <div className='flex justify-between flex-col items-start sm:flex-row sm:items-center gap-y-4 p-5'>
           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search brand' />
           <div className='flex items-center gap-4'>
-            <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
+            {/* <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
               Export
-            </Button>
+            </Button> */}
             <Button
               variant='contained'
               onClick={() => setCustomerUserOpen(true)}

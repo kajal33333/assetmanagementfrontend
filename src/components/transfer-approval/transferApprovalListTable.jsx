@@ -81,6 +81,7 @@ const TransferApprovalListTable = () => {
           id: item._id?.toString() || `temp-${Math.random()}`,
           assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
           assetName: item.asset?.map(asset => asset.asset_name).join(', ') || 'None',
+        oldLocation:item.asset?.map(asset => asset.location?.location).join(', ') || 'None',
           newLocation: item.new_location?.location || 'None',
           remarks: item.remark || item.transfer_remark || 'None',
           status: item.transfer_status?.status?.toLowerCase() || 'pending',
@@ -141,6 +142,15 @@ const TransferApprovalListTable = () => {
       width: 250,
       filter: 'agTextColumnFilter',
      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+      },
+      {
+      headerName: 'Old Location',
+      field: 'oldLocation',
+      width: 250,
+      filter: 'agTextColumnFilter',
+      cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
           fontSize: '0.875rem',
           color: '#000000' }
       },
@@ -210,6 +220,7 @@ const TransferApprovalListTable = () => {
       const filtered = data.filter(
         item =>
           item.assetName?.toLowerCase().includes(value.toLowerCase()) ||
+         item.oldLocation?.toLowerCase().includes(value.toLowerCase()) ||
           item.newLocation?.toLowerCase().includes(value.toLowerCase()) ||
           item.remarks?.toLowerCase().includes(value.toLowerCase()) ||
           new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())

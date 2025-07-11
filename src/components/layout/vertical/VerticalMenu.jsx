@@ -90,6 +90,10 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           </MenuItem> */}
            <MenuItem href={`/${locale}/asset-managements/add-asset`}>{dictionary['navigation'].addAsset}</MenuItem>
           <MenuItem href={`/${locale}/asset-managements/asset-list`}>{dictionary['navigation'].assetList}</MenuItem>
+           <MenuItem href={`/${locale}/asset-managements/genrate-sticker`}>{dictionary['navigation'].genrateSticker}</MenuItem>
+           <MenuItem href={`/${locale}/asset-managements/asset-transfer`}>{dictionary['navigation'].assetTransfer}</MenuItem>
+            <MenuItem href={`/${locale}/asset-managements/discard-sell`}>{dictionary['navigation'].discardSell}</MenuItem>
+
            <MenuItem href={`/${locale}/asset-managements/transfer-approval`}>{dictionary['navigation'].transferApproval}</MenuItem>
         </SubMenu>
 
@@ -134,6 +138,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 
   <MenuItem href={`/${locale}/assetreports/discard-report`}>{dictionary['navigation'].discardorsell}</MenuItem>
+   <MenuItem href={`/${locale}/assetreports/audit-report`}>{dictionary['navigation'].auditConfigReport}</MenuItem>
             {/* <MenuItem href={`/${locale}/pages/assetreports/asset-report1`} target='_blank'>
               {dictionary['navigation'].assetreport1}
             </MenuItem> */}

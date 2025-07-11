@@ -1,11 +1,15 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
+
 import { useRouter, useSearchParams } from 'next/navigation'
+
 import QRCode from 'react-qr-code'
 import { Button, Card, CardContent, Typography, Divider, Box, Alert } from '@mui/material'
-import axiosInstance from '@/utils/axiosinstance'
+
 import { toast } from 'react-toastify'
+
+import axiosInstance from '@/utils/axiosinstance'
 
 export default function PrintLabelsPage() {
   const router = useRouter()
@@ -20,22 +24,26 @@ export default function PrintLabelsPage() {
       try {
         setLoading(true)
         setError(null)
-
         const ids = searchParams.get('ids')?.split(',') || []
+
         if (ids.length === 0) {
           setError('No asset IDs provided.')
           setLoading(false)
+
           return
         }
 
         const response = await axiosInstance.get('/sticker/all')
+
+        console.log('Sticker API Response:', response.data)
+
         if (response.data.status === 200) {
           const stickerData = response.data.data
-            .filter(sticker => ids.includes(sticker.asset._id))
+            .filter(sticker => ids.includes(sticker.asset?._id?.toString()))
             .map(sticker => ({
-              assetCode: sticker.asset.asset_code,
-              assetName: sticker.asset.asset_name,
-              qrCode: sticker.qr_code
+              assetCode: sticker.asset?.asset_code || 'N/A',
+              assetName: sticker.asset?.asset_name || 'N/A',
+              qrCode: sticker.qr_code || ''
             }))
 
           if (stickerData.length === 0) {
@@ -47,7 +55,7 @@ export default function PrintLabelsPage() {
           throw new Error(response.data.message || 'Failed to fetch stickers')
         }
       } catch (err) {
-        console.error('Error fetching stickers:', err)
+        console.error('Error fetching stickers:', err.response?.data || err.message)
         setError(err.message || 'Error loading stickers. Please try again.')
         setLabels([])
       } finally {

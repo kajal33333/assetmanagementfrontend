@@ -385,7 +385,7 @@ const ConditionListTable = () => {
               className='max-sm:is-full'
             />
             <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <Button
+              {/* <Button
                 color='secondary'
                 variant='outlined'
                 className='max-sm:is-full is-auto'
@@ -393,7 +393,7 @@ const ConditionListTable = () => {
                 disabled
               >
                 Export
-              </Button>
+              </Button> */}
               <Button
                 variant='contained'
                 color='primary'

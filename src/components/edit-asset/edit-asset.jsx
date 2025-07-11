@@ -1,5 +1,6 @@
 
 
+
 'use client'
 
 // React Imports
@@ -47,7 +48,8 @@ const EditAsset = () => {
   const [brands, setBrands] = useState([])
   const [conditions, setConditions] = useState([])
   const [users, setUsers] = useState([])
-  const [model, setModel] = useState([])
+  const [allModels, setAllModels] = useState([]) // Store all models
+  const [filteredModels, setFilteredModels] = useState([]) // Filtered models based on brand
   const [vendor, setVendor] = useState([])
   const [department, setDepartment] = useState([])
   const [loading, setLoading] = useState(false)
@@ -127,7 +129,7 @@ const EditAsset = () => {
         setLocations(locationResponse.data.data || [])
         setStatuses(statusResponse.data.data || [])
         setBrands(brandResponse.data.data || [])
-        setModel(modelResponse.data.data || [])
+        setAllModels(modelResponse.data.data || []) // Store all models
         setConditions(conditionResponse.data.data || [])
         setVendor(vendorResponse.data.data || [])
         setUsers(usersResponse.data.data || [])
@@ -135,7 +137,7 @@ const EditAsset = () => {
 
         const assetData = assetResponse.data.data
         if (assetData) {
-          setFormData({
+          const updatedFormData = {
             assetName: assetData.asset_name || '',
             serialNo: assetData.serial_no || '',
             description: assetData.description || '',
@@ -166,7 +168,14 @@ const EditAsset = () => {
             warrantyEndDate: assetData.warranty_enddate ? new Date(assetData.warranty_enddate) : null,
             createdDate: assetData.created_date ? new Date(assetData.created_date) : null,
             warrantyStatus: assetData.warranty || ''
-          })
+          }
+          setFormData(updatedFormData)
+
+          // Filter models based on the asset's brand
+          if (assetData.brand?._id) {
+            const filtered = modelResponse.data.data.filter(model => model.brand?._id === assetData.brand._id)
+            setFilteredModels(filtered)
+          }
 
           if (assetData.file_attached) {
             setFilePreview(assetData.file_attached)
@@ -180,6 +189,20 @@ const EditAsset = () => {
     }
     fetchData()
   }, [assetId, router])
+
+  // Update filtered models when brand changes
+  useEffect(() => {
+    if (formData.brand) {
+      const filtered = allModels.filter(model => model.brand?._id === formData.brand)
+      setFilteredModels(filtered)
+      // Reset model if it doesn't belong to the new brand
+      if (!filtered.some(model => model._id === formData.model)) {
+        setFormData(prev => ({ ...prev, model: '' }))
+      }
+    } else {
+      setFilteredModels(allModels)
+    }
+  }, [formData.brand, allModels])
 
   const tabs = ['asset_details', 'purchase_info', 'finance_info', 'alloted_info', 'warranty_info']
 
@@ -387,7 +410,6 @@ const EditAsset = () => {
 
   return (
     <>
-     
       <Card>
         <TabContext value={value}>
           <TabList variant='scrollable' className='border-be mt-6' TabIndicatorProps={{ style: { display: 'none' } }}>
@@ -503,12 +525,19 @@ const EditAsset = () => {
                         label='Model'
                         value={formData.model}
                         onChange={e => setFormData({ ...formData, model: e.target.value })}
+                        disabled={!formData.brand} // Disable if no brand is selected
                       >
-                        {model.map(model => (
-                          <MenuItem key={model._id} value={model._id}>
-                            {model.model_name}
+                        {filteredModels.length > 0 ? (
+                          filteredModels.map(model => (
+                            <MenuItem key={model._id} value={model._id}>
+                              {model.model_name}
+                            </MenuItem>
+                          ))
+                        ) : (
+                          <MenuItem disabled value="">
+                            Select a brand first
                           </MenuItem>
-                        ))}
+                        )}
                       </Select>
                       {!!errors.asset_details.model && (
                         <Typography variant='caption' color='error'>
@@ -576,6 +605,7 @@ const EditAsset = () => {
                 </Grid>
               </TabPanel>
 
+              {/* Other TabPanels remain unchanged */}
               <TabPanel value='purchase_info'>
                 <Grid container spacing={5}>
                   <Grid item xs={12} sm={4}>

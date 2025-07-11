@@ -107,6 +107,12 @@ const UserAddDrawer = ({ open, handleClose, setData, userData, refreshData }) =>
         is_admin: data.isAdmin,
         status: data.status === 'Published'
       }
+ for (const data in payload){
+        if(payload[data]=== null || payload[data]=== "" ){
+          delete payload[data]
+        }
+      }
+
 
       const response = await axiosInstance.post('/user', payload)
 

@@ -49,12 +49,16 @@ const AssetAddVendorDrawer = ({ open, handleClose, setData, customerData }) => {
 
   const validateField = (name, value) => {
     const errs = {}
+
     if (name === 'vendor_name' && !value.trim()) errs.vendor_name = 'Vendor name is required'
+
     if (name === 'email') {
       if (!value.trim()) errs.email = 'Email is required'
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errs.email = 'Invalid email format'
     }
+
     if (name === 'contact_person_name' && !value.trim()) errs.contact_person_name = 'Contact person name is required'
+
     if (name === 'contact_person_mobile' && !/^\d{10}$/.test(value)) {
       errs.contact_person_mobile = 'Mobile number must be 10 digits'
     }

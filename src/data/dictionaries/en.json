@@ -7,6 +7,10 @@
     "assetManagement": "Asset Management",
     "addAsset": "Add Asset",
     "assetList": "Asset List",
+    "genrateSticker": "Genrate Sticker",
+    "assetTransfer": "Asset Transfer",
+
+    "discardSell": "Discard or Sell",
     "config":"Config",
     "auditConfirm": "Audit Confirm",
 
@@ -14,7 +18,7 @@
     "Dashboard": "Dashboard",
     "addTicket": "Add Ticket",
     "ticketList": "Ticket List",
-   
+
     "pendingTicket": "Pending Ticket",
     "pendingForApporval": "Pending For Apporval",
     "manageAudit": "Manage Audit",
@@ -25,6 +29,7 @@
     "reports": "Reports",
     "assetreports": "Asset Reports",
     "discardorsell":"Discard or sell Reports",
+    "auditConfigReport": "Audit Report",
     "assetreport1": "Asset Report1",
     "assetreport2": "Asset Report2",
     "assetreport3": "Asset Report3",

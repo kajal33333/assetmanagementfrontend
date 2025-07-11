@@ -14,24 +14,15 @@ import { getEcommerceData } from '@/app/server/asset-category'
 import AssetListTable from '@/components/asset-list/AssetListTable'
 import AddAsset from '@/components/add-asset/Addasset'
 
-// Component Imports
-// import MaterialTable from '@/views/material-table/materialTable'
-// import ProductCard from '@/views/apps/ecommerce/products/list/ProductCard'
-// import ProductListTable from '@/views/apps/ecommerce/products/list/ProductListTable'
 
 const AssetaddList = async () => {
   // Vars
   const data = await getEcommerceData()
 
   return (
-    
+
    <Grid container spacing={6}>
-      {/* <Grid size={{ xs: 12 }}>
-        <Typography variant='h4'>Asset Category</Typography>
-      </Grid> */}
-      {/* <Grid size={{ xs: 12 }}>
-        <ProductCard />
-      </Grid> */}
+
       <Grid size={{ xs: 12 }}>
         <AddAsset productData={data?.products} />
       </Grid>

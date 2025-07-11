@@ -143,15 +143,21 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
         audit_field: formData.audit_field.length > 0 ? formData.audit_field : [],
         audit_startdate: formData.audit_startdate instanceof Date && !isNaN(formData.audit_startdate) ? formatDate(formData.audit_startdate) : null,
         audit_enddate: formData.audit_enddate instanceof Date && !isNaN(formData.audit_enddate) ? formatDate(formData.audit_enddate) : null,
-        category: formData.category || null,
-        dept: formData.dept || null,
-        status: formData.status || null,
-        condition: formData.condition || null,
-        location: formData.location || null,
+        category: formData.category,
+        dept: formData.dept,
+        status: formData.status,
+        condition: formData.condition ,
+        location: formData.location ,
         assigned_to: formData.assigned_to.length > 0 ? formData.assigned_to : []
       }
 
       console.log('Submitting form data:', formDataToSend)
+
+      for (const data in formDataToSend){
+        if(formDataToSend[data]=== null || formDataToSend[data]=== "" ){
+          delete formDataToSend[data]
+        }
+      }
 
       const response = await axiosInstance.post('/config', formDataToSend)
 
@@ -159,7 +165,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
 
       if (response.data?.status === 200) {
         const newAudit = response.data.data
-        refreshData() 
+        refreshData()
 
 
         toast.success(response.data.message || 'Audit added successfully')
@@ -252,39 +258,38 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
               </Select>
             </FormControl>
 
-            <DatePicker
-              label='Start Date'
-              value={formData.audit_startdate}
-              onChange={value => handleChange('audit_startdate', value)}
-              dateFormat="dd-MM-yyyy"
-              renderInput={params => (
-                <TextField
-                  {...params}
-                  fullWidth
-                  error={!!errors.audit_startdate}
-                  helperText={errors.audit_startdate}
-                  required
-                  placeholder="DD-MM-YYYY"
-                />
-              )}
-            />
+           <DatePicker
+  label='Start Date'
+  value={formData.audit_startdate}
+  onChange={value => handleChange('audit_startdate', value)}
+  format='dd-MM-yyyy'
+  slotProps={{
+    textField: {
+      fullWidth: true,
+      error: !!errors.audit_startdate,
+      helperText: errors.audit_startdate,
+      required: true,
+      placeholder: 'DD-MM-YYYY'
+    }
+  }}
+/>
 
-            <DatePicker
-              label='End Date'
-              value={formData.audit_enddate}
-              onChange={value => handleChange('audit_enddate', value)}
-              dateFormat="dd-MM-yyyy"
-              renderInput={params => (
-                <TextField
-                  {...params}
-                  fullWidth
-                  error={!!errors.audit_enddate}
-                  helperText={errors.audit_enddate}
-                  required
-                  placeholder="DD-MM-YYYY"
-                />
-              )}
-            />
+<DatePicker
+  label='End Date'
+  value={formData.audit_enddate}
+  onChange={value => handleChange('audit_enddate', value)}
+  format='dd-MM-yyyy'
+  slotProps={{
+    textField: {
+      fullWidth: true,
+      error: !!errors.audit_enddate,
+      helperText: errors.audit_enddate,
+      required: true,
+      placeholder: 'DD-MM-YYYY'
+    }
+  }}
+/>
+
 
             <FormControl fullWidth>
               <InputLabel id='category-select'>Category Name</InputLabel>
@@ -295,7 +300,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
                 value={formData.category}
                 onChange={e => handleChange('category', e.target.value)}
               >
-                <MenuItem value=''>None</MenuItem>
+               <MenuItem value='' disabled>Select Category</MenuItem>
                 {categories.map(category => (
                   <MenuItem key={category._id} value={category._id}>
                     {category.category_name}
@@ -313,7 +318,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
                 value={formData.dept}
                 onChange={e => handleChange('dept', e.target.value)}
               >
-                <MenuItem value=''>None</MenuItem>
+                <MenuItem value='' disabled>Select department</MenuItem>
                 {departments.map(dept => (
                   <MenuItem key={dept._id} value={dept._id}>
                     {dept.department}
@@ -331,7 +336,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
                 value={formData.status}
                 onChange={e => handleChange('status', e.target.value)}
               >
-                <MenuItem value=''>None</MenuItem>
+                <MenuItem value='' disabled>Select Status</MenuItem>
                 {statuses.map(status => (
                   <MenuItem key={status._id} value={status._id}>
                     {status.status}
@@ -349,7 +354,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
                 value={formData.condition}
                 onChange={e => handleChange('condition', e.target.value)}
               >
-                <MenuItem value=''>None</MenuItem>
+                 <MenuItem value='' disabled>Select Condition</MenuItem>
                 {conditions.map(condition => (
                   <MenuItem key={condition._id} value={condition._id}>
                     {condition.condition}
@@ -367,7 +372,7 @@ const ConfigAddDrawer = ({ open, handleClose, setData, customerData, refreshData
                 value={formData.location}
                 onChange={e => handleChange('location', e.target.value)}
               >
-                <MenuItem value=''>None</MenuItem>
+                <MenuItem value='' disabled>Select location</MenuItem>
                 {locations.map(location => (
                   <MenuItem key={location._id} value={location._id}>
                     {location.location}
