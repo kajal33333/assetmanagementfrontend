@@ -14,7 +14,7 @@ import { getEcommerceData } from '@/app/server/asset-category'
 import BrandListTable from '@/components/asset-brand/BrandListTable'
 import DepartmentListTable from '@/components/asset-department/DepartmentListTable'
 
-import RoleListTable from '@/components/user-role/roleListTable'
+
 import UserListTable from '@/components/user-master/UserListTable'
 
 // Component Imports

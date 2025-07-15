@@ -29,6 +29,7 @@ import AssetFilter from './AssetFilter'
 import tableStyles from '@core/styles/table.module.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import { toast } from 'react-toastify'
+import ExcelJS from 'exceljs'
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -410,12 +411,72 @@ const AssetListTable = () => {
     []
   )
 
-  const handleExport = () => {
-    if (gridRef.current) {
-      gridRef.current.api.exportDataAsCsv({
-        fileName: 'assets.csv',
-        columnKeys: ['assetcode', 'assetname', 'location', 'category', 'status', 'brand', 'model', 'CreatedDate']
+  const handleExport = async () => {
+    try {
+      // Create a new workbook
+      const workbook = new ExcelJS.Workbook()
+      const worksheet = workbook.addWorksheet('Assets')
+
+      // Define columns
+      worksheet.columns = [
+        { header: 'Asset Code', key: 'assetcode', width: 20 },
+        { header: 'Asset Name', key: 'assetname', width: 30 },
+        { header: 'Location', key: 'location', width: 20 },
+        { header: 'Category', key: 'category', width: 20 },
+        { header: 'Status', key: 'status', width: 15 },
+        { header: 'Brand', key: 'brand', width: 20 },
+        { header: 'Model', key: 'model', width: 20 },
+        { header: 'Created Date', key: 'CreatedDate', width: 15 }
+      ]
+
+      // Add data rows
+      filteredData.forEach(asset => {
+        worksheet.addRow({
+          assetcode: asset.assetcode,
+          assetname: asset.assetname,
+          location: asset.location,
+          category: asset.category,
+          status: asset.status,
+          brand: asset.brand,
+          model: asset.model,
+          CreatedDate: asset.CreatedDate
+        })
       })
+
+      // Style the header row
+      worksheet.getRow(1).eachCell(cell => {
+        cell.font = { bold: true }
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFD3D3D3' }
+        }
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' }
+        }
+      })
+
+      // Generate Excel file
+      const buffer = await workbook.xlsx.writeBuffer()
+
+      // Create download link
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'assets_export.xlsx'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+
+      toast.success('Export successful!')
+    } catch (error) {
+      console.error('Error exporting data:', error)
+      toast.error('Error exporting data. Please try again.')
     }
   }
 
@@ -549,7 +610,11 @@ const AssetListTable = () => {
               >
                 Import
               </Button>
-              <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
+              <Button
+                variant='outlined'
+                startIcon={<i className='ri-upload-2-line' />}
+                onClick={handleExport}
+              >
                 Export
               </Button>
               <Button
