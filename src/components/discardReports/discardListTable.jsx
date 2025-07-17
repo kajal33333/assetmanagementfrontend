@@ -1,9 +1,6 @@
 // 'use client'
 
-// // React Imports
 // import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
-
-// // MUI Imports
 // import {
 //   Card,
 //   CardHeader,
@@ -17,24 +14,17 @@
 //   IconButton,
 //   CircularProgress
 // } from '@mui/material'
-
-// // AG Grid Imports
 // import { AgGridReact } from 'ag-grid-react'
 // import 'ag-grid-community/styles/ag-grid.css'
 // import 'ag-grid-community/styles/ag-theme-alpine.css'
 // import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 // import { Trash2 } from 'lucide-react'
-
-// // Toast
 // import { ToastContainer, toast } from 'react-toastify'
 // import 'react-toastify/dist/ReactToastify.css'
-
-// // Axios
 // import axiosInstance from '@/utils/axiosinstance'
-
-// // Components
 // import PaginationComponent from '../pagination/pagination'
-
+// import ExcelJS from 'exceljs'
+// import { saveAs } from 'file-saver'
 
 // ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -48,18 +38,11 @@
 
 // const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
 //   const [value, setValue] = useState(initialValue)
-
+//   useEffect(() => setValue(initialValue), [initialValue])
 //   useEffect(() => {
-//     setValue(initialValue)
-//   }, [initialValue])
-
-//   useEffect(() => {
-//     const timeout = setTimeout(() => {
-//       onChange(value)
-//     }, debounce)
+//     const timeout = setTimeout(() => onChange(value), debounce)
 //     return () => clearTimeout(timeout)
 //   }, [value, onChange, debounce])
-
 //   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 // }
 
@@ -84,10 +67,7 @@
 //   const fetchData = async (page = 1, pageSize = pagination.pageSize) => {
 //     try {
 //       setLoading(true)
-//       const response = await axiosInstance.get('sell/all', {
-//         params: { page, pageSize }
-//       })
-
+//       const response = await axiosInstance.get('sell/all', { params: { page, pageSize } })
 //       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
 //         const mappedData = response.data.data.map(item => ({
 //           id: item._id,
@@ -101,10 +81,8 @@
 //           vendorName: item.vendor?.vendor_name || '',
 //           discardDate: item.discard_date
 //         }))
-
 //         setData(mappedData)
 //         setFilteredData(mappedData)
-
 //         if (response.data.pagination) {
 //           setPagination({
 //             totalItems: response.data.pagination.totalItems || 0,
@@ -137,70 +115,40 @@
 //       { headerName: 'Location', field: 'location', width: 150 },
 //       { headerName: 'Vendor Name', field: 'vendorName', width: 180 },
 //       { headerName: 'Reason', field: 'reason', width: 180 },
-
 //       {
 //         headerName: 'Discard Date',
 //         field: 'discardDate',
 //         width: 150,
 //         valueFormatter: params => formatDate(params.value)
-//       },
-//       // {
-//       //   headerName: 'Actions',
-//       //   field: 'actions',
-//       //   width: 100,
-//       //   cellRenderer: params => (
-//       //     <IconButton
-//       //       onClick={() => {
-//       //         setSelectedRow(params.data)
-//       //         setOpenConfirm(true)
-//       //       }}
-//       //     >
-//       //       <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
-//       //     </IconButton>
-//       //   )
-//       // }
+//       }
 //     ],
 //     []
 //   )
 
-//   const handleExport = () => {
-//     if (gridRef.current) {
-//       gridRef.current.api.exportDataAsCsv({
-//         fileName: 'discarded_assets.csv',
-//         columnKeys: [
-//           'assetCode',
-//           'assetName',
-//           'purchaseValue',
-//           'soldValue',
-//           'difference',
-//           'location',
-//           'reason',
-//           'vendorName',
-//           'discardDate'
-//         ]
-//       })
-//     }
-//   }
+//   const handleExport = async () => {
+//     const workbook = new ExcelJS.Workbook()
+//     const worksheet = workbook.addWorksheet('Discarded Assets')
 
-//   const handleDeleteConfirm = useCallback(async () => {
-//     if (!selectedRow) return
-//     try {
-//       setDeleteLoading(true)
-//       const response = await axiosInstance.delete(`sell/${selectedRow.id}`)
-//       if (response.data?.status === 200) {
-//         toast.success(response.data.message || 'Deleted successfully')
-//         fetchData(pagination.currentPage, pagination.pageSize)
-//       } else {
-//         toast.error(response.data?.message || 'Failed to delete.')
-//       }
-//     } catch (error) {
-//       toast.error(error?.response?.data?.message || 'Error deleting item.')
-//     } finally {
-//       setOpenConfirm(false)
-//       setSelectedRow(null)
-//       setDeleteLoading(false)
-//     }
-//   }, [selectedRow, pagination.currentPage, pagination.pageSize])
+//     worksheet.columns = [
+//       { header: 'Asset Code', key: 'assetCode', width: 20 },
+//       { header: 'Asset Name', key: 'assetName', width: 20 },
+//       { header: 'Purchase Value', key: 'purchaseValue', width: 15 },
+//       { header: 'Sold Value', key: 'soldValue', width: 15 },
+//       { header: 'Price Difference', key: 'difference', width: 20 },
+//       { header: 'Location', key: 'location', width: 20 },
+//       { header: 'Vendor Name', key: 'vendorName', width: 20 },
+//       { header: 'Reason', key: 'reason', width: 30 },
+//       { header: 'Discard Date', key: 'discardDate', width: 20 }
+//     ]
+
+//     filteredData.forEach(item => {
+//       worksheet.addRow({ ...item, discardDate: formatDate(item.discardDate) })
+//     })
+
+//     const buffer = await workbook.xlsx.writeBuffer()
+//     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+//     saveAs(blob, 'discarded_assets.xlsx')
+//   }
 
 //   const handleFilterChange = useCallback(
 //     value => {
@@ -247,7 +195,7 @@
 //         <Divider />
 //         <div className='p-5 flex justify-between items-center flex-wrap gap-4'>
 //           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search...' />
-//           <Button variant='outlined'  startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
+//           <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
 //             Export
 //           </Button>
 //         </div>
@@ -270,17 +218,6 @@
 //           storageKey='discardAssetPageSize'
 //         />
 //       </Card>
-
-//       <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
-//         <DialogTitle>Confirm</DialogTitle>
-//         <DialogContent>Are you sure you want to delete this item?</DialogContent>
-//         <DialogActions>
-//           <Button onClick={() => setOpenConfirm(false)}>Cancel</Button>
-//           <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleteLoading}>
-//             {deleteLoading ? <CircularProgress size={20} /> : 'Delete'}
-//           </Button>
-//         </DialogActions>
-//       </Dialog>
 //     </>
 //   )
 // }
@@ -293,20 +230,14 @@ import {
   Card,
   CardHeader,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   TextField,
   Divider,
-  IconButton,
   CircularProgress
 } from '@mui/material'
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
-import { Trash2 } from 'lucide-react'
 import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import axiosInstance from '@/utils/axiosinstance'
@@ -322,6 +253,11 @@ const formatDate = iso => {
   const month = String(d.getMonth() + 1).padStart(2, '0')
   const year = d.getFullYear()
   return `${day}-${month}-${year}`
+}
+
+const formatTime = iso => {
+  const d = new Date(iso)
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
@@ -341,10 +277,7 @@ const DiscardListTable = () => {
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
-  const [openConfirm, setOpenConfirm] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [deleteLoading, setDeleteLoading] = useState(false)
-  const [selectedRow, setSelectedRow] = useState(null)
   const [pagination, setPagination] = useState({
     totalItems: 0,
     totalPages: 1,
@@ -357,20 +290,30 @@ const DiscardListTable = () => {
       setLoading(true)
       const response = await axiosInstance.get('sell/all', { params: { page, pageSize } })
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
-        const mappedData = response.data.data.map(item => ({
-          id: item._id,
-          assetCode: item.asset?.asset_code || 'N/A',
-          assetName: item.asset?.asset_name || 'N/A',
-          purchaseValue: item.purchase_value?.purchase_price || 0,
-          soldValue: item.sold_value?.$numberDecimal || 0,
-          difference: item.price_diff || 0,
-          reason: item.reason || '',
-          location: item.location?.location || '',
-          vendorName: item.vendor?.vendor_name || '',
-          discardDate: item.discard_date
-        }))
+        const mappedData = response.data.data.map(item => {
+          const createdDate = item.created_date || null
+          return {
+            id: item._id,
+            assetCode: item.asset?.asset_code || 'N/A',
+            assetName: item.asset?.asset_name || 'N/A',
+            purchaseValue: item.purchase_value?.purchase_price || 0,
+            soldValue: item.sold_value?.$numberDecimal || 0,
+            difference: item.price_diff || 0,
+            reason: item.reason || '',
+            location: item.location?.location || '',
+            vendorName: item.vendor?.vendor_name || '',
+            discardDate: item.discard_date,
+            createdDate: createdDate ? formatDate(createdDate) : '',
+            createdTime: createdDate ? formatTime(createdDate) : '',
+
+            createdBy: item.created_by?.user_name || 'N/A'
+
+          }
+        })
+
         setData(mappedData)
         setFilteredData(mappedData)
+
         if (response.data.pagination) {
           setPagination({
             totalItems: response.data.pagination.totalItems || 0,
@@ -394,8 +337,8 @@ const DiscardListTable = () => {
   }, [pagination.currentPage, pagination.pageSize])
 
   const columnDefs = useMemo(() => [
-    { headerName: 'Asset Code', field: 'assetCode', width: 180 },
-    { headerName: 'Asset Name', field: 'assetName', width: 180 },
+    { headerName: 'Asset Code', field: 'assetCode', width: 150 },
+    { headerName: 'Asset Name', field: 'assetName', width: 150 },
     { headerName: 'Purchase Value', field: 'purchaseValue', width: 150 },
     { headerName: 'Sold Value', field: 'soldValue', width: 150 },
     { headerName: 'Price Difference', field: 'difference', width: 150 },
@@ -407,7 +350,10 @@ const DiscardListTable = () => {
       field: 'discardDate',
       width: 150,
       valueFormatter: params => formatDate(params.value)
-    }
+    },
+    { headerName: 'Created Date', field: 'createdDate', width: 150 },
+    { headerName: 'Created Time', field: 'createdTime', width: 130 },
+    { headerName: 'Created By', field: 'createdBy', width: 150 }
   ], [])
 
   const handleExport = async () => {
@@ -423,7 +369,10 @@ const DiscardListTable = () => {
       { header: 'Location', key: 'location', width: 20 },
       { header: 'Vendor Name', key: 'vendorName', width: 20 },
       { header: 'Reason', key: 'reason', width: 30 },
-      { header: 'Discard Date', key: 'discardDate', width: 20 }
+      { header: 'Discard Date', key: 'discardDate', width: 20 },
+      { header: 'Created Date', key: 'createdDate', width: 20 },
+      { header: 'Created Time', key: 'createdTime', width: 15 },
+      { header: 'Created By', key: 'createdBy', width: 20 }
     ]
 
     filteredData.forEach(item => {
@@ -431,7 +380,9 @@ const DiscardListTable = () => {
     })
 
     const buffer = await workbook.xlsx.writeBuffer()
-    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    })
     saveAs(blob, 'discarded_assets.xlsx')
   }
 
@@ -439,7 +390,9 @@ const DiscardListTable = () => {
     setGlobalFilter(value)
     if (value) {
       const filtered = data.filter(item =>
-        Object.values(item).some(val => String(val).toLowerCase().includes(value.toLowerCase()))
+        Object.values(item).some(val =>
+          String(val).toLowerCase().includes(value.toLowerCase())
+        )
       )
       setFilteredData(filtered)
     } else {

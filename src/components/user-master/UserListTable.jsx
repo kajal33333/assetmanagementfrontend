@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, useCallback } from 'react'
 
 // Next Imports
-import { useParams } from 'next/navigation'
+import { useParams,useRouter } from 'next/navigation'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -28,6 +28,9 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
+
+
+
 import { toast } from 'react-toastify'
 import axiosInstance from '@/utils/axiosinstance'
 
@@ -74,6 +77,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const UserListTable = () => {
+  const router = useRouter()
+
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -95,6 +100,7 @@ const UserListTable = () => {
           id: item._id,
           user_name: item.user_name || 'N/A',
           role_name: item.role?.role_name || 'N/A',
+          role_id: item.role?._id || 'N/A',
           email: item.email || 'N/A',
           mobile: item.mobile || 'N/A',
           is_admin: item.is_admin ? 'Yes' : 'No',
@@ -125,6 +131,10 @@ const UserListTable = () => {
   useEffect(() => {
     fetchTaxes()
  2}, [fetchTaxes])
+
+ const handlePermissionClick = useCallback((userId, roleId) => {
+  router.push(`/role-permissions?user=${userId}&role=${roleId}`)
+}, [router])
 
   const handleEditClick = useCallback(id => {
     setSelectedRowId(id)
@@ -310,6 +320,10 @@ const UserListTable = () => {
             <IconButton size='small' onClick={() => handleEditClick(params.data.id)} className='hover:bg-blue-50'>
               <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
             </IconButton>
+            <IconButton size='small' onClick={() => handlePermissionClick(params.data.id, params.data.role_id)} className='hover:bg-purple-50'>
+  <i className='ri-shield-user-line text-lg text-purple-500 hover:text-purple-600' />
+</IconButton>
+
             <IconButton size='small' onClick={() => handleViewClick(params.data.id)} className='hover:bg-yellow-50'>
               <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
             </IconButton>
@@ -344,6 +358,7 @@ const UserListTable = () => {
             item.reported_to.toLowerCase().includes(value.toLowerCase()) ||
             item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
             item.status.toString().toLowerCase().includes(value.toLowerCase()) ||
+              item.role_id.toLowerCase().includes(value.toLowerCase()) ||
             new Date(item.createdDate).toLocaleDateString().toLowerCase().includes(value.toLowerCase())
         )
         setFilteredData(filtered)
@@ -379,14 +394,7 @@ const UserListTable = () => {
               className='max-sm:is-full'
             />
             <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              {/* <Button
-                color='secondary'
-                variant='outlined'
-                className='max-sm:is-full is-auto'
-                startIcon={<i className='ri-upload-2-line' />}
-              >
-                Export
-              </Button> */}
+
               <Button
                 variant='contained'
                 color='primary'
@@ -404,13 +412,7 @@ const UserListTable = () => {
           </div>
         </div>
 
-        {/* <UserAddDrawer
-          open={customerUserOpen}
-          handleClose={() => setCustomerUserOpen(false)}
-          setData={setData}
-          customerData={data}
-          fetchTaxes={fetchTaxes}
-        /> */}
+
         <UserAddDrawer
   open={customerUserOpen}
   handleClose={() => setCustomerUserOpen(false)}

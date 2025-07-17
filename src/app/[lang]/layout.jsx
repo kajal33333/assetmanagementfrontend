@@ -48,9 +48,14 @@ const RootLayout = async props => {
   return (
     <TranslationWrapper headersList={headersList} lang={params.lang}>
       <html id='__next' lang={params.lang} dir={direction} suppressHydrationWarning>
+        <head>
+          <link
+            href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css"
+            rel="stylesheet"
+          />
+        </head>
         <body className='flex is-full min-bs-full flex-auto flex-col'>
           <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
-
 
           {children}
 

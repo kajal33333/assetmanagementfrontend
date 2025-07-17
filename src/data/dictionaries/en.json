@@ -7,7 +7,7 @@
     "assetManagement": "Asset Management",
     "addAsset": "Add Asset",
     "assetList": "Asset List",
-    "genrateSticker": "Genrate Sticker",
+    "genrateSticker": "Generate Sticker",
     "assetTransfer": "Asset Transfer",
 
     "discardSell": "Discard or Sell",
@@ -29,7 +29,8 @@
     "reports": "Reports",
     "assetreports": "Asset Reports",
     "discardorsell":"Discard or sell Reports",
-    "auditConfigReport": "Audit Report",
+    "auditConfigReport": "Audit Reports",
+    "transferReport": "Transfer Reports",
     "assetreport1": "Asset Report1",
     "assetreport2": "Asset Report2",
     "assetreport3": "Asset Report3",

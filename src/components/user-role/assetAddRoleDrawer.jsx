@@ -43,7 +43,7 @@ const RoleAddDrawer = ({ open, handleClose, setData }) => {
 
     try {
       const payload = {
-        role_name: data.roleName.trim(),  
+        role_name: data.roleName.trim(),
         status: data.status.trim().toLowerCase() === 'active'
       }
 

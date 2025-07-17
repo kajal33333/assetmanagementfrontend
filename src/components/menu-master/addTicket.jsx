@@ -1,4 +1,3 @@
-
 'use client'
 
 import {
@@ -20,7 +19,7 @@ import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import axiosInstance from '@/utils/axiosinstance'
-import { CloudUpload } from 'lucide-react'
+// import { CloudUpload } from 'lucide-react'
 
 const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
   const [loading, setLoading] = useState(false)
@@ -38,6 +37,7 @@ const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
       menu_name: '',
       menu_order: '',
       parent_menu: '',
+      route: '',
       status: '',
     }
   })
@@ -67,21 +67,16 @@ const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
       return
     }
 
-    if (!file) {
-      toast.error('Please upload an icon')
-      return
-    }
-
     setLoading(true)
     try {
       const payload = new FormData()
       payload.append('menu_name', data.menu_name)
       payload.append('menu_order', Number(data.menu_order))
       payload.append('parent_menu', data.parent_menu || '')
-      payload.append('status', data.status === 'true')
-      payload.append('icon', file)
+      payload.append('route', data.route)
+      payload.append('status', data.status === 'Published')
+      // payload.append('icon', file)
 
-      
       const response = await axiosInstance.post('/menu', payload, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
@@ -168,60 +163,48 @@ const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
             )}
           />
 
-
+          {/* ✅ Route Field (Added before status) */}
           <Controller
-            name='status'
+            name='route'
             control={control}
-            rules={{ required: 'Status is required' }}
+            rules={{
+              required: 'Route is required',
+              pattern: {
+                value: /^\/[a-zA-Z0-9/_-]*$/,
+                message: 'Route must start with / and contain only letters, numbers, -, _ or /'
+              }
+            }}
             render={({ field }) => (
-              <FormControl fullWidth error={Boolean(errors.status)}>
-                               <InputLabel id='status-select'>Status</InputLabel>
-                               <Controller
-                                 name='status'
-                                 control={control}
-                                 rules={{ required: 'Status cannot be empty' }}
-                                 render={({ field }) => (
-                                   <Select {...field} labelId='status-select' label='Status' value={field.value || ''}>
-                                     <MenuItem value='' disabled>
-                                       Select Status
-                                     </MenuItem>
-                                     <MenuItem value='Published'>Active</MenuItem>
-                                     <MenuItem value='Inactive'>Inactive</MenuItem>
-                                   </Select>
-                                 )}
-                               />
-                               {errors.status && <FormHelperText>Status cannot be empty</FormHelperText>}
-                             </FormControl>
+              <TextField
+                {...field}
+                fullWidth
+                label='Route'
+                placeholder='/dashboard'
+                error={Boolean(errors.route)}
+                helperText={errors.route?.message}
+              />
             )}
           />
 
-          {/* File Upload */}
-          <div>
-            <Button
-              variant='outlined'
-              component='label'
-              fullWidth
-              className='h-[56px] text-gray-500 border-gray-300'
-            >
-              <CloudUpload className='text-gray-500 mr-2' />
-              Upload Icon*
-              <input
-                type='file'
-                accept='image/jpeg,image/png,application/pdf'
-                hidden
-                onChange={e => {
-                  const selectedFile = e.target.files[0]
-                  if (selectedFile) setFile(selectedFile)
-                }}
-                ref={fileInputRef}
-              />
-            </Button>
-            {file && (
-              <Typography variant='body2' mt={1}>
-                {file.name}
-              </Typography>
-            )}
-          </div>
+          {/* Status */}
+          <FormControl fullWidth error={Boolean(errors.status)}>
+            <InputLabel id='status-select'>Status</InputLabel>
+            <Controller
+              name='status'
+              control={control}
+              rules={{ required: 'Status is required' }}
+              render={({ field }) => (
+                <Select {...field} labelId='status-select' label='Status' value={field.value || ''}>
+                  <MenuItem value='' disabled>
+                    Select Status
+                  </MenuItem>
+                  <MenuItem value='Published'>Active</MenuItem>
+                  <MenuItem value='Inactive'>Inactive</MenuItem>
+                </Select>
+              )}
+            />
+            {errors.status && <FormHelperText>Status cannot be empty</FormHelperText>}
+          </FormControl>
 
           {/* Submit / Cancel */}
           <div className='flex justify-end gap-2'>
