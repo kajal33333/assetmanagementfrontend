@@ -118,6 +118,7 @@ const ConfigListTable = () => {
             departmentName: item.dept?.department || 'N/A',
             status: item?.status,
             totalAsset: item.total_asset || 0,
+             totalAudit: item.total_audit || 0,
             condition: item.condition?.condition || 'N/A',
             location: item.location?.location || 'N/A',
             assignedTo: item.assigned_to?.map(user => user.user_name).join(', ') || 'N/A',
@@ -202,10 +203,30 @@ const ConfigListTable = () => {
         ),
         cellStyle: baseStyle
       },
+      // {
+      //   headerName: 'Audiited Asset',
+      //   field: 'auditAsset',
+      //   width: 200,
+      //   cellStyle: baseStyle
+      // },
       {
         headerName: 'Audiited Asset',
-        field: 'auditAsset',
+        field: 'totalAudit',
         width: 200,
+        cellRenderer: params => (
+          <span
+            onClick={() => router.push(`/assetAudit/audit-asset/${params.data.id}`)}
+            style={{
+              color: '#1976d2',
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              display: 'inline-block',
+              width: '100%'
+            }}
+          >
+            {params.value}
+          </span>
+        ),
         cellStyle: baseStyle
       },
       {
