@@ -218,7 +218,7 @@ const AssetListTable = () => {
 
  const handleDownloadSample = async () => {
   try {
-    const response = await fetch('/sample.xlsx')
+    const response = await fetch('/sample.csv')
 
     if (!response.ok) {
       throw new Error('Network response was not ok')
@@ -230,8 +230,8 @@ const AssetListTable = () => {
     const link = document.createElement('a')
 
     link.href = url
-    
-    link.setAttribute('download', 'sample.xlsx') // download attribute
+
+    link.setAttribute('download', 'sample.csv') // download attribute
     document.body.appendChild(link)
     link.click()
 
