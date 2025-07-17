@@ -321,7 +321,7 @@ const MenuEditDrawer = ({ open, handleClose, fetchData, menuId }) => {
             menu_name: menu.menu_name || '',
             menu_order: String(menu.menu_order) || '',
             parent_menu: menu.parent_menu?._id || '',
-            route: menu.route || '',
+             route: menu.route || '',
             status: menu.status ? 'true' : 'false'
           })
           setExistingIcon(menu.icon || null)
@@ -367,7 +367,7 @@ const MenuEditDrawer = ({ open, handleClose, fetchData, menuId }) => {
       payload.append('menu_name', data.menu_name)
       payload.append('menu_order', Number(data.menu_order))
       payload.append('parent_menu', data.parent_menu || '')
-      payload.append('route', data.route)
+      // payload.append('route', data.route)
       payload.append('status', data.status === 'true')
       if (file) payload.append('icon', file)
 
@@ -462,7 +462,7 @@ const MenuEditDrawer = ({ open, handleClose, fetchData, menuId }) => {
               name='route'
               control={control}
               rules={{
-                required: 'Route is required',
+                // required: 'Route is required',
                 pattern: {
                   value: /^\/[a-zA-Z0-9/_-]*$/,
                   message: 'Route must start with / and contain only letters, numbers, -, _ or /'

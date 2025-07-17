@@ -647,28 +647,16 @@
 
 // export default VerticalMenu
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ------------------------------------------------------------Start Code-----------------------------------------------------------------------------
 
 'use client'
 
-import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+
+
+import { useParams } from 'next/navigation'
+
+
 import { useTheme } from '@mui/material/styles'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
@@ -704,12 +692,17 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         // Get and validate permissions from localStorage
         let menuPerms = []
+
         try {
           const raw = localStorage.getItem('menu_perm')
+
           if (raw && raw !== 'undefined') {
             menuPerms = JSON.parse(raw)
+
             // Ensure menuPerms is always an array
+
             if (!Array.isArray(menuPerms)) {
+
               console.warn('menu_perm is not an array, resetting to empty array')
               menuPerms = []
             }
@@ -729,31 +722,31 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           })
         }
 
+        const filterMenusByPermission = menus => {
+          return menus
+            .map(menu => {
+              // Check if this menu is directly permitted
+              const isMenuAllowed = menuPerms.includes(menu._id)
 
-        const filterMenusByPermission = (menus) => {
-  return menus
-    .map(menu => {
-      // Check if this menu is directly permitted
-      const isMenuAllowed = menuPerms.includes(menu._id);
+              // First filter the children (if any)
+              const filteredChildren = menu.permission ? filterMenusByPermission(menu.permission) : []
 
-      // First filter the children (if any)
-      const filteredChildren = menu.permission
-        ? filterMenusByPermission(menu.permission)
-        : [];
+              const shouldShow = isMenuAllowed || filteredChildren.length > 0
 
-
-      const shouldShow = isMenuAllowed || filteredChildren.length > 0;
-
-      return shouldShow ? {
-        ...menu,
-        permission: filteredChildren // Only keep permitted children
-      } : null;
-    })
-    .filter(Boolean); // Remove null entries
-}
+              return shouldShow
+                ? {
+                    ...menu,
+                    permission: filteredChildren // Only keep permitted children
+                  }
+                : null
+            })
+            .filter(Boolean) // Remove null entries
+        }
 
         const filteredMenus = filterMenusByPermission(allMenus)
+
         setMenuData(filteredMenus.length > 0 ? filteredMenus : allMenus)
+
         setLoading(false)
       } catch (error) {
         console.error('Error fetching menu data:', error)
@@ -764,27 +757,44 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
     fetchMenuData()
   }, [])
 
-  const renderMenuItems = (items) => {
+  const renderMenuItems = items => {
     return items.map(item => {
       if (item.permission?.length > 0) {
         return (
           <SubMenu
             key={item._id}
             label={item.menu_name}
-            icon={item.icon ? <img src={item.icon} alt='' style={{ width: 20, height: 20 }} /> : <i className='ri-folder-line' />}
+            icon={
+              item.icon ? (
+                <img src={item.icon} alt='' style={{ width: 20, height: 20 }} />
+              ) : (
+                <i className='ri-folder-line' />
+              )
+            }
           >
             {renderMenuItems(item.permission)}
           </SubMenu>
         )
       }
+
       return (
+
         <MenuItem
+
           key={item._id}
           href={item.route ? `/${locale}${item.route}` : '#'}
-          icon={item.icon ? <img src={item.icon} alt='' style={{ width: 20, height: 20 }} /> : <i className='ri-file-line' />}
+          icon={
+            item.icon ? (
+              <img src={item.icon} alt='' style={{ width: 20, height: 20 }} />
+            ) : (
+              <i className='ri-file-line' />
+            )
+          }
         >
           {item.menu_name}
+
         </MenuItem>
+
       )
     })
   }
@@ -792,7 +802,9 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   if (loading) {
     return (
       <ScrollWrapper>
-        <Menu><MenuItem>Loading menu...</MenuItem></Menu>
+        <Menu>
+          <MenuItem>Loading menu...</MenuItem>
+        </Menu>
       </ScrollWrapper>
     )
   }
@@ -823,15 +835,4 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
 export default VerticalMenu
 
-
 // ---------------------------------------------------------END CODE---------------------------------------------------------
-
-
-
-
-
-
-
-
-
-

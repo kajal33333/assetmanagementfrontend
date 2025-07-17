@@ -106,7 +106,7 @@ const AddAsset = () => {
         setStatuses(statusResponse.data.data || [])
 
         const brandResponse = await axiosInstance.get('brand/all')
-        
+
         setBrands(brandResponse.data.data || [])
 
         const conditionResponse = await axiosInstance.get('condition/all')
@@ -232,9 +232,12 @@ const AddAsset = () => {
           ...errors,
           asset_details: { ...errors.asset_details, file: 'File size must not exceed 5MB' }
         })
+
         return
       }
+      
       setFormData({ ...formData, file })
+
       setErrors({ ...errors, asset_details: { ...errors.asset_details, file: '' } }) // Clear file error
     }
   }
@@ -254,17 +257,21 @@ const AddAsset = () => {
     setLoading(true)
 
     const sectionErrors = validateSection('asset_details')
+
     setErrors({ ...errors, asset_details: sectionErrors })
 
     if (Object.values(sectionErrors).some(error => error)) {
       toast.error('Please fill in all required fields in Asset Details')
       setLoading(false)
+
       return
     }
 
     try {
       const formDataToSend = new FormData()
+
       formDataToSend.append('asset_name', formData.assetName)
+
       formDataToSend.append('category', formData.category)
       formDataToSend.append('location', formData.location)
       formDataToSend.append('status', formData.status)

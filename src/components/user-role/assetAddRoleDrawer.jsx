@@ -23,7 +23,7 @@ import axiosInstance from '@/utils/axiosinstance'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
-const RoleAddDrawer = ({ open, handleClose, setData }) => {
+const RoleAddDrawer = ({ open, handleClose, setData, refreshData }) => {
   const [loading, setLoading] = useState(false)
 
   const {
@@ -50,19 +50,7 @@ const RoleAddDrawer = ({ open, handleClose, setData }) => {
       const response = await axiosInstance.post(`/role`, payload)
 
       if (response.data?.status === 200) {
-        const newRole = {
-          id: response.data.data._id,
-          roleName: response.data.data.role_name,
-          status: response.data.data.status ? 'Active' : 'Inactive',
-          createdBy: response.data.data.created_by?.user_name || 'Unknown',
-          createdDate: response.data.data.created_date
-        }
-
-        setData(prevData => {
-          const newData = prevData ? [...prevData] : [];
-          newData.unshift(newRole);
-          return newData;
-        });
+        refreshData()
 
         toast.success(response.data.message)
         resetForm()

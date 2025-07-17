@@ -200,21 +200,51 @@ const AssetListTable = () => {
     }
   }
 
-  const handleDownloadSample = async () => {
-    try {
-      const sampleFileUrl = '/sample.xlsx'
-      const link = document.createElement('a')
-      link.href = sampleFileUrl
-      link.download = 'sample.xlsx'
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      toast.success('Sample file downloaded successfully.')
-    } catch (err) {
-      console.error('Error downloading sample file:', err)
-      toast.error('Error downloading sample file. Please try again.')
+  // const handleDownloadSample = async () => {
+  //   try {
+  //     const sampleFileUrl = '/sample.xlsx'
+  //     const link = document.createElement('a')
+  //     link.href = sampleFileUrl
+  //     link.download = 'sample.xlsx'
+  //     document.body.appendChild(link)
+  //     link.click()
+  //     document.body.removeChild(link)
+  //     toast.success('Sample file downloaded successfully.')
+  //   } catch (err) {
+  //     console.error('Error downloading sample file:', err)
+  //     toast.error('Error downloading sample file. Please try again.')
+  //   }
+  // }
+
+ const handleDownloadSample = async () => {
+  try {
+    const response = await fetch('/sample.xlsx')
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok')
     }
+
+    const blob = await response.blob()
+    const url = window.URL.createObjectURL(blob)
+
+    const link = document.createElement('a')
+
+    link.href = url
+    
+    link.setAttribute('download', 'sample.xlsx') // download attribute
+    document.body.appendChild(link)
+    link.click()
+
+    // Cleanup
+    link.remove()
+    window.URL.revokeObjectURL(url)
+  } catch (err) {
+    console.error('Error downloading sample file:', err)
+    toast?.error?.('Failed to download sample file.')
   }
+}
+
+
 
   const handleImportClick = () => {
     setOpenImportModal(true)

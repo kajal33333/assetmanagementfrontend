@@ -456,7 +456,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -499,7 +499,12 @@ const Login = ({ mode }) => {
   const [isLoading, setIsLoading] = useState(false)
 
   const router = useRouter()
-  const { lang: locale } = useParams()
+  // const { lang: locale } = useParams()
+ const params = useParams()
+const locale = params?.lang || 'en'
+
+
+
   const { settings } = useSettings()
 
   const {
@@ -623,7 +628,14 @@ const onSubmit = async data => {
               )}
             />
             <Typography className='text-end'>
-              <Link href={getLocalizedUrl('/forgot-password', locale)}>Forgot password?</Link>
+              {/* <Link href={getLocalizedUrl('/forgot-password', locale)}>Forgot password?</Link> */}
+              {locale && (
+  <Link href={getLocalizedUrl('/forgot-password', locale)}>
+    Forgot password?
+  </Link>
+)}
+
+
             </Typography>
             <Button variant='contained' type='submit' disabled={isLoading}>
               {isLoading ? 'Logging in...' : 'Log In'}

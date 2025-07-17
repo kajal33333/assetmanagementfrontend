@@ -104,7 +104,9 @@ const UserListTable = () => {
           email: item.email || 'N/A',
           mobile: item.mobile || 'N/A',
           is_admin: item.is_admin ? 'Yes' : 'No',
-          reported_to: item.reported_to || 'N/A',
+          reported_to: item.reported_to?.user_name || 'N/A',
+
+          // reported_to: item.reported_to || 'N/A',
           department: item.department?.department || 'N/A',
           status: item.status,
           createdBy: item.created_by?.user_name || 'Unknown',
@@ -320,9 +322,7 @@ const UserListTable = () => {
             <IconButton size='small' onClick={() => handleEditClick(params.data.id)} className='hover:bg-blue-50'>
               <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
             </IconButton>
-            <IconButton size='small' onClick={() => handlePermissionClick(params.data.id, params.data.role_id)} className='hover:bg-purple-50'>
-  <i className='ri-shield-user-line text-lg text-purple-500 hover:text-purple-600' />
-</IconButton>
+
 
             <IconButton size='small' onClick={() => handleViewClick(params.data.id)} className='hover:bg-yellow-50'>
               <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />

@@ -70,7 +70,9 @@ const UserViewDrawer = ({ open, handleClose, taxId }) => {
             setValue('user_name', user.user_name || '')
             setValue('email', user.email || '')
             setValue('mobile', user.mobile || '')
-            setValue('reported_to', user.reported_to || '')
+            // setValue('reported_to', user.reported_to || '')
+              setValue('reported_to', user.reported_to?._id || '')
+
             setValue('role', user.role?._id || '')
             setValue('department', user.department?._id || '')
             setValue('status', user.status ? 'Active' : 'Inactive')

@@ -36,6 +36,7 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
     reset,
     handleSubmit,
     setValue,
+
     formState: { errors }
   } = useForm({
     defaultValues: {
@@ -66,7 +67,9 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
             setValue('email', user.email || '')
             setValue('mobile', user.mobile || '')
             setValue('password', '') // Password not fetched for security
-            setValue('reported_to', user.reported_to || '')
+            // setValue('reported_to', user.reported_to || '')
+            setValue('reported_to', user.reported_to?._id || '')
+
             setValue('role', user.role?._id || '')
             setValue('department', user.department?._id || '')
             setValue('status', user.status ? 'Published' : 'Inactive')
@@ -130,7 +133,7 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
       email: data.email.trim(),
       mobile: data.mobile.trim(),
       password: data.password ? data.password.trim() : undefined,
-      reported_to: data.reported_to || null, 
+      reported_to: data.reported_to || null,
       role: data.role,
       department: data.department,
       status: data.status === 'Published'
@@ -237,6 +240,9 @@ const UserEditDrawer = ({ open, handleClose, setData, taxId, refreshData }) => {
                         </MenuItem>
                       ))}
                     </Select>
+
+                   
+
                     {errors.reported_to && <FormHelperText>{errors.reported_to.message}</FormHelperText>}
                   </FormControl>
                 )}

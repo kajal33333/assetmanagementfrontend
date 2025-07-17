@@ -97,7 +97,10 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
           id: responseData._id || categoryId,
           modelName: responseData.model_name || data.modelName,
           brandName: brandObj?.name || responseData.brand?.name || 'N/A',
-          status: responseData.status === true || responseData.status === 'true' ? 'true' : 'false',
+
+        //  status: responseData.status === true || responseData.status === 'true' ? 'true' : 'false',
+ status: responseData.status != null ? responseData.status : data.status === 'Active',
+
           createdBy: responseData.created_by?.user_name || 'Unknown',
           createdDate: responseData.created_date || new Date().toISOString()
         }
