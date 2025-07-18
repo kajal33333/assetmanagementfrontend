@@ -925,68 +925,49 @@ const EditAsset = () => {
 
                   {formData.warrantyStatus === 'under warranty' && (
                     <>
-                      <Grid item xs={12} sm={12} className='flex justify-between gap-2'>
-                        <Grid item xs={12} sm={4}>
-                          <AppReactDatepicker
-                            selected={formData.createdDate}
-                            showYearDropdown
-                            showMonthDropdown
-                            dateFormat='dd-MM-yyyy'
-                            onChange={date => setFormData({ ...formData, createdDate: date })}
-                            placeholderText='DD-MM-YYYY'
-                            customInput={
-                              <TextField
-                                fullWidth
-                                label='Created Date'
-                                placeholder='DD-MM-YYYY'
-                                required
-                                error={!!errors.warranty_info.createdDate}
-                                helperText={errors.warranty_info.createdDate}
-                              />
-                            }
-                          />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                          <AppReactDatepicker
-                            selected={formData.warrantyStartDate}
-                            showYearDropdown
-                            showMonthDropdown
-                            dateFormat='dd-MM-yyyy'
-                            onChange={date => setFormData({ ...formData, warrantyStartDate: date })}
-                            placeholderText='DD-MM-YYYY'
-                            customInput={
-                              <TextField
-                                fullWidth
-                                label='Warranty Start Date'
-                                placeholder='DD-MM-YYYY'
-                                required
-                                error={!!errors.warranty_info.warrantyStartDate}
-                                helperText={errors.warranty_info.warrantyStartDate}
-                              />
-                            }
-                          />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                          <AppReactDatepicker
-                            selected={formData.warrantyEndDate}
-                            showYearDropdown
-                            showMonthDropdown
-                            dateFormat='dd-MM-yyyy'
-                            onChange={date => setFormData({ ...formData, warrantyEndDate: date })}
-                            placeholderText='DD-MM-YYYY'
-                            customInput={
-                              <TextField
-                                fullWidth
-                                label='Warranty End Date'
-                                placeholder='DD-MM-YYYY'
-                                required
-                                error={!!errors.warranty_info.warrantyEndDate}
-                                helperText={errors.warranty_info.warrantyEndDate}
-                              />
-                            }
-                          />
-                        </Grid>
-                      </Grid>
+                      <div className="flex gap-x-4">
+  <Grid item xs={12} sm={4} className="ml-5">
+    <AppReactDatepicker
+      selected={formData.warrantyStartDate}
+      showYearDropdown
+      showMonthDropdown
+      dateFormat='dd-MM-yyyy'
+      onChange={date => setFormData({ ...formData, warrantyStartDate: date })}
+      placeholderText='DD-MM-YYYY'
+      customInput={
+        <TextField
+          fullWidth
+          label='Warranty Start Date'
+          placeholder='DD-MM-YYYY'
+          required
+          error={!!errors.warranty_info.warrantyStartDate}
+          helperText={errors.warranty_info.warrantyStartDate}
+        />
+      }
+    />
+  </Grid>
+
+  <Grid item xs={12} sm={4}>
+    <AppReactDatepicker
+      selected={formData.warrantyEndDate}
+      showYearDropdown
+      showMonthDropdown
+      dateFormat='dd-MM-yyyy'
+      onChange={date => setFormData({ ...formData, warrantyEndDate: date })}
+      placeholderText='DD-MM-YYYY'
+      customInput={
+        <TextField
+          fullWidth
+          label='Warranty End Date'
+          placeholder='DD-MM-YYYY'
+          required
+          error={!!errors.warranty_info.warrantyEndDate}
+          helperText={errors.warranty_info.warrantyEndDate}
+        />
+      }
+    />
+  </Grid>
+</div>
                     </>
                   )}
                 </Grid>

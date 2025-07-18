@@ -12,13 +12,14 @@
 //   CircularProgress,
 //   Pagination,
 //   MenuItem,
-//   IconButton,
 //   Typography
 // } from '@mui/material'
 // import { toast, ToastContainer } from 'react-toastify'
 // import 'react-toastify/dist/ReactToastify.css'
 // import axiosInstance from '@/utils/axiosinstance'
 // import AgGridWrapper from '../agGrid/AgGridWrapper'
+// import ExcelJS from 'exceljs'
+// import { saveAs } from 'file-saver'
 
 // const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
 //   const [value, setValue] = useState(initialValue)
@@ -120,46 +121,16 @@
 //   }, [])
 
 //   const columnDefs = useMemo(() => [
-//     {
-//       headerName: 'Asset Code',
-//       field: 'assetCode',
-//       width: 200,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
-//     {
-//       headerName: 'Asset Name',
-//       field: 'assetName',
-//       width: 250,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
-//     {
-//       headerName: 'Old Location',
-//       field: 'oldLocation',
-//       width: 250,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
-//     {
-//       headerName: 'New Location',
-//       field: 'newLocation',
-//       width: 250,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
-//     {
-//       headerName: 'Remarks',
-//       field: 'remarks',
-//       width: 250,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
+//     { headerName: 'Asset Code', field: 'assetCode', width: 200, cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
+//     { headerName: 'Asset Name', field: 'assetName', width: 250 , cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
+//     { headerName: 'Old Location', field: 'oldLocation', width: 250,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
+//     { headerName: 'New Location', field: 'newLocation', width: 250,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
+//     { headerName: 'Remarks', field: 'remarks', width: 250,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
 //     {
 //       headerName: 'Status',
 //       field: 'status',
-//       width: 250,
-//       filter: 'agTextColumnFilter',
+//       width: 200,
+//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' },
 //       cellRenderer: params => (
 //         <Chip
 //           label={params.data.status || 'Pending'}
@@ -167,50 +138,39 @@
 //           color={getStatusColor(params.data.status)}
 //           size='small'
 //         />
-//       ),
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+//       )
 //     },
-//     {
-//       headerName: 'Created by',
-//       field: 'createdBy',
-//       width: 140,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
-//     {
-//       headerName: 'Created Date',
-//       field: 'createdDate',
-//       width: 160,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
-//     {
-//       headerName: 'Created Time',
-//       field: 'createdTime',
-//       width: 140,
-//       filter: 'agTextColumnFilter',
-//       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-//     },
-//     // {
-//     //   headerName: 'Actions',
-//     //   field: 'actions',
-//     //   width: 210,
-//     //   sortable: false,
-//     //   filter: false,
-//     //   cellRenderer: params => (
-//     //     <div className='flex items-center gap-1 h-full'>
-//     //       <IconButton
-//     //         size='small'
-//     //         onClick={() => {
-//     //           router.push(`/asset-managements/view-transferapproval/${params.data.id}`)
-//     //         }}
-//     //       >
-//     //         <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-//     //       </IconButton>
-//     //     </div>
-//     //   )
-//     // }
+//     { headerName: 'Created By', field: 'createdBy', width: 150,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
+//     { headerName: 'Created Date', field: 'createdDate', width: 150,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
+//     { headerName: 'Created Time', field: 'createdTime', width: 150,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } }
 //   ], [])
+
+//   const handleExport = async () => {
+//     const workbook = new ExcelJS.Workbook()
+//     const worksheet = workbook.addWorksheet('Transfer Report')
+
+//     worksheet.columns = [
+//       { header: 'Asset Code', key: 'assetCode', width: 20 },
+//       { header: 'Asset Name', key: 'assetName', width: 25 },
+//       { header: 'Old Location', key: 'oldLocation', width: 25 },
+//       { header: 'New Location', key: 'newLocation', width: 25 },
+//       { header: 'Remarks', key: 'remarks', width: 25 },
+//       { header: 'Status', key: 'status', width: 15 },
+//       { header: 'Created By', key: 'createdBy', width: 20 },
+//       { header: 'Created Date', key: 'createdDate', width: 18 },
+//       { header: 'Created Time', key: 'createdTime', width: 18 }
+//     ]
+
+//     filteredData.forEach(row => {
+//       worksheet.addRow(row)
+//     })
+
+//     const buffer = await workbook.xlsx.writeBuffer()
+//     const blob = new Blob([buffer], {
+//       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+//     })
+//     saveAs(blob, 'TransferReport.xlsx')
+//   }
 
 //   const handlePageChange = (event, newPage) => {
 //     setPagination(prev => ({ ...prev, currentPage: newPage }))
@@ -249,10 +209,14 @@
 //         <CardHeader title='Transfer Approval' />
 //         <Divider />
 //         <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
-//           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search Transfer Approval' />
-//           <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} >
-//                       Export
-//                     </Button>
+//           <DebouncedInput
+//             value={globalFilter}
+//             onChange={handleFilterChange}
+//             placeholder='Search Transfer Approval'
+//           />
+//           <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
+//             Export
+//           </Button>
 //         </div>
 //         <div className='px-6'>
 //           {filteredData.length === 0 ? (
@@ -306,10 +270,13 @@
 // }
 
 // export default TransferReportListTable
+
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+
 import { useRouter } from 'next/navigation'
+
 import {
   Card,
   CardHeader,
@@ -323,11 +290,18 @@ import {
   Typography
 } from '@mui/material'
 import { toast, ToastContainer } from 'react-toastify'
+
 import 'react-toastify/dist/ReactToastify.css'
-import axiosInstance from '@/utils/axiosinstance'
-import AgGridWrapper from '../agGrid/AgGridWrapper'
+
 import ExcelJS from 'exceljs'
+
 import { saveAs } from 'file-saver'
+
+import axiosInstance from '@/utils/axiosinstance'
+
+import AgGridWrapper from '../agGrid/AgGridWrapper'
+
+
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -335,6 +309,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   useEffect(() => setValue(initialValue), [initialValue])
   useEffect(() => {
     const timeout = setTimeout(() => onChange(value), debounce)
+
     return () => clearTimeout(timeout)
   }, [value, debounce, onChange])
 
@@ -343,32 +318,49 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const TransferReportListTable = () => {
   const router = useRouter()
-  const defaultPageSize = parseInt(localStorage.getItem('categoryPageSize')) || 10
+  const [defaultPageSize, setDefaultPageSize] = useState(10) // Default value before localStorage is accessed
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [loading, setLoading] = useState(false)
+
   const [pagination, setPagination] = useState({
     totalItems: 0,
     totalPages: 1,
     currentPage: 1,
-    pageSize: defaultPageSize
+    pageSize: 10 // Initial default value
   })
+
   const [gridRef, setGridRef] = useState(null)
+
+  // Safely access localStorage in the browser after component mounts
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedPageSize = localStorage.getItem('categoryPageSize')
+      const pageSize = storedPageSize ? parseInt(storedPageSize) : 10
+
+      setDefaultPageSize(pageSize)
+
+      setPagination(prev => ({ ...prev, pageSize }))
+    }
+  }, [])
 
   const getStatusColor = status => {
     const s = status?.toLowerCase()
+
     if (s.includes('pending')) return 'warning'
     if (s.includes('approved')) return 'success'
     if (s.includes('rejected')) return 'error'
     if (s.includes('done')) return 'success'
     if (s.includes('active')) return 'info'
+
     return 'default'
   }
 
   const fetchData = async (page = 1, pageSize = pagination.pageSize) => {
     try {
       setLoading(true)
+
       const response = await axiosInstance.get('transfer/all', {
         params: { page, pageSize }
       })
@@ -376,6 +368,7 @@ const TransferReportListTable = () => {
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
         const mappedData = response.data.data.slice(0, pageSize).map(item => {
           const created = new Date(item.created_date)
+
           return {
             id: item._id?.toString() || `temp-${Math.random()}`,
             assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
@@ -421,37 +414,81 @@ const TransferReportListTable = () => {
   }, [pagination.currentPage, pagination.pageSize])
 
   useEffect(() => {
-    const shouldReload = localStorage.getItem('reloadTransferList')
+    const shouldReload = typeof window !== 'undefined' && localStorage.getItem('reloadTransferList')
+
     if (shouldReload) {
       localStorage.removeItem('reloadTransferList')
       fetchData(pagination.currentPage, pagination.pageSize)
     }
   }, [])
 
-  const columnDefs = useMemo(() => [
-    { headerName: 'Asset Code', field: 'assetCode', width: 200, cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
-    { headerName: 'Asset Name', field: 'assetName', width: 250 , cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
-    { headerName: 'Old Location', field: 'oldLocation', width: 250,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
-    { headerName: 'New Location', field: 'newLocation', width: 250,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
-    { headerName: 'Remarks', field: 'remarks', width: 250,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 200,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' },
-      cellRenderer: params => (
-        <Chip
-          label={params.data.status || 'Pending'}
-          variant='tonal'
-          color={getStatusColor(params.data.status)}
-          size='small'
-        />
-      )
-    },
-    { headerName: 'Created By', field: 'createdBy', width: 150,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
-    { headerName: 'Created Date', field: 'createdDate', width: 150,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } },
-    { headerName: 'Created Time', field: 'createdTime', width: 150,cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' } }
-  ], [])
+  const columnDefs = useMemo(
+    () => [
+      {
+        headerName: 'Asset Code',
+        field: 'assetCode',
+        width: 200,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Asset Name',
+        field: 'assetName',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Old Location',
+        field: 'oldLocation',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'New Location',
+        field: 'newLocation',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Remarks',
+        field: 'remarks',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        width: 200,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' },
+        cellRenderer: params => (
+          <Chip
+            label={params.data.status || 'Pending'}
+            variant='tonal'
+            color={getStatusColor(params.data.status)}
+            size='small'
+          />
+        )
+      },
+      {
+        headerName: 'Created By',
+        field: 'createdBy',
+        width: 150,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Created Date',
+        field: 'createdDate',
+        width: 150,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Created Time',
+        field: 'createdTime',
+        width: 150,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      }
+    ],
+    []
+  )
 
   const handleExport = async () => {
     const workbook = new ExcelJS.Workbook()
@@ -474,9 +511,13 @@ const TransferReportListTable = () => {
     })
 
     const buffer = await workbook.xlsx.writeBuffer()
+
     const blob = new Blob([buffer], {
+
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
     })
+
     saveAs(blob, 'TransferReport.xlsx')
   }
 
@@ -486,6 +527,7 @@ const TransferReportListTable = () => {
 
   const handleFilterChange = value => {
     setGlobalFilter(value)
+
     if (value) {
       const filtered = data.filter(
         item =>
@@ -496,7 +538,9 @@ const TransferReportListTable = () => {
           item.createdDate?.toLowerCase().includes(value.toLowerCase()) ||
           item.createdTime?.toLowerCase().includes(value.toLowerCase())
       )
+
       setFilteredData(filtered)
+
     } else {
       setFilteredData(data)
     }
@@ -512,16 +556,12 @@ const TransferReportListTable = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <Card className='flex flex-col'>
         <CardHeader title='Transfer Approval' />
         <Divider />
         <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
-          <DebouncedInput
-            value={globalFilter}
-            onChange={handleFilterChange}
-            placeholder='Search Transfer Approval'
-          />
+          <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search Transfer Approval' />
           <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
             Export
           </Button>
@@ -549,7 +589,11 @@ const TransferReportListTable = () => {
               value={pagination.pageSize}
               onChange={e => {
                 const newSize = parseInt(e.target.value)
-                localStorage.setItem('categoryPageSize', newSize)
+
+                if (typeof window !== 'undefined') {
+                  localStorage.setItem('categoryPageSize', newSize)
+                }
+
                 setPagination(prev => ({
                   ...prev,
                   pageSize: newSize,
@@ -578,4 +622,3 @@ const TransferReportListTable = () => {
 }
 
 export default TransferReportListTable
-

@@ -126,7 +126,7 @@ const QrScan = ({ open, onClose }) => {
 
   return (
     <>
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover />
+      {/* <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} closeOnClick pauseOnHover /> */}
       <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
         <DialogTitle>
           Scan QR Code

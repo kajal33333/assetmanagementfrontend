@@ -356,9 +356,9 @@ const AssetSellForm = () => {
                             value={formData.location}
                             onChange={e => handleChange(idx, 'location', e.target.value)}
                           >
-                            <MenuItem value='' disabled>
-                                                      Select location
-                                                    </MenuItem>
+                           <MenuItem value="" disabled>
+  Select location
+</MenuItem>
                             {locationOptions.map(loc => (
                               <MenuItem key={loc.id} value={loc.id}>
                                 {loc.name}

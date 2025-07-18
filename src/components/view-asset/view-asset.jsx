@@ -221,7 +221,7 @@ const ViewAsset = () => {
 
   return (
     <>
-      <ToastContainer position='top-right' autoClose={3000} />
+      {/* <ToastContainer position='top-right' autoClose={3000} /> */}
       <Card>
         <TabContext value={value}>
           <TabList variant='scrollable' className='border-be mt-6' TabIndicatorProps={{ style: { display: 'none' } }}>

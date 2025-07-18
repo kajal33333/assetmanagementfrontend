@@ -673,7 +673,7 @@ const BrandListTable = () => {
       setDeleteLoading(false);
     }
   }, [selectedRow]);
- 
+
   const handleFilterChange = useCallback(
     value => {
       setGlobalFilter(value);
@@ -724,7 +724,7 @@ const BrandListTable = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <Card className="flex flex-col">
         <CardHeader title="Asset Brand" />
         <Divider />

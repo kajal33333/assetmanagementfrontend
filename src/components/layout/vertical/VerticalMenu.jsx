@@ -649,20 +649,15 @@
 
 // ------------------------------------------------------------Start Code-----------------------------------------------------------------------------
 
+
 'use client'
 
 import { useEffect, useState } from 'react'
-
-
 import { useParams } from 'next/navigation'
-
-
 import { useTheme } from '@mui/material/styles'
 import PerfectScrollbar from 'react-perfect-scrollbar'
-
 import { Menu, SubMenu, MenuItem } from '@menu/vertical-menu'
 import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
-
 import menuItemStyles from '@core/styles/vertical/menuItemStyles'
 import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
 import axiosInstance from '@/utils/axiosinstance'
@@ -692,17 +687,12 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 
         // Get and validate permissions from localStorage
         let menuPerms = []
-
         try {
-          const raw = localStorage.getItem('menu_perm')
 
+          const raw = localStorage.getItem('menu_perm')
           if (raw && raw !== 'undefined') {
             menuPerms = JSON.parse(raw)
-
-            // Ensure menuPerms is always an array
-
             if (!Array.isArray(menuPerms)) {
-
               console.warn('menu_perm is not an array, resetting to empty array')
               menuPerms = []
             }
@@ -725,27 +715,28 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
         const filterMenusByPermission = menus => {
           return menus
             .map(menu => {
-              // Check if this menu is directly permitted
               const isMenuAllowed = menuPerms.includes(menu._id)
-
-              // First filter the children (if any)
               const filteredChildren = menu.permission ? filterMenusByPermission(menu.permission) : []
-
               const shouldShow = isMenuAllowed || filteredChildren.length > 0
 
               return shouldShow
                 ? {
                     ...menu,
-                    permission: filteredChildren // Only keep permitted children
+                    permission: filteredChildren
                   }
                 : null
             })
-            .filter(Boolean) // Remove null entries
+            .filter(Boolean)
         }
 
         const filteredMenus = filterMenusByPermission(allMenus)
+        const menuDataToSet = filteredMenus.length > 0 ? filteredMenus : allMenus
 
-        setMenuData(filteredMenus.length > 0 ? filteredMenus : allMenus)
+        setMenuData(menuDataToSet)
+
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('menuData', JSON.stringify(menuDataToSet))
+        }
 
         setLoading(false)
       } catch (error) {
@@ -778,9 +769,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
       }
 
       return (
-
         <MenuItem
-
           key={item._id}
           href={item.route ? `/${locale}${item.route}` : '#'}
           icon={
@@ -792,9 +781,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
           }
         >
           {item.menu_name}
-
         </MenuItem>
-
       )
     })
   }
@@ -836,3 +823,5 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
 export default VerticalMenu
 
 // ---------------------------------------------------------END CODE---------------------------------------------------------
+
+

@@ -241,6 +241,13 @@ const UserDropdown = () => {
       Cookies.remove('token') // Replace with your actual cookie name
       Cookies.remove('user')  // Optional: if user info stored in cookie
 
+
+
+       // ✅ Remove sidebar + permission cache
+     localStorage.removeItem('menuData')
+    localStorage.removeItem('menu_perm')
+
+
       // ✅ Clear storage
       localStorage.clear()
       sessionStorage.clear()

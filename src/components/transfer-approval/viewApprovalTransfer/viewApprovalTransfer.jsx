@@ -114,7 +114,7 @@ const ViewApprovalTransfer = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <Card className='flex flex-col'>
         <CardHeader title='View Transfer Approval Details' />
         <div className='px-6 pt-4'>
