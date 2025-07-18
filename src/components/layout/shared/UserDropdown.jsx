@@ -237,23 +237,24 @@ const UserDropdown = () => {
 
   const handleUserLogout = async () => {
     try {
-      // ✅ Remove cookies
-      Cookies.remove('token') // Replace with your actual cookie name
-      Cookies.remove('user')  // Optional: if user info stored in cookie
+
+      Cookies.remove('token')
+      Cookies.remove('user')
 
 
 
-       // ✅ Remove sidebar + permission cache
+
      localStorage.removeItem('menuData')
     localStorage.removeItem('menu_perm')
 
 
-      // ✅ Clear storage
+
       localStorage.clear()
       sessionStorage.clear()
 
-      // ✅ Sign out and redirect to /en/login
+
       await signOut({ callbackUrl: '/en/login' })
+
     } catch (error) {
       console.error(error)
     }

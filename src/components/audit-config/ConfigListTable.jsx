@@ -189,7 +189,7 @@ const ConfigListTable = () => {
         width: 200,
         cellRenderer: params => (
           <span
-            onClick={() => router.push(`/assetAudit/audit-info/${params.data.id}`)}
+            onClick={() => router.push(`/${locale}/assetAudit/audit-info/${params.data.id}`)}
             style={{
               color: '#1976d2',
               cursor: 'pointer',
@@ -215,7 +215,7 @@ const ConfigListTable = () => {
         width: 200,
         cellRenderer: params => (
           <span
-            onClick={() => router.push(`/assetAudit/audit-asset/${params.data.id}`)}
+            onClick={() => router.push(`/${locale}/assetAudit/audit-asset/${params.data.id}`)}
             style={{
               color: '#1976d2',
               cursor: 'pointer',

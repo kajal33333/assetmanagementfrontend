@@ -1,16 +1,16 @@
-// 'use client'
+'use client'
 
-// import { createContext, useContext } from 'react'
+import { createContext, useContext } from 'react'
 
-// const PermissionContext = createContext()
+const PermissionContext = createContext()
 
-// export const PermissionProvider = ({ children }) => {
-//   // Add your permission-related state and logic here
-//   return (
-//     <PermissionContext.Provider value={{}}>
-//       {children}
-//     </PermissionContext.Provider>
-//   )
-// }
+export const PermissionProvider = ({ children }) => {
+  // Add your permission-related state and logic here
+  return (
+    <PermissionContext.Provider value={{}}>
+      {children}
+    </PermissionContext.Provider>
+  )
+}
 
-// export const usePermission = () => useContext(PermissionContext)
+export const usePermission = () => useContext(PermissionContext)
