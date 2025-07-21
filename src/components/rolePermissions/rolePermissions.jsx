@@ -161,11 +161,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import PermissionItem from './PermissionItem'
+
+// import PermissionItem from './PermissionItem'
+
 import axiosInstance from '@/utils/axiosinstance'
+
 import { toast } from 'react-toastify'
 import { useSearchParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
+
+import PermissionItems from './permissionItem'
 
 export default function RolePermissionPage() {
   const instance = axiosInstance()
@@ -331,7 +336,7 @@ export default function RolePermissionPage() {
           ) : (
             <div className='bg-gray-50 p-4 rounded-md'>
               {treeData.map(item => (
-                <PermissionItem key={item.menu_id} item={item} onPermissionChange={handlePermissionChange} />
+                <PermissionItems key={item.menu_id} item={item} onPermissionChange={handlePermissionChange} />
               ))}
             </div>
           )}

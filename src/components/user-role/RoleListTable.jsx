@@ -4,7 +4,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import {
   Card,
   CardHeader,
@@ -49,7 +49,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const RoleListTable = () => {
   const router = useRouter()
-
+const{lang:locale}= useParams()
   const getInitialPageSize = () => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('rolePageSize')
@@ -141,7 +141,7 @@ const RoleListTable = () => {
   }
 
   const handlePermissionClick = useCallback((roleId) => {
-    router.push(`/role-permissions?role=${roleId}`)
+    router.push(`/${locale}/role-permissions?role=${roleId}`)
   }, [router])
 
   const handleFilterChange = value => {

@@ -69,6 +69,7 @@ const ColumnVisibility = () => {
         sx={{ '& .MuiCardHeader-action': { m: 0 } }}
         action={
           <Button variant='contained' onClick={() => table.getAllLeafColumns()[1].toggleVisibility()}>
+            
             Toggle Email Column Visibility
           </Button>
         }

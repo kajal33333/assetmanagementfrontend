@@ -3,8 +3,8 @@ import axios from 'axios'
 import { deleteCookie, getCookie } from 'cookies-next'
 import { toast } from 'react-toastify'
 
-//const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://asset.cybermatrixsolutions.com/backend/api';
-const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://192.168.1.8:5000/api/'
+// const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://asset.cybermatrixsolutions.com/backend/api';
+const Baseurl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://192.168.1.4:5000/api/'
 
 const axiosInstance = axios.create({
   baseURL: Baseurl,

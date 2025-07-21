@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { FaChevronDown, FaChevronRight } from 'react-icons/fa'
 
 
-const PermissionItem = ({ item, onPermissionChange, parentChecked = true }) => {
+const PermissionItems = ({ item, onPermissionChange, parentChecked = true }) => {
   const [checked, setChecked] = useState(item.actions ?? false)
   const [isOpen, setIsOpen] = useState(false)
   const checkboxRef = useRef(null)
@@ -98,5 +98,5 @@ const PermissionItem = ({ item, onPermissionChange, parentChecked = true }) => {
   )
 }
 
-export default PermissionItem
+export default PermissionItems
 

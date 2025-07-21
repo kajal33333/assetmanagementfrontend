@@ -81,7 +81,7 @@ const TicketSummary = () => {
     const formData = new FormData()
     formData.append('status', status)
     formData.append('comment', comment)
-    if (file) formData.append('file', file) 
+    if (file) formData.append('file', file)
     try {
       const response = await axiosInstance.put(`/ticket/${ticketId}`, formData)
       if (response.data.status === 200) {
@@ -112,7 +112,7 @@ const TicketSummary = () => {
 
   return (
     <Card className='p-6 space-y-4'>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <Typography variant='h5'>Task Summary</Typography>
 
       <div className='grid grid-cols-2 gap-4'>

@@ -252,7 +252,9 @@ import Divider from '@mui/material/Divider'
 import { Controller, useForm } from 'react-hook-form'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { object, pipe, string, email, minLength, nonEmpty } from 'valibot'
-import { toast, ToastContainer } from 'react-toastify'
+// import { toast, ToastContainer } from 'react-toastify'
+import toast, { Toaster } from 'react-hot-toast'
+
 import 'react-toastify/dist/ReactToastify.css'
 
 // Component Imports
@@ -313,7 +315,7 @@ const Login = ({ mode }) => {
       if (response?.data?.status === 200) {
         const { token, user } = response.data.data || {}
 
-        // ✅ Store token in cookie
+
         setCookie('token', token, {
           path: '/',
           maxAge: 60 * 60 * 24,
@@ -347,7 +349,7 @@ const Login = ({ mode }) => {
           secure: true
         })
 
-        toast.success(response?.data?.message || 'Login successful!')
+       toast.success(response?.data?.message || 'Login successful!')
         router.push('/en/dashboards/crm')
       } else {
         toast.error(response?.data?.message || 'Login failed. Please try again.')
@@ -366,6 +368,7 @@ const Login = ({ mode }) => {
   return (
     <div className='flex bs-full justify-center'>
       {/* Left side with background image */}
+
       <div
         className={classNames(
           'flex bs-full items-center justify-center flex-1 min-bs-[100dvh] relative p-6 max-md:hidden bg-[url(/images/login.png)] bg-no-repeat bg-center bg-contain',
@@ -456,7 +459,7 @@ const Login = ({ mode }) => {
           </Button>
         </div>
       </div>
-      <ToastContainer position='top-right' autoClose={5000} />
+     <Toaster position="top-right" reverseOrder={false} />
     </div>
   )
 }

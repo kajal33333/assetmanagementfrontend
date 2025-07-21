@@ -424,7 +424,7 @@ const DiscardListTable = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <Card>
         <CardHeader title='Discarded Assets' />
         <Divider />
