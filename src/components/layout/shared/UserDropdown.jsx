@@ -214,6 +214,8 @@ const UserDropdown = () => {
   const [open, setOpen] = useState(false)
   const anchorRef = useRef(null)
 
+// const router = useRouter()
+
   const { data: session } = useSession()
   const { settings } = useSettings()
   const { lang: locale } = useParams()
@@ -253,7 +255,9 @@ const UserDropdown = () => {
       sessionStorage.clear()
 
 
-      await signOut({ callbackUrl: '/en/login' })
+      // await signOut({ callbackUrl: '/en/login' })
+      await signOut({ callbackUrl: `/${locale}/login` })
+
 
     } catch (error) {
       console.error(error)
