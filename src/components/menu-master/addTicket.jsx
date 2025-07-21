@@ -61,39 +61,86 @@ const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
     }
   }, [open, reset])
 
-  const onSubmit = async (data) => {
-    if (!data.status) {
-      toast.error('Please select status')
-      return
-    }
+//   const onSubmit = async (data) => {
+//     if (!data.status) {
+//       toast.error('Please select status')
+//       return
+//     }
 
-    setLoading(true)
-    try {
-      const payload = new FormData()
-      payload.append('menu_name', data.menu_name)
-      payload.append('menu_order', Number(data.menu_order))
-      payload.append('parent_menu', data.parent_menu || '')
-      payload.append('route', data.route)
-      payload.append('status', data.status === 'Published')
-      // payload.append('icon', file)
+//     setLoading(true)
+//     try {
+//       const payload = new FormData()
+//       payload.append('menu_name', data.menu_name)
+//       payload.append('menu_order', Number(data.menu_order))
+//       payload.append('parent_menu', data.parent_menu || '')
+//       payload.append('route', data.route)
+//       payload.append('status', data.status === 'Published')
+//       // payload.append('icon', file)
 
-      const response = await axiosInstance.post('/menu', payload, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      })
+// for (const [key, value] of payload.entries()) {
+//   if (value === null || value === '') {
+//     payload.set(key, '') // Ensure it gets sent as an empty string
+//   }
+// }
 
-      if (response.data?.status === 200) {
-        toast.success('Menu added successfully')
-        fetchData()
-        handleClose()
-      } else {
-        toast.error(response.data.message || 'Failed to add menu')
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Error adding menu')
-    } finally {
-      setLoading(false)
-    }
+
+//       const response = await axiosInstance.post('/menu', payload, {
+//         headers: { 'Content-Type': 'multipart/form-data' }
+//       })
+
+//       if (response.data?.status === 200) {
+//         toast.success('Menu added successfully')
+//         fetchData()
+//         handleClose()
+//       } else {
+//         toast.error(response.data.message || 'Failed to add menu')
+//       }
+//     } catch (error) {
+//       toast.error(error.response?.data?.message || 'Error adding menu')
+//     } finally {
+//       setLoading(false)
+//     }
+//   }
+const onSubmit = async (data) => {
+  if (!data.status) {
+    toast.error('Please select status')
+    return
   }
+
+  setLoading(true)
+  try {
+    const payload = new FormData()
+    payload.append('menu_name', data.menu_name)
+    payload.append('menu_order', Number(data.menu_order))
+    payload.append('status', data.status === 'Published')
+
+    // ✅ Only append if filled
+    if (data.route && data.route.trim() !== '') {
+      payload.append('route', data.route.trim())
+    }
+
+    if (data.parent_menu && data.parent_menu.trim() !== '') {
+      payload.append('parent_menu', data.parent_menu.trim())
+    }
+
+    const response = await axiosInstance.post('/menu', payload, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    })
+
+    if (response.data?.status === 200) {
+      toast.success('Menu added successfully')
+      fetchData()
+      handleClose()
+    } else {
+      toast.error(response.data.message || 'Failed to add menu')
+    }
+  } catch (error) {
+    toast.error(error.response?.data?.message || 'Error adding menu')
+  } finally {
+    setLoading(false)
+  }
+}
+
 
   return (
     <Drawer anchor='right' open={open} onClose={handleClose}>
@@ -164,11 +211,11 @@ const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
           />
 
           {/* ✅ Route Field (Added before status) */}
-          <Controller
+          {/* <Controller
             name='route'
             control={control}
             rules={{
-              required: 'Route is required',
+               required: 'Route is required',
               pattern: {
                 value: /^\/[a-zA-Z0-9/_-]*$/,
                 message: 'Route must start with / and contain only letters, numbers, -, _ or /'
@@ -184,7 +231,29 @@ const MenuAddDrawer = ({ open, handleClose, fetchData }) => {
                 helperText={errors.route?.message}
               />
             )}
-          />
+          /> */}
+          <Controller
+  name='route'
+  control={control}
+  rules={{
+    validate: value => {
+      if (!value) return true // optional, so allow empty
+      const pattern = /^\/[a-zA-Z0-9/_-]*$/
+      return pattern.test(value) || 'Route must start with / and contain only letters, numbers, -, _ or /'
+    }
+  }}
+  render={({ field }) => (
+    <TextField
+      {...field}
+      fullWidth
+      label='Route (optional)'
+      placeholder='/dashboard'
+      error={Boolean(errors.route)}
+      helperText={errors.route?.message}
+    />
+  )}
+/>
+
 
           {/* Status */}
           <FormControl fullWidth error={Boolean(errors.status)}>

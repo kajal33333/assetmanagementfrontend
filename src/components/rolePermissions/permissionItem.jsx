@@ -85,7 +85,7 @@ const PermissionItems = ({ item, onPermissionChange, parentChecked = true }) => 
       {hasChildren && isOpen && (
         <div className='ml-6 pl-3 border-l border-gray-200'>
           {item.children.map(child => (
-            <PermissionItem
+            <PermissionItems
               key={child.menu_id}
               item={child}
               onPermissionChange={onPermissionChange}

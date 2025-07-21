@@ -22,7 +22,7 @@ import { modifyGenerateMenuFile } from './modifyGenerateMenuFile'
 import { updateAuthGuard, updateGuestOnlyRoutes } from './updateHocs'
 
 const exec = promisify(execCallback)
-
+ 
 async function main() {
   await updatePackages()
   consola.start('Moving files from src/app/[lang] to src/app...')

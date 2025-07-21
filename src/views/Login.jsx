@@ -281,8 +281,8 @@ const Login = ({ mode }) => {
   const [isLoading, setIsLoading] = useState(false)
 
   const router = useRouter()
-  const params = useParams()
-  const locale = params?.lang || 'en'
+
+  const {lang: locale} = useParams()
   const { settings } = useSettings()
 
   const {
@@ -352,7 +352,11 @@ const Login = ({ mode }) => {
         })
 
        toast.success(response?.data?.message || 'Login successful!')
-        router.push('/en/dashboards/crm')
+
+      //  router.push(`/${locale}/dashboards/crm`)
+      router.push(getLocalizedUrl('/dashboards/crm', locale))
+
+
       } else {
         toast.error(response?.data?.message || 'Login failed. Please try again.')
       }
