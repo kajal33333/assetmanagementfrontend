@@ -329,7 +329,9 @@ const Login = ({ mode }) => {
           name: user?.user_name || '',
           email: user?.email || '',
           role: user?.role || null,
-          isAdmin: user?.is_admin || false
+          // isAdmin: user?.is_admin || false
+          isAdmin: user?.isAdmin || false
+
         }
 
         setCookie('userData', JSON.stringify(userData), {
@@ -443,7 +445,7 @@ const Login = ({ mode }) => {
               {isLoading ? 'Logging in...' : 'Log In'}
             </Button>
           </form>
-          <Divider>or</Divider>
+          {/* <Divider>or</Divider>
           <Button
             onClick={() => signIn('google')}
             startIcon={
@@ -456,7 +458,7 @@ const Login = ({ mode }) => {
             }
           >
             Sign in with Google
-          </Button>
+          </Button> */}
         </div>
       </div>
      <Toaster position="top-right" reverseOrder={false} />
