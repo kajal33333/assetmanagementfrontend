@@ -22,6 +22,7 @@ import 'react-toastify/dist/ReactToastify.css'
 import axiosInstance from '@/utils/axiosinstance'
 import { getCookie, setCookie } from 'cookies-next';
 import AgGridWrapper from '../agGrid/AgGridWrapper'
+import { useParams } from 'next/navigation'
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -37,6 +38,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const TransferApprovalListTable = () => {
   const router = useRouter()
+  const { lang: locale } = useParams()
  const defaultPageSize = parseInt(getCookie('categoryPageSize')) || 10
 
   const [data, setData] = useState([])
@@ -69,20 +71,25 @@ const TransferApprovalListTable = () => {
       })
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
-        const mappedData = response.data.data.slice(0, pageSize).map(item => {
-          const created = new Date(item.created_date)
-          return {
-            id: item._id?.toString() || `temp-${Math.random()}`,
-            assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
-            assetName: item.asset?.map(asset => asset.asset_name).join(', ') || 'None',
-            oldLocation: item.asset?.map(asset => asset.location?.location).join(', ') || 'None',
-            newLocation: item.new_location?.location || 'None',
-            remarks: item.remark || item.transfer_remark || 'None',
-            status: item.transfer_status?.status?.toLowerCase() || 'pending',
-            createdDate: created.toLocaleDateString(),
-            createdTime: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          }
-        })
+       const mappedData = response.data.data.slice(0, pageSize).map(item => {
+  const created = new Date(item.created_date)
+  const approved = item.approved_date ? new Date(item.approved_date) : null
+
+  return {
+    id: item._id?.toString() || `temp-${Math.random()}`,
+    assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
+    assetName: item.asset?.map(asset => asset.asset_name).join(', ') || 'None',
+    oldLocation: item.asset?.map(asset => asset.location?.location).join(', ') || 'None',
+    newLocation: item.new_location?.location || 'None',
+    remarks: item.remark || item.transfer_remark || 'None',
+    status: item.transfer_status?.status?.toLowerCase() || 'pending',
+    createdDate: created.toLocaleDateString(),
+    createdTime: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    approvedBy: item.approved_by?.user_name || '—',
+    approvedDate: approved ? approved.toLocaleDateString() : '—'
+  }
+})
+
 
         setData(mappedData)
         setFilteredData(mappedData)
@@ -152,7 +159,7 @@ const TransferApprovalListTable = () => {
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
     {
-      headerName: 'Remarks',
+      headerName: ' Transfer Remarks',
       field: 'remarks',
       width: 250,
       filter: 'agTextColumnFilter',
@@ -173,7 +180,32 @@ const TransferApprovalListTable = () => {
       ),
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    {
+   {
+  headerName: 'Approved / Rejected By',
+  field: 'approvedBy',
+  width: 200,
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
+},
+
+     {
+  headerName: 'Updated Date',
+  field: 'approvedDate',
+  width: 160,
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
+},
+{
       headerName: 'Created Date',
       field: 'createdDate',
       width: 160,
@@ -187,6 +219,7 @@ const TransferApprovalListTable = () => {
       filter: 'agTextColumnFilter',
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
+
     {
       headerName: 'Actions',
       field: 'actions',
@@ -198,7 +231,7 @@ const TransferApprovalListTable = () => {
           <IconButton
             size='small'
             onClick={() => {
-              router.push(`/asset-managements/view-transferapproval/${params.data.id}`)
+              router.push(`/${locale}/asset-managements/view-transferapproval/${params.data.id}`)
             }}
           >
             <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
@@ -270,7 +303,7 @@ const TransferApprovalListTable = () => {
               value={pagination.pageSize}
              onChange={e => {
   const newSize = parseInt(e.target.value)
-  
+
   setCookie('categoryPageSize', newSize)
   setPagination(prev => ({
     ...prev,

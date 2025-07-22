@@ -256,7 +256,9 @@ const baseStyle = {
       const formPayload = new FormData()
       formPayload.append('new_location', formData.newLocation)
       formPayload.append('transfer_status', formData.transferStatus)
-      formPayload.append('approval_remark', formData.remarks)
+
+      formPayload.append('transfer_remark', formData.remarks)
+      
       if (formData.file) formPayload.append('file', formData.file)
       assetIds.forEach(id => formPayload.append('asset[]', id))
 
