@@ -25,6 +25,7 @@ import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
+import { getCookie, setCookie } from 'cookies-next'
 import axiosInstance from '@/utils/axiosinstance'
 import ExcelJS from 'exceljs'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
@@ -68,7 +69,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AuditReportTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('vendorPageSize')) || 10
+  const defaultPageSize = parseInt(getCookie('vendorPageSize')) || 10
   const { lang: locale } = useParams()
   const router = useRouter()
 
@@ -111,6 +112,7 @@ const AuditReportTable = () => {
             departmentName: item.dept?.department || 'N/A',
             status: item?.status,
             totalAsset: item.total_asset || 0,
+             totalAudit: item.total_audit || 0,
             condition: item.condition?.condition || 'N/A',
             location: item.location?.location || 'N/A',
             assignedTo: item.assigned_to?.map(user => user.user_name).join(', ') || 'N/A',
@@ -262,7 +264,27 @@ const AuditReportTable = () => {
         width: 200,
         cellRenderer: params => (
           <span
-            onClick={() => router.push(`/assetAudit/audit-info/${params.data.id}`)}
+            onClick={() => router.push(`/${locale}/assetAudit/audit-info/${params.data.id}`)}
+            style={{
+              color: '#1976d2',
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              display: 'inline-block',
+              width: '100%'
+            }}
+          >
+            {params.value}
+          </span>
+        ),
+        cellStyle: baseStyle
+      },
+       {
+        headerName: 'Audiited Asset',
+        field: 'totalAudit',
+        width: 200,
+        cellRenderer: params => (
+          <span
+            onClick={() => router.push(`/${locale}/assetAudit/audiited-asset/${params.data.id}`)}
             style={{
               color: '#1976d2',
               cursor: 'pointer',
@@ -345,13 +367,14 @@ const AuditReportTable = () => {
 
   const handlePageSizeChange = useCallback(
     newSize => {
-      localStorage.setItem('vendorPageSize', newSize)
-      setPagination(prev => ({
-        ...prev,
-        pageSize: newSize,
-        currentPage: 1,
-        totalPages: Math.ceil(prev.totalItems / newSize)
-      }))
+    setCookie('vendorPageSize', newSize)
+setPagination(prev => ({
+  ...prev,
+  pageSize: newSize,
+  currentPage: 1,
+  totalPages: Math.ceil(prev.totalItems / newSize)
+}))
+
       fetchData(1, newSize)
     },
     [fetchData]

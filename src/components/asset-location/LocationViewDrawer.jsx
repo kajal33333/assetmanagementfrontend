@@ -19,6 +19,7 @@ import PerfectScrollbar from 'react-perfect-scrollbar'
 import { toast } from 'react-toastify'
 import axiosInstance from '@/utils/axiosinstance'
 import dayjs from 'dayjs'
+import { Button } from '@mui/material'
 
 // Vars
 const initialData = {
@@ -31,7 +32,9 @@ const initialData = {
   location_lng: ''
 }
 
-const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => {
+const LocationViewDrawer = ({ open,
+
+  handleClose, customerData, categoryId }) => {
   const [formData, setFormData] = useState(initialData)
   const [parentLocations, setParentLocations] = useState([])
 
@@ -153,6 +156,11 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
             <TextField disabled id='created-by' label='Created By' value={formData.createdBy} fullWidth />
             <TextField disabled id='location-lat' label='Latitude' value={formData.location_lat} fullWidth />
             <TextField disabled id='location-lng' label='Longitude' value={formData.location_lng} fullWidth />
+             <div className='flex justify-end'>
+                          <Button variant='contained' onClick={handleClose}>
+                            Close
+                          </Button>
+                        </div>
           </div>
         </div>
       </PerfectScrollbar>

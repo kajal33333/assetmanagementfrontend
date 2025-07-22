@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
@@ -108,6 +107,7 @@ const AssetListTable = () => {
           model: asset.model?.model_name || 'N/A',
           modelId: asset.model?._id || null,
           image: asset.file_attached ? `${asset.file_attached}` : null,
+          Createdby: asset.created_by?.name || 'N/A',
           CreatedDate: new Date(asset.created_date).toLocaleDateString()
         }))
 
@@ -370,6 +370,15 @@ const AssetListTable = () => {
         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
       {
+        headerName: 'Created by',
+        field: 'Createdby',
+        valueGetter: params => params.data.Createdby || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000'
+        }
+      },
+
+      {
         headerName: 'Actions',
         field: 'actions',
         sortable: false,
@@ -435,7 +444,8 @@ const AssetListTable = () => {
         { header: 'Status', key: 'status', width: 15 },
         { header: 'Brand', key: 'brand', width: 20 },
         { header: 'Model', key: 'model', width: 20 },
-        { header: 'Created Date', key: 'CreatedDate', width: 15 }
+        { header: 'Created Date', key: 'CreatedDate', width: 15 },
+        { header: 'Created by', key: 'Createdby', width: 15 }
       ]
 
       // Add data rows
@@ -619,11 +629,7 @@ const AssetListTable = () => {
               >
                 Import
               </Button>
-              <Button
-                variant='outlined'
-                startIcon={<i className='ri-upload-2-line' />}
-                onClick={handleExport}
-              >
+              <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
                 Export
               </Button>
               <Button
@@ -800,4 +806,3 @@ const AssetListTable = () => {
 }
 
 export default AssetListTable
-

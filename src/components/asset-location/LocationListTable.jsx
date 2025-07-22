@@ -33,6 +33,8 @@ import AgGridWrapper from '../agGrid/AgGridWrapper'
 import axiosInstance from '@/utils/axiosinstance'
 import PaginationComponent from '../pagination/pagination'
 
+import { getCookie, setCookie } from 'cookies-next';
+
 ModuleRegistry.registerModules([AllCommunityModule])
 
 const productStatusObj = {
@@ -65,7 +67,7 @@ const NoRowsOverlay = () => (
 )
 
 const LocationListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('locationPageSize')) || 10
+  const defaultPageSize = parseInt(getCookie('locationPageSize')) || 10
 
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -162,14 +164,16 @@ const LocationListTable = () => {
     setPagination(prev => ({ ...prev, currentPage: newPage }))
   }, [])
 
-  const handlePageSizeChange = useCallback(newSize => {
-    setPagination(prev => ({
-      ...prev,
-      pageSize: newSize,
-      currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize)
-    }))
-  }, [])
+ const handlePageSizeChange = useCallback(newSize => {
+  setCookie('locationPageSize', newSize)
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}, [])
+
 
   const handleFilterChange = useCallback(
     value => {

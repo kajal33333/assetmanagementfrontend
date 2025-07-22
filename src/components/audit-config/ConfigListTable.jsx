@@ -20,6 +20,7 @@ import {
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
+import { getCookie, setCookie } from 'cookies-next'
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
@@ -75,7 +76,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const ConfigListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('vendorPageSize')) || 10
+ const defaultPageSize = parseInt(getCookie('vendorPageSize')) || 10
   const { lang: locale } = useParams()
   const router = useRouter()
 
@@ -203,12 +204,7 @@ const ConfigListTable = () => {
         ),
         cellStyle: baseStyle
       },
-      // {
-      //   headerName: 'Audiited Asset',
-      //   field: 'auditAsset',
-      //   width: 200,
-      //   cellStyle: baseStyle
-      // },
+
       {
         headerName: 'Audiited Asset',
         field: 'totalAudit',
@@ -377,7 +373,8 @@ const ConfigListTable = () => {
 
   const handlePageSizeChange = useCallback(
     newSize => {
-      localStorage.setItem('vendorPageSize', newSize)
+    setCookie('vendorPageSize', newSize)
+
       setPagination(prev => ({
         ...prev,
         pageSize: newSize,
