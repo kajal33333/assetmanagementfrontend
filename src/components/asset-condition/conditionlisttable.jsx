@@ -21,6 +21,8 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
+import { getCookie, setCookie } from 'cookies-next';
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -77,7 +79,8 @@ const NoRowsOverlay = () => (
 );
 
 const ConditionListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('conditionPageSize')) || 10;
+  const defaultPageSize = parseInt(getCookie('conditionPageSize') || '10');
+
   const { lang: locale } = useParams();
 
   const [data, setData] = useState([]);
@@ -351,13 +354,16 @@ const ConditionListTable = () => {
   }, []);
 
   const handlePageSizeChange = useCallback(newSize => {
-    setPagination(prev => ({
-      ...prev,
-      pageSize: newSize,
-      currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize),
-    }));
-  }, []);
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize),
+  }));
+
+  setCookie('conditionPageSize', newSize);
+}, []);
+
 
   if (loading) {
     return (

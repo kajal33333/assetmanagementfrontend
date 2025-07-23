@@ -22,6 +22,8 @@ import classnames from 'classnames'
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-material.css'
+import { getCookie, setCookie } from 'cookies-next'
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
@@ -56,7 +58,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const DiscardListTable = () => {
 
-  const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+  const defaultPageSize = parseInt(getCookie('assetPageSize')) || 10
+
 
   const [rowData, setRowData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -573,28 +576,27 @@ const DiscardListTable = () => {
             <div className='flex items-center gap-2'>
               <span className='text-sm font-medium'>Rows per page:</span>
               <TextField
-                select
-                size='small'
-                value={pagination.pageSize}
-                onChange={e => {
-                  const newSize = parseInt(e.target.value)
-                  if (typeof window !== 'undefined') {
-                    localStorage.setItem('assetPageSize', newSize)
-                  }
-                  setPagination(prev => ({
-                    ...prev,
-                    pageSize: newSize,
-                    currentPage: 1,
-                    totalPages: Math.ceil(prev.totalItems / newSize)
-                  }))
-                }}
-              >
-                {[10, 15, 20].map(size => (
-                  <MenuItem key={size} value={size}>
-                    {size}
-                  </MenuItem>
-                ))}
-              </TextField>
+  select
+  size='small'
+  value={pagination.pageSize}
+  onChange={e => {
+    const newSize = parseInt(e.target.value)
+    setCookie('assetPageSize', newSize)
+    setPagination(prev => ({
+      ...prev,
+      pageSize: newSize,
+      currentPage: 1,
+      totalPages: Math.ceil(prev.totalItems / newSize)
+    }))
+  }}
+>
+  {[10, 15, 20].map(size => (
+    <MenuItem key={size} value={size}>
+      {size}
+    </MenuItem>
+  ))}
+</TextField>
+
             </div>
             <Pagination
               color='primary'

@@ -22,6 +22,8 @@ import classnames from 'classnames'
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-material.css'
+
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Box, Trash2 } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
@@ -53,7 +55,11 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AssetReportTable = () => {
-  const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+  const defaultPageSize =
+  typeof window !== 'undefined'
+    ? parseInt(getCookie('assetPageSize')) || 10
+    : 10
+
 
   const [rowData, setRowData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -566,7 +572,7 @@ const AssetReportTable = () => {
           </Alert>
         )}
         <div className='flex flex-col'>
-          
+
           <AssetStatusFilter
             setData={setFilteredData}
             productData={rowData}
@@ -610,18 +616,18 @@ const AssetReportTable = () => {
                 select
                 size='small'
                 value={pagination.pageSize}
-                onChange={e => {
-                  const newSize = parseInt(e.target.value)
-                  if (typeof window !== 'undefined') {
-                    localStorage.setItem('assetPageSize', newSize)
-                  }
-                  setPagination(prev => ({
-                    ...prev,
-                    pageSize: newSize,
-                    currentPage: 1,
-                    totalPages: Math.ceil(prev.totalItems / newSize)
-                  }))
-                }}
+               onChange={e => {
+  const newSize = parseInt(e.target.value)
+  setCookie('assetPageSize', newSize)
+
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}}
+
               >
                 {[10, 15, 20].map(size => (
                   <MenuItem key={size} value={size}>

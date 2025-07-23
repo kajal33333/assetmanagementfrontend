@@ -29,6 +29,7 @@ import AssetFilter from './AssetFilter'
 import tableStyles from '@core/styles/table.module.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import { toast } from 'react-toastify'
+import { getCookie, setCookie } from 'cookies-next'
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -51,7 +52,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AssetListTable = () => {
-  const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+ const defaultPageSize =
+  typeof window !== 'undefined'
+    ? parseInt(getCookie('assetPageSize')) || 10
+    : 10
 
   const [rowData, setRowData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -579,18 +583,16 @@ const AssetListTable = () => {
                 select
                 size='small'
                 value={pagination.pageSize}
-                onChange={e => {
-                  const newSize = parseInt(e.target.value)
-                  if (typeof window !== 'undefined') {
-                    localStorage.setItem('assetPageSize', newSize)
-                  }
-                  setPagination(prev => ({
-                    ...prev,
-                    pageSize: newSize,
-                    currentPage: 1,
-                    totalPages: Math.ceil(prev.totalItems / newSize)
-                  }))
-                }}
+               onChange={e => {
+  const newSize = parseInt(e.target.value)
+  setCookie('assetPageSize', newSize)
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}}
               >
                 {[10, 15, 20].map(size => (
                   <MenuItem key={size} value={size}>

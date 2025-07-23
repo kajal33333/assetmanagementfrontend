@@ -123,12 +123,13 @@ const TransferRecieve = () => {
   }, [pagination.currentPage, pagination.pageSize])
 
   useEffect(() => {
-    const shouldReload = localStorage.getItem('reloadTransferList')
-    if (shouldReload) {
-      localStorage.removeItem('reloadTransferList')
-      fetchData(pagination.currentPage, pagination.pageSize)
-    }
-  }, [])
+  const shouldReload = getCookie('reloadTransferList')
+  if (shouldReload) {
+    setCookie('reloadTransferList', '', { maxAge: -1 }) // delete cookie
+    fetchData(pagination.currentPage, pagination.pageSize)
+  }
+}, [])
+
 
   const columnDefs = useMemo(
     () => [

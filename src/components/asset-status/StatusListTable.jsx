@@ -1,3 +1,5 @@
+
+
 'use client'
 
 import { useEffect, useMemo, useState, useCallback } from 'react'
@@ -6,7 +8,6 @@ import {
   Card,
   CardHeader,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -20,10 +21,13 @@ import {
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
+
+import { getCookie, setCookie } from 'cookies-next'
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
 import StatusViewDrawer from './StatusViewDrawer'
@@ -52,23 +56,10 @@ const formatDateToDDMMYYYY = dateString => {
   if (!dateString) return 'N/A'
   const date = new Date(dateString)
   if (isNaN(date.getTime())) return 'Invalid Date'
-
-  const day = String(date.getDate()).padStart(2, '0')
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const year = date.getFullYear()
-  return `${day}-${month}-${year}`
+  return `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
 }
 
 const StatusListTable = () => {
-  const [defaultPageSize, setDefaultPageSize] = useState(10)
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem('statusPageSize')) || 10
-      setDefaultPageSize(storedPageSize)
-    }
-  }, [])
-
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -81,16 +72,15 @@ const StatusListTable = () => {
   const [selectedRow, setSelectedRow] = useState(null)
   const searchParams = useSearchParams()
   const { lang: locale } = useParams()
+
+  const initialPageSize = parseInt(getCookie('statusPageSize') || '10')
+
   const [pagination, setPagination] = useState({
     totalItems: 0,
     totalPages: 1,
     currentPage: 1,
-    pageSize: defaultPageSize
+    pageSize: initialPageSize
   })
-
-  useEffect(() => {
-    setPagination(prev => ({ ...prev, pageSize: defaultPageSize }))
-  }, [defaultPageSize])
 
   const fetchData = useCallback(
     async (page = 1, pageSize = pagination.pageSize) => {
@@ -147,21 +137,21 @@ const StatusListTable = () => {
         field: 'categoryName',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000' }
       },
       {
         headerName: 'Created By',
         field: 'createdBy',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000' }
       },
       {
         headerName: 'Created Date',
         field: 'formattedCreatedDate',
         width: 310,
         filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000' }
       },
       {
         headerName: 'Actions',
@@ -172,28 +162,13 @@ const StatusListTable = () => {
         suppressMenu: true,
         cellRenderer: params => (
           <div className='flex items-center gap-1 h-full'>
-            <IconButton
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryEditOpen(true)
-              }}
-            >
+            <IconButton onClick={() => { setSelectedRow(params.data); setCategoryEditOpen(true) }}>
               <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
             </IconButton>
-            <IconButton
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryViewOpen(true)
-              }}
-            >
+            <IconButton onClick={() => { setSelectedRow(params.data); setCategoryViewOpen(true) }}>
               <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
             </IconButton>
-            <IconButton
-              onClick={() => {
-                setSelectedRow(params.data)
-                setOpenConfirm(true)
-              }}
-            >
+            <IconButton onClick={() => { setSelectedRow(params.data); setOpenConfirm(true) }}>
               <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
             </IconButton>
           </div>
@@ -206,11 +181,9 @@ const StatusListTable = () => {
 
   const handleDeleteConfirm = useCallback(async () => {
     if (!selectedRow) return
-
     try {
       setDeleteLoading(true)
       const response = await axiosInstance.delete(`status/${selectedRow.id}`)
-
       if (response.data?.status === 200) {
         setData(prev => prev.filter(item => item.id !== selectedRow.id))
         setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
@@ -268,9 +241,7 @@ const StatusListTable = () => {
   }, [])
 
   const handlePageSizeChange = useCallback(newSize => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('statusPageSize', newSize)
-    }
+    setCookie('statusPageSize', newSize)
     setPagination(prev => ({
       ...prev,
       pageSize: newSize,
@@ -289,7 +260,6 @@ const StatusListTable = () => {
 
   return (
     <>
-      {/* <ToastContainer position='top-right' autoClose={3000} hideProgressBar={false} /> */}
       <Card>
         <div className='flex flex-col'>
           <CardHeader title='Asset Status' />
@@ -300,15 +270,7 @@ const StatusListTable = () => {
           <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
             <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search status' />
             <div className='flex gap-4'>
-              {/* <Button variant='outlined' color='secondary' startIcon={<i className='ri-upload-2-line' />}>
-                Export
-              </Button> */}
-              <Button
-                variant='contained'
-                color='primary'
-                startIcon={<i className='ri-add-line' />}
-                onClick={() => setCustomerUserOpen(true)}
-              >
+              <Button variant='contained' color='primary' startIcon={<i className='ri-add-line' />} onClick={() => setCustomerUserOpen(true)}>
                 Add Status
               </Button>
             </div>
@@ -329,32 +291,15 @@ const StatusListTable = () => {
           />
         </div>
 
-        <AssetAddStatusDrawer
-          open={customerUserOpen}
-          handleClose={() => setCustomerUserOpen(false)}
-          setData={setData}
-          customerData={data}
-        />
-        <StatusEditDrawer
-          open={categoryEditOpen}
-          handleClose={() => setCategoryEditOpen(false)}
-          setData={handleCategoryUpdate}
-          customerData={data}
-          categoryId={selectedRow?.id}
-        />
-        <StatusViewDrawer
-          open={categoryViewOpen}
-          handleClose={() => setCategoryViewOpen(false)}
-          categoryData={selectedRow}
-        />
+        <AssetAddStatusDrawer open={customerUserOpen} handleClose={() => setCustomerUserOpen(false)} setData={setData} customerData={data} />
+        <StatusEditDrawer open={categoryEditOpen} handleClose={() => setCategoryEditOpen(false)} setData={handleCategoryUpdate} customerData={data} categoryId={selectedRow?.id} />
+        <StatusViewDrawer open={categoryViewOpen} handleClose={() => setCategoryViewOpen(false)} categoryData={selectedRow} />
 
         <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
           <DialogTitle>Confirm</DialogTitle>
           <DialogContent>Are you sure you want to delete this status?</DialogContent>
           <DialogActions>
-            <Button onClick={() => setOpenConfirm(false)} color='inherit'>
-              Cancel
-            </Button>
+            <Button onClick={() => setOpenConfirm(false)} color='inherit'>Cancel</Button>
             <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleteLoading}>
               {deleteLoading ? <CircularProgress size={24} /> : 'Delete'}
             </Button>
@@ -366,3 +311,4 @@ const StatusListTable = () => {
 }
 
 export default StatusListTable
+

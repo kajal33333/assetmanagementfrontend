@@ -4,6 +4,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, useCallback } from 'react'
+import { getCookie, setCookie } from 'cookies-next'
 import { useParams, useRouter } from 'next/navigation'
 import {
   Card,
@@ -50,13 +51,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const RoleListTable = () => {
   const router = useRouter()
 const{lang:locale}= useParams()
-  const getInitialPageSize = () => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('rolePageSize')
-      return saved ? parseInt(saved) : 10
-    }
-    return 10
-  }
+ const getInitialPageSize = () => {
+  const saved = getCookie('rolePageSize')
+  return saved ? parseInt(saved) : 10
+}
 
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -255,27 +253,26 @@ const{lang:locale}= useParams()
       <div className='flex justify-between items-center px-6 py-4 flex-wrap gap-4'>
         <div className='flex items-center gap-2'>
           <span className='text-sm font-medium'>Rows per page:</span>
-          <TextField
-            select
-            size='small'
-            value={pagination.pageSize}
-            onChange={e => {
-              const newSize = parseInt(e.target.value)
-              if (typeof window !== 'undefined') {
-                localStorage.setItem('rolePageSize', newSize)
-              }
-              setPagination(prev => ({
-                ...prev,
-                pageSize: newSize,
-                currentPage: 1,
-                totalPages: Math.ceil(prev.totalItems / newSize)
-              }))
-            }}
-          >
-            {[10, 15, 20].map(size => (
-              <MenuItem key={size} value={size}>{size}</MenuItem>
-            ))}
-          </TextField>
+         <TextField
+  select
+  size='small'
+  value={pagination.pageSize}
+  onChange={e => {
+    const newSize = parseInt(e.target.value)
+    setCookie('rolePageSize', newSize)
+    setPagination(prev => ({
+      ...prev,
+      pageSize: newSize,
+      currentPage: 1,
+      totalPages: Math.ceil(prev.totalItems / newSize)
+    }))
+  }}
+>
+  {[10, 15, 20].map(size => (
+    <MenuItem key={size} value={size}>{size}</MenuItem>
+  ))}
+</TextField>
+
         </div>
         <Pagination color='primary' count={pagination.totalPages} page={pagination.currentPage} onChange={(e, page) => setPagination(prev => ({ ...prev, currentPage: page }))} />
       </div>

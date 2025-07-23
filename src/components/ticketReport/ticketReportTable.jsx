@@ -22,6 +22,8 @@ import {
   MenuItem
 } from '@mui/material'
 import { Trash2 } from 'lucide-react'
+import { getCookie, setCookie } from 'cookies-next'
+
 import { toast, ToastContainer } from 'react-toastify'
 import axiosInstance from '@/utils/axiosinstance'
 import 'react-toastify/dist/ReactToastify.css'
@@ -64,10 +66,10 @@ const TicketReportTable = () => {
   })
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem('ticketPageSize')) || 10
+
+     const storedPageSize = parseInt(getCookie('ticketPageSize')) || 10
       setDefaultPageSize(storedPageSize)
-    }
+
   }, [])
 
   useEffect(() => {
@@ -386,7 +388,8 @@ const TicketReportTable = () => {
               value={pagination.pageSize}
               onChange={e => {
                 const newSize = parseInt(e.target.value)
-                localStorage.setItem('ticketPageSize', newSize)
+                setCookie('ticketPageSize', newSize)
+
                 setPagination(prev => ({
                   ...prev,
                   pageSize: newSize,

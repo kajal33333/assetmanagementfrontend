@@ -27,6 +27,7 @@ import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import axiosInstance from '@/utils/axiosinstance'
 import Link from 'next/link'
+import { setCookie } from 'cookies-next'
 
 const ViewApprovalTransfer = () => {
   const { id } = useParams()
@@ -67,7 +68,8 @@ const ViewApprovalTransfer = () => {
       toast.success(res.data.message || `${actionType} successful!`)
       setOpenDialog(false)
       setRemarks('')
-      localStorage.setItem('reloadTransferList', 'true')
+   setCookie('reloadTransferList', 'true')
+
       fetchTransfer()
     } catch (error) {
       toast.error(error.response?.data?.message || `${actionType} failed.`)

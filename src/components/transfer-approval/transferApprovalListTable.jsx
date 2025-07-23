@@ -123,9 +123,11 @@ const TransferApprovalListTable = () => {
   }, [pagination.currentPage, pagination.pageSize])
 
   useEffect(() => {
-    const shouldReload = localStorage.getItem('reloadTransferList')
+    const shouldReload = getCookie('reloadTransferList')
+
     if (shouldReload) {
-      localStorage.removeItem('reloadTransferList')
+     setCookie('reloadTransferList', '', { maxAge: 0 })
+
       fetchData(pagination.currentPage, pagination.pageSize)
     }
   }, [])

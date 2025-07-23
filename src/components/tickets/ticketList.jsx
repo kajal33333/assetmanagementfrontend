@@ -19,6 +19,8 @@ import {
 } from '@mui/material'
 import { Trash2 } from 'lucide-react'
 import { toast, ToastContainer } from 'react-toastify'
+import { getCookie, setCookie } from 'cookies-next'
+
 import axiosInstance from '@/utils/axiosinstance'
 import 'react-toastify/dist/ReactToastify.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
@@ -42,7 +44,8 @@ const TicketListTable = () => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem('ticketPageSize')) || 10
+    const storedPageSize = parseInt(getCookie('ticketPageSize')) || 10
+
       setDefaultPageSize(storedPageSize)
     }
   }, [])
@@ -265,7 +268,8 @@ const TicketListTable = () => {
               value={pagination.pageSize}
               onChange={e => {
                 const newSize = parseInt(e.target.value)
-                localStorage.setItem('ticketPageSize', newSize)
+               setCookie('ticketPageSize', newSize)
+
                 setPagination(prev => ({
                   ...prev,
                   pageSize: newSize,

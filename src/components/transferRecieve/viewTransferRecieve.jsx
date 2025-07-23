@@ -1,6 +1,8 @@
 'use client'
 
 import { useParams } from 'next/navigation'
+import { getCookie, setCookie } from 'cookies-next'
+
 import { useEffect, useState } from 'react'
 import {
   Card,
@@ -67,7 +69,8 @@ const ViewRecieveTransfer = () => {
       toast.success(res.data.message || `${actionType} successful!`)
       setOpenDialog(false)
       setRemarks('')
-      localStorage.setItem('reloadTransferList', 'true')
+    setCookie('reloadTransferList', 'true')
+
       fetchTransfer()
     } catch (error) {
       toast.error(error.response?.data?.message || `${actionType} failed.`)

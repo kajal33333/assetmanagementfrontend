@@ -22,6 +22,8 @@ import {
 } from '@mui/material'
 
 import { Trash2 } from 'lucide-react'
+import { getCookie, setCookie } from 'cookies-next'
+
 import { toast } from 'react-toastify'
 import axiosInstance from '@/utils/axiosinstance'
 
@@ -59,12 +61,10 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const getInitialPageSize = () => {
-  if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem('userPageSize')
-    return saved ? parseInt(saved) : 10
-  }
-  return 10
+  const saved = getCookie('userPageSize')
+  return saved ? parseInt(saved) : 10
 }
+
 
 const UserListTable = () => {
   const router = useRouter()
@@ -254,17 +254,16 @@ const UserListTable = () => {
               size='small'
               value={pagination.pageSize}
               onChange={e => {
-                const newSize = parseInt(e.target.value)
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('userPageSize', newSize)
-                }
-                setPagination(prev => ({
-                  ...prev,
-                  pageSize: newSize,
-                  currentPage: 1,
-                  totalPages: Math.ceil(prev.totalItems / newSize)
-                }))
-              }}
+  const newSize = parseInt(e.target.value)
+  setCookie('userPageSize', newSize)
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}}
+
             >
               {[10, 15, 20].map(size => (
                 <MenuItem key={size} value={size}>{size}</MenuItem>

@@ -21,6 +21,8 @@ import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
+import { getCookie, setCookie } from 'cookies-next'
+
 import { Trash2 } from 'lucide-react'
 import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -73,7 +75,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const VendorListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('vendorPageSize')) || 10
+  const defaultPageSize = parseInt(getCookie('vendorPageSize')) || 10
+
   const { lang: locale } = useParams()
 
   const [data, setData] = useState([])

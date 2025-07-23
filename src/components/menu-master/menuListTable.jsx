@@ -21,6 +21,8 @@ import {
 } from '@mui/material'
 import { Trash2 } from 'lucide-react'
 import { toast, ToastContainer } from 'react-toastify'
+import { getCookie, setCookie } from 'cookies-next'
+
 import axiosInstance from '@/utils/axiosinstance'
 import 'react-toastify/dist/ReactToastify.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
@@ -50,11 +52,9 @@ const MenuListTable = () => {
   const [defaultPageSize, setDefaultPageSize] = useState(10)
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem('menuPageSize')) || 10
-      setDefaultPageSize(storedPageSize)
-    }
-  }, [])
+  const storedPageSize = parseInt(getCookie('menuPageSize')) || 10
+  setDefaultPageSize(storedPageSize)
+}, [])
 
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -327,7 +327,8 @@ const MenuListTable = () => {
               onChange={e => {
                 const newSize = parseInt(e.target.value)
                 if (typeof window !== 'undefined') {
-                  localStorage.setItem('menuPageSize', newSize)
+                 setCookie('menuPageSize', newSize)
+
                 }
                 setPagination(prev => ({
                   ...prev,
