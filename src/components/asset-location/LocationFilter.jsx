@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -62,7 +63,7 @@ const LocationFilter = ({ setData, productData }) => {
     setFilters(tempFilters); // Commit temporary filters
 
     const filteredData = productData?.filter((product) => {
-      if (tempFilters.location && 
+      if (tempFilters.location &&
           !product.location?.toLowerCase().includes(tempFilters.location.toLowerCase())) {
         return false;
       }
@@ -101,7 +102,7 @@ const LocationFilter = ({ setData, productData }) => {
   // Apply filters when productData changes
   useEffect(() => {
     const filteredData = productData?.filter((product) => {
-      if (filters.location && 
+      if (filters.location &&
           !product.location?.toLowerCase().includes(filters.location.toLowerCase())) {
         return false;
       }
@@ -122,7 +123,7 @@ const LocationFilter = ({ setData, productData }) => {
         <Grid container spacing={2} justifyContent="flex-end" alignItems="center">
           <Grid item>
             <Button
-           
+
               variant="outlined"
               startIcon={<FaFilter />}
               onClick={() => setIsFilterOpen(true)}

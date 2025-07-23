@@ -1,209 +1,181 @@
-'use client'
 
-import { useEffect, useMemo, useState, useCallback } from 'react'
-import { useParams } from 'next/navigation'
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
-import CircularProgress from '@mui/material/CircularProgress'
-import { AgGridReact } from 'ag-grid-react'
-import 'ag-grid-community/styles/ag-grid.css'
-import 'ag-grid-community/styles/ag-theme-alpine.css'
-import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
-import { Trash2 } from 'lucide-react'
-import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
-import { format } from 'date-fns'
-import ConditionViewDrawer from './conditionviewDrawer'
-import ConditionEditDrawer from './conditionEditDrawer'
-import ConditionAddDrawer from './conditionaddDrawer'
-import ConditionTableFilters from './conditiontablefilters'
+'use client';
 
-ModuleRegistry.registerModules([AllCommunityModule])
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useParams } from 'next/navigation';
+import {
+  Card,
+  CardHeader,
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+  Typography,
+  Divider,
+  IconButton,
+  CircularProgress,
+} from '@mui/material';
+import { AgGridReact } from 'ag-grid-react';
+import 'ag-grid-community/styles/ag-grid.css';
+import 'ag-grid-community/styles/ag-theme-alpine.css';
+import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+import { Trash2 } from 'lucide-react';
+import { toast } from 'react-toastify';
+import { format } from 'date-fns';
+
+import axiosInstance from '@/utils/axiosinstance';
+import ConditionViewDrawer from './conditionviewDrawer';
+import ConditionEditDrawer from './conditionEditDrawer';
+import ConditionAddDrawer from './conditionaddDrawer';
+import ConditionTableFilters from './conditiontablefilters';
+import AgGridWrapper from '../agGrid/AgGridWrapper';
+import PaginationComponent from '../pagination/pagination';
+//import PaginationComponent from './PaginationComponent'; // Import the reusable PaginationComponent
+
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 const productStatusObj = {
   true: { title: 'Active', color: 'success' },
-  false: { title: 'Inactive', color: 'error' }
+  false: { title: 'Inactive', color: 'error' },
+};
+
+const formatDate = iso => {
+  const d = new Date(iso)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  return `${day}-${month}-${year}`
 }
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-  const [value, setValue] = useState(initialValue)
+  const [value, setValue] = useState(initialValue);
 
   useEffect(() => {
-    setValue(initialValue)
-  }, [initialValue])
+    setValue(initialValue);
+  }, [initialValue]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      onChange(value)
-    }, debounce)
+      onChange(value);
+    }, debounce);
 
-    return () => clearTimeout(timeout)
-  }, [value, onChange, debounce])
+    return () => clearTimeout(timeout);
+  }, [value, onChange, debounce]);
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
-}
+  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />;
+};
 
-// Custom No Rows Overlay Component
+
 const NoRowsOverlay = () => (
   <div className='flex justify-center items-center h-64'>
-    <Typography color="#000000">No conditions found</Typography>
+    <Typography color='#000000'>No conditions found</Typography>
   </div>
-)
+);
 
 const ConditionListTable = () => {
-  const [data, setData] = useState([])
-  const [filteredData, setFilteredData] = useState([])
-  const [globalFilter, setGlobalFilter] = useState('')
-  const [categoryEditOpen, setCategoryEditOpen] = useState(false)
-  const [categoryViewOpen, setCategoryViewOpen] = useState(false)
-  const [categoryAddOpen, setCategoryAddOpen] = useState(false)
-  const [openConfirm, setOpenConfirm] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [deleteLoading, setDeleteLoading] = useState(false)
-  const [selectedRow, setSelectedRow] = useState(null)
-  const { lang: locale } = useParams()
-  const instance = axiosInstance()
-  const fetchData = useCallback(async () => {
+  const defaultPageSize = parseInt(localStorage.getItem('conditionPageSize')) || 10;
+  const { lang: locale } = useParams();
+
+  const [data, setData] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
+  const [globalFilter, setGlobalFilter] = useState('');
+  const [categoryEditOpen, setCategoryEditOpen] = useState(false);
+  const [categoryViewOpen, setCategoryViewOpen] = useState(false);
+  const [categoryAddOpen, setCategoryAddOpen] = useState(false);
+  const [openConfirm, setOpenConfirm] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [selectedRow, setSelectedRow] = useState(null);
+  const [pagination, setPagination] = useState({
+    totalItems: 0,
+    totalPages: 1,
+    currentPage: 1,
+    pageSize: defaultPageSize,
+  });
+
+  const fetchData = async (page = 1, pageSize = pagination.pageSize) => {
     try {
-      setLoading(true)
-      const response = await instance.get('api/condition/all')
+      setLoading(true);
+      const response = await axiosInstance.get('condition/all', {
+        params: { page, pageSize },
+      });
+
       if (response.status === 200 && Array.isArray(response.data?.data)) {
-        const mappedData = response.data.data.map(item => ({
+        const mappedData = response.data.data.map(item => {
+           const createdDate = item.created_date || null
+           const updatedDate = item.updated_date || null
+          return { 
           id: item._id || item.id || 'N/A',
           conditionName: item.condition || 'N/A',
           status: item.status === true || item.status === 'true',
           createdBy: item.created_by?.user_name || 'Unknown',
-          createdDate: item.created_date || new Date().toISOString(),
-          updatedDate: item.updated_date || item.created_date || new Date().toISOString()
-        }))
-        setData(mappedData)
-        setFilteredData(mappedData)
+          createdDate: createdDate ? formatDate(createdDate) : '',
+          updatedDate: updatedDate ? formatDate(updatedDate) : '',
+          }
+        });
+
+        setData(mappedData);
+        setFilteredData(mappedData);
+
+        if (response.data.pagination) {
+          setPagination({
+            totalItems: response.data.pagination.totalItems || 0,
+            totalPages: response.data.pagination.totalPages || 1,
+            currentPage: response.data.pagination.currentPage || 1,
+            pageSize: response.data.pagination.pageSize || pageSize,
+          });
+        }
       } else {
-        toast.error('Invalid API response: Expected status 200 and array data')
+        toast.error('Invalid API response: Expected status 200 and array data');
       }
     } catch (error) {
-      console.error('Error fetching data:', error)
-      const errorMessage = error.response?.data?.message || error.message || 'Unknown error'
+      console.error('Error fetching data:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
       if (error.response?.status === 401) {
-        toast.error('Session expired. Please log in again.')
+        toast.error('Session expired. Please log in again.');
       } else {
-        toast.error(`Failed to fetch conditions: ${errorMessage}`)
+        toast.error(`Failed to fetch conditions: ${errorMessage}`);
       }
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  };
 
   useEffect(() => {
-    fetchData()
-  }, [fetchData])
+    fetchData(pagination.currentPage, pagination.pageSize);
+  }, [pagination.currentPage, pagination.pageSize]);
 
   const columnDefs = useMemo(
     () => [
-      {
-        headerName: '',
-        field: 'checkbox',
-        checkboxSelection: true,
-        headerCheckboxSelection: true,
-        width: 60,
-        maxWidth: 60,
-        headerClass: 'header-spacing',
-        cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-        
-      },
-      {
-        headerName: 'Actions',
-        field: 'actions',
-        width: 150,
-        sortable: false,
-        filter: false,
-        cellRenderer: params => (
-          <div className='flex items-center gap-1 h-full'>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryEditOpen(true)
-              }}
-              className='hover:bg-blue-50'
-              aria-label='Edit condition'
-            >
-              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
-            </IconButton>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setCategoryViewOpen(true)
-              }}
-              className='hover:bg-yellow-50'
-              aria-label='View condition'
-            >
-              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-            </IconButton>
-            <IconButton
-              size='small'
-              onClick={() => {
-                setSelectedRow(params.data)
-                setOpenConfirm(true)
-              }}
-              className='hover:bg-red-50'
-              aria-label='Delete condition'
-            >
-              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
-            </IconButton>
-          </div>
-        ),
-        headerClass: 'header-spacing',
-        cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-      },
-      {
-        headerName: 'Condition Name',
-        field: 'conditionName',
-        width: 200,
-        filter: 'agTextColumnFilter',
-        filterParams: {
-          filterOptions: ['contains', 'startsWith', 'endsWith'],
-          suppressAndOrCondition: true
-        },
-        cellRenderer: params => (
-          <Typography sx={{ color: '#000000', fontWeight: 500 }}>
-            {params.data.conditionName}
-          </Typography>
-        ),
-        headerClass: 'header-spacing',
-        cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-      },
+     {
+  headerName: 'Condition Name',
+  field: 'conditionName',
+  width: 200,
+  filter: 'agTextColumnFilter',
+  filterParams: {
+    filterOptions: ['contains', 'startsWith', 'endsWith'],
+    suppressAndOrCondition: true,
+  },
+  cellRenderer: params => params.data.conditionName,
+  headerClass: 'header-spacing',
+ cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+
+},
+
+
       {
         headerName: 'Status',
         field: 'status',
-        width: 150,
+        width: 200,
         filter: 'agSetColumnFilter',
         filterParams: {
           values: ['true', 'false'],
-          suppressSelectAll: true
+          suppressSelectAll: true,
         },
         cellRenderer: params => (
           <Chip
@@ -215,108 +187,199 @@ const ConditionListTable = () => {
         ),
         headerClass: 'header-spacing',
         cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+        },
       },
       {
         headerName: 'Created By',
         field: 'createdBy',
-        width: 180,
+        width: 200,
         filter: 'agTextColumnFilter',
         headerClass: 'header-spacing',
-        cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
+       cellStyle: { display: 'flex', alignItems: 'center',  padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000' }
+
       },
+      { 
+      headerName: 'Created Date', 
+      field: 'createdDate', 
+      width: 200,
+      filter: 'agDateColumnFilter',
+      filterParams: {
+        filterOptions: ['equals', 'lessThan', 'greaterThan'],
+        suppressAndOrCondition: true,
+        comparator: (filterLocalDateAtMidnight, cellValue) => {
+          // Handle null or undefined cell values
+          if (!cellValue || typeof cellValue !== 'string') return 0;
+
+          // Parse cellValue (assuming DD-MM-YYYY format)
+          const dateParts = cellValue.split('-');
+          if (dateParts.length !== 3) return 0; // Invalid date format
+          const cellDate = new Date(
+            parseInt(dateParts[2], 10), // Year
+            parseInt(dateParts[1], 10) - 1, // Month (0-based)
+            parseInt(dateParts[0], 10) // Day
+          );
+
+          // Validate parsed date
+          if (isNaN(cellDate.getTime())) return 0;
+
+          // Normalize both dates to midnight for exact comparison
+          const normalizedCellDate = new Date(
+            cellDate.getFullYear(),
+            cellDate.getMonth(),
+            cellDate.getDate(),
+            0, 0, 0, 0
+          );
+          const normalizedFilterDate = new Date(
+            filterLocalDateAtMidnight.getFullYear(),
+            filterLocalDateAtMidnight.getMonth(),
+            filterLocalDateAtMidnight.getDate(),
+            0, 0, 0, 0
+          );
+
+          // Compare using timestamps for precise equality
+          if (normalizedCellDate.getTime() < normalizedFilterDate.getTime()) return -1;
+          if (normalizedCellDate.getTime() > normalizedFilterDate.getTime()) return 1;
+          return 0;
+        }
+      },
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+    },
+      { 
+      headerName: 'Updated Date', 
+      field: 'updatedDate', 
+      width: 200,
+      filter: 'agDateColumnFilter',
+      filterParams: {
+        filterOptions: ['equals', 'lessThan', 'greaterThan'],
+        suppressAndOrCondition: true,
+        comparator: (filterLocalDateAtMidnight, cellValue) => {
+          // Handle null or undefined cell values
+          if (!cellValue || typeof cellValue !== 'string') return 0;
+
+          // Parse cellValue (assuming DD-MM-YYYY format)
+          const dateParts = cellValue.split('-');
+          if (dateParts.length !== 3) return 0; // Invalid date format
+          const cellDate = new Date(
+            parseInt(dateParts[2], 10), // Year
+            parseInt(dateParts[1], 10) - 1, // Month (0-based)
+            parseInt(dateParts[0], 10) // Day
+          );
+
+          // Validate parsed date
+          if (isNaN(cellDate.getTime())) return 0;
+
+          // Normalize both dates to midnight for exact comparison
+          const normalizedCellDate = new Date(
+            cellDate.getFullYear(),
+            cellDate.getMonth(),
+            cellDate.getDate(),
+            0, 0, 0, 0
+          );
+          const normalizedFilterDate = new Date(
+            filterLocalDateAtMidnight.getFullYear(),
+            filterLocalDateAtMidnight.getMonth(),
+            filterLocalDateAtMidnight.getDate(),
+            0, 0, 0, 0
+          );
+
+          // Compare using timestamps for precise equality
+          if (normalizedCellDate.getTime() < normalizedFilterDate.getTime()) return -1;
+          if (normalizedCellDate.getTime() > normalizedFilterDate.getTime()) return 1;
+          return 0;
+        }
+      },
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+    },
       {
-        headerName: 'Created Date',
-        field: 'createdDate',
-        width: 180,
-        filter: 'agDateColumnFilter',
-        filterParams: {
-          comparator: (filterLocalDateAtMidnight, cellValue) => {
-            const cellDate = new Date(cellValue)
-            const filterDate = new Date(filterLocalDateAtMidnight)
-            return cellDate.getTime() - filterDate.getTime()
-          },
-          browserDatePicker: true
-        },
+        headerName: 'Actions',
+        field: 'actions',
+        width: 200,
+        sortable: false,
+        filter: false,
         cellRenderer: params => (
-          <Typography sx={{ color: '#000000' }}>
-            {format(new Date(params.data.createdDate), 'MM/dd/yyyy')}
-          </Typography>
+          <div className='flex items-center gap-1 h-full'>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data);
+                setCategoryEditOpen(true);
+              }}
+              className='hover:bg-blue-50'
+              aria-label='Edit condition'
+            >
+              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data);
+                setCategoryViewOpen(true);
+              }}
+              className='hover:bg-yellow-50'
+              aria-label='View condition'
+            >
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+            </IconButton>
+            <IconButton
+              size='small'
+              onClick={() => {
+                setSelectedRow(params.data);
+                setOpenConfirm(true);
+              }}
+              className='hover:bg-red-50'
+              aria-label='Delete condition'
+            >
+              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
+            </IconButton>
+          </div>
         ),
         headerClass: 'header-spacing',
         cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
-      },
-      {
-        headerName: 'Updated Date',
-        field: 'updatedDate',
-        width: 180,
-        filter: 'agDateColumnFilter',
-        filterParams: {
-          comparator: (filterLocalDateAtMidnight, cellValue) => {
-            const cellDate = new Date(cellValue)
-            const filterDate = new Date(filterLocalDateAtMidnight)
-            return cellDate.getTime() - filterDate.getTime()
-          },
-          browserDatePicker: true
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
         },
-        cellRenderer: params => (
-          <Typography sx={{ color: '#000000' }}>
-            {format(new Date(params.data.updatedDate), 'MM/dd/yyyy')}
-          </Typography>
-        ),
-        headerClass: 'header-spacing',
-        cellStyle: {
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 10px'
-      }
       },
-      
     ],
     []
-  )
+  );
 
   const handleDeleteConfirm = useCallback(async () => {
-    if (!selectedRow) return
+    if (!selectedRow) return;
 
     try {
-      setDeleteLoading(true)
-      const response = await instance.delete(`api/condition/${selectedRow.id}`)
-      if (response.status === 200) {
-        fetchData()
-       toast.success(response.data.message)
+      setDeleteLoading(true);
+      const response = await axiosInstance.delete(`condition/${selectedRow.id}`);
+
+      if (response.data.status === 200) {
+        fetchData(pagination.currentPage, pagination.pageSize);
+        toast.success(response.data.message || 'Condition deleted successfully');
       } else {
-        toast.error(response.data.message)
+        toast.error(response.data.message || 'Failed to delete condition');
       }
     } catch (error) {
-      console.error('Error deleting condition:', error)
-      const errorMessage = error.response?.data?.message || error.message || 'Unknown error'
+      console.error('Error deleting condition:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
       if (error.response?.status === 401) {
-        toast.error('Session expired. Please log in again.')
+        toast.error('Session expired. Please log in again.');
       } else {
-        toast.error(`Failed to delete condition: ${errorMessage}`)
+        toast.error(`Failed to delete condition: ${errorMessage}`);
       }
     } finally {
-      setOpenConfirm(false)
-      setSelectedRow(null)
-      setDeleteLoading(false)
+      setOpenConfirm(false);
+      setSelectedRow(null);
+      setDeleteLoading(false);
     }
-  }, [selectedRow])
+  }, [selectedRow, pagination.currentPage, pagination.pageSize]);
 
   const handleFilterChange = useCallback(
     value => {
-      setGlobalFilter(value)
+      setGlobalFilter(value);
       if (value) {
         const filtered = data.filter(
           item =>
@@ -324,14 +387,14 @@ const ConditionListTable = () => {
             (item.createdBy || '').toLowerCase().includes(value.toLowerCase()) ||
             format(new Date(item.createdDate), 'MM/dd/yyyy').toLowerCase().includes(value.toLowerCase()) ||
             format(new Date(item.updatedDate), 'MM/dd/yyyy').toLowerCase().includes(value.toLowerCase())
-        )
-        setFilteredData(filtered)
+        );
+        setFilteredData(filtered);
       } else {
-        setFilteredData(data)
+        setFilteredData(data);
       }
     },
     [data]
-  )
+  );
 
   const handleCategoryUpdate = useCallback(
     updatedCondition => {
@@ -341,28 +404,48 @@ const ConditionListTable = () => {
         status: updatedCondition.status === true || updatedCondition.status === 'true',
         createdBy: updatedCondition.created_by?.user_name || 'Unknown',
         createdDate: updatedCondition.created_date || new Date().toISOString(),
-        updatedDate: updatedCondition.updated_date || updatedCondition.created_date || new Date().toISOString()
-      }
+        updatedDate: updatedCondition.updated_date || updatedCondition.created_date || new Date().toISOString(),
+      };
+
       setData(prevData => {
-        const exists = prevData.some(item => item.id === updatedItem.id)
+        const exists = prevData.some(item => item.id === updatedItem.id);
         return exists
           ? prevData.map(item => (item.id === updatedItem.id ? updatedItem : item))
-          : [...prevData, updatedItem]
-      })
+          : [...prevData, updatedItem];
+      });
       setFilteredData(prevData => {
-        const exists = prevData.some(item => item.id === updatedItem.id)
+        const exists = prevData.some(item => item.id === updatedItem.id);
         return exists
           ? prevData.map(item => (item.id === updatedItem.id ? updatedItem : item))
-          : [...prevData, updatedItem]
-      })
+          : [...prevData, updatedItem];
+      });
     },
     []
-  )
+  );
+
+  const handlePageChange = useCallback((event, newPage) => {
+    setPagination(prev => ({ ...prev, currentPage: newPage }));
+  }, []);
+
+  const handlePageSizeChange = useCallback(newSize => {
+    setPagination(prev => ({
+      ...prev,
+      pageSize: newSize,
+      currentPage: 1,
+      totalPages: Math.ceil(prev.totalItems / newSize),
+    }));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className='flex justify-center items-center h-64'>
+        <CircularProgress />
+      </div>
+    );
+  }
 
   return (
     <>
-      
-
       <Card className='flex flex-col'>
         <div className='flex flex-col'>
           <CardHeader title='Asset Conditions' />
@@ -379,23 +462,15 @@ const ConditionListTable = () => {
               className='max-sm:is-full'
             />
             <div className='flex items-center max-sm:flex-col gap-4 max-sm:is-full is-auto'>
-              <Button
-                color='secondary'
-                variant='outlined'
-                className='max-sm:is-full is-auto'
-                startIcon={<i className='ri-upload-2-line' />}
-                disabled
-              >
-                Export
-              </Button>
+              
               <Button
                 variant='contained'
                 color='primary'
                 className='max-sm:is-full'
                 startIcon={<i className='ri-add-line' />}
                 onClick={() => {
-                  setSelectedRow(null)
-                  setCategoryAddOpen(true)
+                  setSelectedRow(null);
+                  setCategoryAddOpen(true);
                 }}
               >
                 Add Condition
@@ -404,32 +479,18 @@ const ConditionListTable = () => {
           </div>
 
           <div className='px-6'>
-            {loading ? (
-              <div className='flex justify-center items-center h-64'>
-                <CircularProgress />
-              </div>
-            ) : (
-              <div className='ag-theme-alpine w-full'>
-                <AgGridReact
-                  rowData={filteredData}
-                  columnDefs={columnDefs}
-                  pagination={true}
-                  paginationPageSize={10}
-                  getRowHeight={() => 50}
-                  headerHeight={50}
-                  rowSelection='multiple'
-                  domLayout='autoHeight'
-                  defaultColDef={{
-                    cellStyle: { padding: '0 10px' },
-                    filter: true,
-                    sortable: true
-                  }}
-                  floatingFilter={true}
-                  noRowsOverlayComponent={NoRowsOverlay}
-                />
-              </div>
-            )}
+            <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} domLayout='autoHeight'/>
           </div>
+
+          <PaginationComponent
+            totalItems={pagination.totalItems}
+            totalPages={pagination.totalPages}
+            currentPage={pagination.currentPage}
+            pageSize={pagination.pageSize}
+            onPageChange={handlePageChange}
+            onPageSizeChange={handlePageSizeChange}
+            storageKey='conditionPageSize'
+          />
         </div>
 
         <ConditionEditDrawer
@@ -458,9 +519,7 @@ const ConditionListTable = () => {
           aria-describedby='confirm-dialog-description'
         >
           <DialogTitle id='confirm-dialog-title'>Confirm</DialogTitle>
-          <DialogContent id='confirm-dialog-description'>
-            Are you sure you want to delete this condition?
-          </DialogContent>
+          <DialogContent id='confirm-dialog-description'>Are you sure you want to delete this condition?</DialogContent>
           <DialogActions>
             <Button onClick={() => setOpenConfirm(false)} color='inherit'>
               Cancel
@@ -478,7 +537,7 @@ const ConditionListTable = () => {
         </Dialog>
       </Card>
     </>
-  )
-}
+  );
+};
 
-export default ConditionListTable
+export default ConditionListTable;

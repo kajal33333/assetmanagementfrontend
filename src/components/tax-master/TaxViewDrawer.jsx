@@ -1,3 +1,4 @@
+
 'use client'
 
 // React Imports
@@ -129,7 +130,7 @@ const TaxViewDrawer = ({ open, handleClose, customerData, taxId }) => {
             <TextField
               fullWidth
               label='Created Date'
-              value={taxData.createdDate ? new Date(taxData.createdDate).toLocaleDateString() : 'N/A'}
+              value={taxData?.createdDate ? taxData.createdDate : ''}
               disabled
             />
             <div className='flex items-center gap-4'>

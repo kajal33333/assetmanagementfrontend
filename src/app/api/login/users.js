@@ -9,3 +9,4 @@ export const users = [
     image: '/images/avatars/1.png'
   }
 ]
+

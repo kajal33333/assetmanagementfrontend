@@ -222,7 +222,7 @@ const AddCustomerDrawer = props => {
                 Add
               </Button>
               <Button variant='outlined' color='error' type='reset' onClick={handleReset}>
-                Discard
+                Discard 
               </Button>
             </div>
           </form>

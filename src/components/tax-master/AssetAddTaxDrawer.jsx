@@ -1,3 +1,4 @@
+
 'use client'
 
 // React Imports
@@ -20,7 +21,7 @@ import Typography from '@mui/material/Typography'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
+import axiosInstance from '@/utils/axiosinstance'
 
 // Vars
 const initialData = {
@@ -49,10 +50,10 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
     defaultValues: initialData
   })
 
-  // Watch gstType and taxPercentage to generate taxCode
+
   const gstType = watch('gstType')
   const taxPercentage = watch('taxPercentage')
-  const instance = axiosInstance()
+  
   useEffect(() => {
     if (gstType && taxPercentage) {
       setValue('taxCode', `${gstType}${taxPercentage}`)
@@ -61,7 +62,7 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
     }
   }, [gstType, taxPercentage, setValue])
 
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     setIsSubmitting(true)
     const payload = {
       tax_code: data.taxCode,
@@ -74,10 +75,10 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
     }
 
     try {
-      const response = await instance.post('api/tax', payload)
+      const response = await axiosInstance.post('/tax', payload)
       if (response.data.status === 200) {
         const responseData = response.data.data || response.data
-        
+
         const newTax = {
           id: responseData._id,
           tax_code: responseData.tax_code || data.taxCode,
@@ -95,7 +96,7 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
 
         // Update parent component's data
         setData(prevData => [...prevData, newTax])
-       toast.success(response.data.message)
+        toast.success(response.data.message)
         fetchTaxes() // Refresh table data
         handleReset()
       } else {
@@ -161,13 +162,7 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.taxType)}>
                   <InputLabel id='tax-type-label'>Tax Type</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='tax-type-label'
-                    id='tax-type-select'
-                    label='Tax Type'
-                    disabled
-                  >
+                  <Select {...field} labelId='tax-type-label' id='tax-type-select' label='Tax Type' disabled>
                     <MenuItem value='GST'>GST</MenuItem>
                   </Select>
                   {errors.taxType && <FormHelperText>{errors.taxType.message}</FormHelperText>}
@@ -181,12 +176,7 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.gstType)}>
                   <InputLabel id='gst-type-label'>GST Type</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='gst-type-label'
-                    id='gst-type-select'
-                    label='GST Type'
-                  >
+                  <Select {...field} labelId='gst-type-label' id='gst-type-select' label='GST Type'>
                     <MenuItem value=''>Select GST Type</MenuItem>
                     <MenuItem value='CGST'>CGST</MenuItem>
                     <MenuItem value='SGST'>SGST</MenuItem>
@@ -203,12 +193,7 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.taxPercentage)}>
                   <InputLabel id='tax-percentage-label'>Tax Percentage</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='tax-percentage-label'
-                    id='tax-percentage-select'
-                    label='Tax Percentage'
-                  >
+                  <Select {...field} labelId='tax-percentage-label' id='tax-percentage-select' label='Tax Percentage'>
                     <MenuItem value=''>Select Tax Percentage</MenuItem>
                     <MenuItem value='28'>28%</MenuItem>
                     <MenuItem value='18'>18%</MenuItem>
@@ -244,12 +229,7 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.stateType)}>
                   <InputLabel id='state-type-label'>State Type</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='state-type-label'
-                    id='state-type-select'
-                    label='State Type'
-                  >
+                  <Select {...field} labelId='state-type-label' id='state-type-select' label='State Type'>
                     <MenuItem value=''>Select State Type</MenuItem>
                     <MenuItem value='Interstate'>Interstate</MenuItem>
                     <MenuItem value='Intrastate'>Intrastate</MenuItem>
@@ -266,13 +246,10 @@ const AssetAddTaxDrawer = ({ open, handleClose, setData, customerData, fetchTaxe
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.status)}>
                   <InputLabel id='status-label'>Status</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='status-label'
-                    id='status-select'
-                    label='Status'
-                  >
-                    <MenuItem value=''>Select Status</MenuItem>
+                  <Select {...field} labelId='status-label' id='status-select' label='Status'>
+                    <MenuItem value='' disabled>
+                                           Select Status
+                                         </MenuItem>
                     <MenuItem value='Active'>Active</MenuItem>
                     <MenuItem value='Inactive'>Inactive</MenuItem>
                   </Select>

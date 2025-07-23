@@ -1,89 +1,136 @@
-// React Imports
-import { useState } from 'react'
+'use client'
 
-// MUI Imports
-import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
-import Divider from '@mui/material/Divider'
-import FormControl from '@mui/material/FormControl'
-import IconButton from '@mui/material/IconButton'
-import InputLabel from '@mui/material/InputLabel'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
-import Switch from '@mui/material/Switch'
-import TextField from '@mui/material/TextField'
-import FormHelperText from '@mui/material/FormHelperText'
-import Typography from '@mui/material/Typography'
-
-// Third-party Imports
+import { useEffect, useState } from 'react'
+import {
+  Button,
+  Drawer,
+  Divider,
+  IconButton,
+  TextField,
+  Typography,
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  FormHelperText
+} from '@mui/material'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
+import axiosInstance from '@/utils/axiosinstance'
+import { toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
-export const country = {
-  india: { country: 'India' },
-  australia: { country: 'Australia' },
-  france: { country: 'France' },
-  brazil: { country: 'Brazil' },
-  us: { country: 'United States' },
-  china: { country: 'China' }
+const formatDate = dateString => {
+  if (!dateString) return 'N/A';
+  try {
+    const d = new Date(dateString);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  } catch (e) {
+    console.error('Error formatting date:', e);
+    return 'Invalid Date';
+  }
 }
 
-// Vars
-const initialData = {
-  contact: '',
-  address1: '',
-  address2: '',
-  town: '',
-  state: '',
-  postcode: ''
-}
+const DepartmentEditDrawer = ({ open, handleClose, setData, customerData, categoryId }) => {
+  const [loading, setLoading] = useState(false)
+  const [originalData, setOriginalData] = useState(null)
 
-const DepartmentEditDrawer = props => {
-  const [status, setStatus] = useState('');
-  
-  const { open, handleClose, setData, customerData } = props
-
-  // States
-  const [formData, setFormData] = useState(initialData)
-
-  // Hooks
   const {
     control,
     reset: resetForm,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    setValue
   } = useForm({
     defaultValues: {
-      fullName: '',
-      email: '',
-      country: ''
+      departmentName: '',
+      status: ''
     }
   })
 
-  const onSubmit = data => {
-    const newData = {
-      id: (customerData?.length && customerData?.length + 1) || 1,
-      customer: data.fullName,
-      customerId: customerData?.[Math.floor(Math.random() * 100) + 1].customerId ?? '1',
-      email: data.email,
-      country: `${country[data.country].country}`,
-      countryCode: 'st',
-      countryFlag: `/images/cards/${data.country}.png`,
-      order: Math.floor(Math.random() * 1000) + 1,
-      totalSpent: Math.floor(Math.random() * (1000000 - 100) + 100) / 100,
-      avatar: `/images/avatars/${Math.floor(Math.random() * 8) + 1}.png`
+  useEffect(() => {
+    if (categoryId && customerData?.length) {
+      const department = customerData.find(item => item.id === categoryId)
+      if (department) {
+        const normalizedStatus = department.status === true || department.status === 'true' ? 'true' : 'false'
+        setOriginalData({
+          departmentName: department.departmentName,
+          status: normalizedStatus
+        })
+        setValue('departmentName', department.departmentName)
+        setValue('status', normalizedStatus)
+      }
+    } else {
+      resetForm()
+      setOriginalData(null)
+    }
+  }, [categoryId, customerData, setValue, resetForm])
+
+  const onSubmit = async data => {
+    if (!data.departmentName || !data.status) {
+      toast.error('Department name and status are required.')
+      return
     }
 
-    setData([...(customerData ?? []), newData])
-    resetForm({ fullName: '', email: '', country: '' })
-    setFormData(initialData)
-    handleClose()
+    if (
+      originalData &&
+      data.departmentName.trim() === originalData.departmentName.trim() &&
+      data.status === originalData.status
+    ) {
+      toast.info('No fields to update')
+      return
+    }
+
+    if (loading) return;
+    setLoading(true)
+
+    try {
+      const payload = {
+        department: data.departmentName.trim(),
+        status: data.status === 'true'
+      }
+
+      const response = await axiosInstance.put(`/dept/${categoryId}`, payload)
+
+      if (response.data?.status === 200) {
+        const resData = response.data.data
+        const updatedDepartment = {
+          id: resData._id,
+          departmentName: resData.department,
+          status: resData.status.toString(),
+          createdBy: resData.created_by?.user_name || 'Unknown',
+          createdDate: resData.created_date ? formatDate(resData.created_date) : '',
+          updatedDate: resData.updated_date,
+          formattedCreatedDate: formatDate(resData.created_date)
+        }
+
+        setData(prev => {
+          const newData = prev.map(item => (item.id === updatedDepartment.id ? updatedDepartment : item))
+          return newData
+        })
+
+        toast.success(response.data.message)
+        resetForm()
+        handleClose()
+      } else {
+        toast.error(response.data.message || 'Failed to update department')
+      }
+    } catch (error) {
+      console.error('Error updating department:', error)
+      toast.error(error.response?.data?.message || 'An error occurred while updating the department.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleReset = () => {
+    resetForm()
+    setOriginalData(null)
     handleClose()
-    resetForm({ fullName: '', email: '', country: '' })
-    setFormData(initialData)
   }
 
   return (
@@ -104,54 +151,50 @@ const DepartmentEditDrawer = props => {
       <Divider />
       <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
         <div className='p-5'>
-          <form onSubmit={handleSubmit(data => onSubmit(data))} className='flex flex-col gap-5'>
-            {/* <Typography color='text.primary' className='font-medium'>
-              Basic Information
-            </Typography> */}
+          <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
             <Controller
-              name='fullName'
+              name='departmentName'
               control={control}
-              rules={{ required: true }}
+              rules={{
+                required: 'This field is required.',
+                maxLength: { value: 50, message: 'Cannot exceed 50 characters.' }
+              }}
               render={({ field }) => (
                 <TextField
                   {...field}
                   fullWidth
                   label='Department Name'
-                  placeholder=''
-                  {...(errors.fullName && { error: true, helperText: 'This field is required.' })}
+                  placeholder='Enter department name'
+                  error={Boolean(errors.departmentName)}
+                  helperText={errors.departmentName?.message}
                 />
               )}
             />
 
-            <FormControl fullWidth>
-              <InputLabel id='country' error={Boolean(errors.country)}></InputLabel>
-              
-              <FormControl fullWidth className=''>
-                <InputLabel id='status-select'>Status</InputLabel>
-                <Select
-                  fullWidth
-                  id='select-status'
-                  label='Status'
-                  value={status}
-                  onChange={e => setStatus(e.target.value)}
-                  labelId='status-select'
-                >
-                  <MenuItem value=''>Select Status</MenuItem>
-                  <MenuItem value='Scheduled'>Scheduled</MenuItem>
-                  <MenuItem value='Published'>Publish</MenuItem>
-                  <MenuItem value='Inactive'>Inactive</MenuItem>
-                </Select>
-              </FormControl>
-              {errors.country && <FormHelperText error>This field is required.</FormHelperText>}
+            <FormControl fullWidth error={Boolean(errors.status)}>
+              <InputLabel id='status-label'>Status</InputLabel>
+              <Controller
+                name='status'
+                control={control}
+                rules={{ required: 'Status is required.' }}
+                render={({ field }) => (
+                  <Select {...field} labelId='status-label' label='Status' value={field.value || ''}>
+                    <MenuItem value=''>Select Status</MenuItem>
+                    <MenuItem value='true'>Active</MenuItem>
+                    <MenuItem value='false'>Inactive</MenuItem>
+                  </Select>
+                )}
+              />
+              {errors.status && <FormHelperText>{errors.status?.message}</FormHelperText>}
             </FormControl>
 
             <div className='flex items-center gap-4'>
-              <Button variant='contained' type='submit'>
-                Submit
+              <Button variant='contained' type='submit' disabled={loading}>
+                {loading ? <CircularProgress size={24} /> : 'Update'}
               </Button>
-              {/* <Button variant='outlined' color='error' type='reset' onClick={handleReset}>
-                Discard
-              </Button> */}
+              <Button variant='outlined' color='secondary' onClick={handleReset}>
+                Cancel
+              </Button>
             </div>
           </form>
         </div>

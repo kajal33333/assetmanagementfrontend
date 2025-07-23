@@ -1,102 +1,178 @@
-// React Imports
-import { useState } from 'react'
 
-// MUI Imports
-import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
-import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
-import Select from '@mui/material/Select'
-import MenuItem from '@mui/material/MenuItem'
-import FormControl from '@mui/material/FormControl'
-import InputLabel from '@mui/material/InputLabel'
-import Typography from '@mui/material/Typography'
 
-// Third-party Imports
+'use client'
+
+import { useState, useEffect } from 'react'
+import {
+  Button,
+  Drawer,
+  Divider,
+  IconButton,
+  TextField,
+  Typography,
+  CircularProgress
+} from '@mui/material'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
+import axiosInstance from '@/utils/axiosinstance'
+import { toast, ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
-const StatusEditDrawer = props => {
-  const { open, handleClose, setData, customerData } = props
+const StatusEditDrawer = ({ open, handleClose, setData, customerData, categoryId }) => {
+  const [loading, setLoading] = useState(false)
+  const [apiError, setApiError] = useState(null)
+  const [originalStatus, setOriginalStatus] = useState('')
 
   const {
     control,
-    handleSubmit,
     reset: resetForm,
-    formState: { errors }
+    handleSubmit,
+    formState: { errors },
+    setValue
   } = useForm({
     defaultValues: {
       status: ''
     }
   })
 
-  const onSubmit = data => {
-    // Example handling: update customer status
-    const updatedData = {
-      ...customerData,
-      status: data.status
+  const formatDate = iso => {
+  const d = new Date(iso)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  return `${day}-${month}-${year}`
+}
+
+
+  useEffect(() => {
+    if (categoryId && customerData?.length) {
+      const item = customerData.find(entry => entry.id === categoryId)
+      if (item) {
+        setValue('status', item.categoryName || '')
+        setOriginalStatus(item.categoryName || '')
+      }
+    } else {
+      resetForm()
+      setOriginalStatus('')
+    }
+  }, [categoryId, customerData, setValue, resetForm])
+
+  const onSubmit = async data => {
+    if (!data.status) {
+      setApiError('Status cannot be empty.')
+      return
     }
 
-    setData(updatedData)
-    resetForm({ status: '' })
-    handleClose()
+    // Check if no changes
+    if (data.status.trim() === originalStatus.trim()) {
+      toast.info('No fields to update')
+      return
+    }
+
+    setLoading(true)
+    setApiError(null)
+
+    try {
+      const payload = { status: data.status.trim() }
+
+      const response = await axiosInstance.put(`/status/${categoryId}`, payload)
+      const resData = response.data?.data
+
+      if (response.status === 200 && resData) {
+        const updatedItem = {
+          _id: resData._id,
+          status: resData.status,
+          parent_category: resData.parent_category || null,
+          created_by: resData.created_by || { user_name: 'Unknown' },
+          createdDate: resData.created_date ? formatDate(resData.created_date) : '',
+        }
+
+        setData(updatedItem)
+        toast.success(response.data.message)
+        resetForm()
+        setOriginalStatus(resData.status)
+        handleClose()
+      } else {
+        toast.error(response.data.message)
+      }
+    } catch (error) {
+      console.error('Error updating status:', error)
+      toast.error(error.response?.data?.message || 'Something went wrong while updating.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleReset = () => {
-    resetForm({ status: '' })
+    resetForm()
+    setApiError(null)
+    setOriginalStatus('')
     handleClose()
   }
 
   return (
-    <Drawer
-      open={open}
-      anchor='right'
-      variant='temporary'
-      onClose={handleReset}
-      ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
-    >
-      <div className='flex items-center justify-between p-5'>
-        <Typography variant='h5'>Edit Status</Typography>
-        <IconButton size='small' onClick={handleReset}>
-          <i className='ri-close-line text-2xl' />
-        </IconButton>
-      </div>
-      <Divider />
-      <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
-        <div className='p-5'>
-          <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
-            <FormControl fullWidth error={Boolean(errors.status)}>
-              <InputLabel id='status-select'>Status</InputLabel>
+    <>
+      <Drawer
+        open={open}
+        anchor='right'
+        variant='temporary'
+        onClose={handleReset}
+        ModalProps={{ keepMounted: true }}
+        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+      >
+        <div className='flex items-center justify-between p-5'>
+          <Typography variant='h5'>Edit Status</Typography>
+          <IconButton size='small' onClick={handleReset}>
+            <i className='ri-close-line text-2xl' />
+          </IconButton>
+        </div>
+        <Divider />
+        <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
+          <div className='p-5'>
+            <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
               <Controller
                 name='status'
                 control={control}
-                rules={{ required: true }}
+                rules={{
+                  required: 'Status cannot be empty.',
+                  maxLength: {
+                    value: 50,
+                    message: 'Status must not exceed 50 characters.'
+                  }
+                }}
                 render={({ field }) => (
-                  <Select {...field} label='Status' labelId='status-select'>
-                    <MenuItem value=''>Select Status</MenuItem>
-                    <MenuItem value='Scheduled'>Scheduled</MenuItem>
-                    <MenuItem value='Published'>Publish</MenuItem>
-                    <MenuItem value='Inactive'>Inactive</MenuItem>
-                  </Select>
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label='Status'
+                    placeholder='Enter status (e.g. Active, Inactive)'
+                    error={Boolean(errors.status)}
+                    helperText={errors.status?.message}
+                  />
                 )}
               />
-              {errors.status && (
-                <Typography variant='caption' color='error'>
-                  This field is required.
+
+              {apiError && (
+                <Typography color='error' variant='body2'>
+                  {apiError}
                 </Typography>
               )}
-            </FormControl>
 
-            <div className='flex items-center gap-4'>
-              <Button variant='contained' type='submit'>
-                Submit
-              </Button>
-            </div>
-          </form>
-        </div>
-      </PerfectScrollbar>
-    </Drawer>
+              <div className='flex items-center gap-4'>
+                <Button variant='contained' type='submit' disabled={loading}>
+                  {loading ? <CircularProgress size={24} /> : 'Update'}
+                </Button>
+                <Button variant='outlined' color='secondary' onClick={handleReset}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </div>
+        </PerfectScrollbar>
+      </Drawer>
+
+     
+    </>
   )
 }
 

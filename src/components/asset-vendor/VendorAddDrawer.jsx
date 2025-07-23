@@ -1,265 +1,304 @@
-// React Imports
-import { useState } from 'react'
+'use client'
 
-// MUI Imports
-import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
-import Divider from '@mui/material/Divider'
-import FormControl from '@mui/material/FormControl'
-import IconButton from '@mui/material/IconButton'
-import InputLabel from '@mui/material/InputLabel'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
-import Switch from '@mui/material/Switch'
-import TextField from '@mui/material/TextField'
-import FormHelperText from '@mui/material/FormHelperText'
-import Typography from '@mui/material/Typography'
+import {
+  Drawer,
+  IconButton,
+  Typography,
+  TextField,
+  Button,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Select,
+  CircularProgress
+} from '@mui/material'
+import CloseIcon from '@mui/icons-material/Close'
+import { CloudUpload } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+import axiosInstance from '@/utils/axiosinstance'
 
-// Third-party Imports
-import PerfectScrollbar from 'react-perfect-scrollbar'
-import { useForm, Controller } from 'react-hook-form'
-
-export const country = {
-  india: { country: 'India' },
-  australia: { country: 'Australia' },
-  france: { country: 'France' },
-  brazil: { country: 'Brazil' },
-  us: { country: 'United States' },
-  china: { country: 'China' }
-}
-
-// Vars
-const initialData = {
-  contact: '',
-  address1: '',
-  address2: '',
-  town: '',
+const initialValues = {
+  vendor_name: '',
+  email: '',
+  contact_person_name: '',
+  contact_person_mobile: '',
+  address: '',
+  city: '',
   state: '',
-  postcode: ''
+  pincode: '',
+  country: '',
+  file_attached: null,
+  status: ''
 }
 
-const AssetAddVendorDrawer = props => {
-  // Props
-  const { open, handleClose, setData, customerData } = props
+const AssetAddVendorDrawer = ({ open, handleClose, setData, customerData }) => {
+  const [formData, setFormData] = useState(initialValues)
+  const [errors, setErrors] = useState({})
+  const [loading, setLoading] = useState(false)
+  const fileInputRef = useRef(null)
 
-  // States
-  const [formData, setFormData] = useState(initialData)
-
-  // Hooks
-  const {
-    control,
-    reset: resetForm,
-    handleSubmit,
-    formState: { errors }
-  } = useForm({
-    defaultValues: {
-      fullName: '',
-      email: '',
-      country: ''
+  useEffect(() => {
+    if (!open) {
+      setFormData(initialValues)
+      setErrors({})
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
-  })
+  }, [open])
 
-  const onSubmit = data => {
-    const newData = {
-      id: (customerData?.length && customerData?.length + 1) || 1,
-      customer: data.fullName,
-      customerId: customerData?.[Math.floor(Math.random() * 100) + 1].customerId ?? '1',
-      email: data.email,
-      country: `${country[data.country].country}`,
-      countryCode: 'st',
-      countryFlag: `/images/cards/${data.country}.png`,
-      order: Math.floor(Math.random() * 1000) + 1,
-      totalSpent: Math.floor(Math.random() * (1000000 - 100) + 100) / 100,
-      avatar: `/images/avatars/${Math.floor(Math.random() * 8) + 1}.png`
+  const validateField = (name, value) => {
+    const errs = {}
+
+    if (name === 'vendor_name' && !value.trim()) errs.vendor_name = 'Vendor name is required'
+
+    if (name === 'email') {
+      if (!value.trim()) errs.email = 'Email is required'
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errs.email = 'Invalid email format'
     }
 
-    setData([...(customerData ?? []), newData])
-    resetForm({ fullName: '', email: '', country: '' })
-    setFormData(initialData)
-    handleClose()
+    if (name === 'contact_person_name' && !value.trim()) errs.contact_person_name = 'Contact person name is required'
+
+    if (name === 'contact_person_mobile' && !/^\d{10}$/.test(value)) {
+      errs.contact_person_mobile = 'Mobile number must be 10 digits'
+    }
+    if (name === 'pincode' && value && !/^\d{6}$/.test(value)) errs.pincode = 'Pincode must be 6 digits'
+    if (name === 'file_attached' && !value) errs.file_attached = 'Registration certificate is required'
+    if (name === 'status' && !value) errs.status = 'Status is required'
+    return errs
   }
 
-  const handleReset = () => {
-    handleClose()
-    resetForm({ fullName: '', email: '', country: '' })
-    setFormData(initialData)
+  const validate = () => {
+    const errs = {}
+    Object.keys(formData).forEach(key => {
+      if (!['address', 'city', 'state', 'pincode', 'country'].includes(key)) {
+        Object.assign(errs, validateField(key, formData[key]))
+      }
+    })
+    return errs
+  }
+
+  const handleFileChange = e => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0]
+      if (file && (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'application/pdf')) {
+        if (file.size > 5 * 1024 * 1024) {
+          setErrors(prev => ({ ...prev, file_attached: 'File size must be less than 5MB' }))
+          return
+        }
+        setFormData(prev => ({ ...prev, file_attached: file }))
+        setErrors(prev => ({ ...prev, file_attached: '' }))
+      } else {
+        setFormData(prev => ({ ...prev, file_attached: null }))
+        setErrors(prev => ({
+          ...prev,
+          file_attached: 'Please upload a valid JPEG, PNG, or PDF file'
+        }))
+        if (fileInputRef.current) fileInputRef.current.value = ''
+      }
+    }
+  }
+
+  const handleSubmit = async e => {
+    e.preventDefault()
+    const validationErrors = validate()
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      toast.error('Please fill all required fields correctly')
+      return
+    }
+
+    if (loading) return
+
+    setLoading(true)
+
+    try {
+      const formDataToSend = new FormData()
+      formDataToSend.append('vendor_name', formData.vendor_name)
+      formDataToSend.append('email', formData.email)
+      formDataToSend.append('contact_person_name', formData.contact_person_name)
+      formDataToSend.append('contact_person_mobile', formData.contact_person_mobile)
+      formDataToSend.append('address', formData.address || '')
+      formDataToSend.append('city', formData.city || '')
+      formDataToSend.append('state', formData.state || '')
+      formDataToSend.append('pincode', formData.pincode || '')
+      formDataToSend.append('country', formData.country || '')
+      formDataToSend.append('reg_certificate', formData.file_attached)
+      formDataToSend.append('status', formData.status === 'Active')
+
+      const response = await axiosInstance.post('/vendor', formDataToSend, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      if (response.data?.status === 200) {
+        const newVendor = response.data.data
+        const mappedVendor = {
+          id: newVendor._id,
+          categoryName: newVendor.vendor_name,
+          parentCategory: newVendor.vendor_code || 'None',
+          email: newVendor.email,
+          contact_person_name: newVendor.contact_person_name,
+          contact_person_mobile: newVendor.contact_person_mobile,
+          address: newVendor.address || '',
+          city: newVendor.city,
+          state: newVendor.state,
+          pincode: newVendor.pincode,
+          country: newVendor.country,
+          reg_certificate: newVendor.reg_certificate,
+          status: newVendor.status.toString(),
+          createdBy: newVendor.created_by?.user_name || 'Unknown',
+          createdDate: newVendor.created_date,
+          updatedDate: newVendor.updated_date,
+          formattedCreatedDate: newVendor.created_date
+            ? new Date(newVendor.created_date)
+                .toLocaleDateString('en-GB', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric'
+                })
+                .split('/')
+                .join('-')
+            : 'N/A'
+        }
+
+        setData(prevData => [mappedVendor, ...prevData])
+        toast.success(response.data.message || 'Vendor added successfully')
+        setFormData(initialValues)
+        if (fileInputRef.current) fileInputRef.current.value = ''
+        handleClose()
+      } else {
+        toast.error(response.data?.message || 'Failed to add vendor.')
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          (error.code === 'ERR_NETWORK' ? 'Network error: Please check your connection.' : 'Failed to add vendor.')
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleChange = e => {
+    const { name, value } = e.target
+
+    if (name === 'contact_person_mobile' || name === 'pincode') {
+      const numeric = value.replace(/\D/g, '')
+      const maxLength = name === 'contact_person_mobile' ? 10 : 6
+      if (numeric.length <= maxLength) {
+        setFormData(prev => ({ ...prev, [name]: numeric }))
+        setErrors(prev => ({ ...prev, [name]: validateField(name, numeric)[name] || '' }))
+      }
+      return
+    }
+
+    if (name === 'status') {
+      setFormData(prev => ({ ...prev, status: value }))
+      setErrors(prev => ({ ...prev, status: validateField('status', value).status || '' }))
+      return
+    }
+
+    setFormData(prev => ({ ...prev, [name]: value }))
+    setErrors(prev => ({ ...prev, [name]: validateField(name, value)[name] || '' }))
   }
 
   return (
-    <Drawer
-      open={open}
-      anchor='right'
-      variant='temporary'
-      onClose={handleReset}
-      ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
-    >
-      <div className='flex items-center justify-between p-5'>
-        <Typography variant='h5'>Add Vendor</Typography>
-        <IconButton size='small' onClick={handleReset}>
-          <i className='ri-close-line text-2xl' />
-        </IconButton>
-      </div>
-      <Divider />
-      <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
-        <div className='p-5'>
-          <form onSubmit={handleSubmit(data => onSubmit(data))} className='flex flex-col gap-5'>
-            {/* <Typography color='text.primary' className='font-medium'>
-              Basic Information
-            </Typography> */}
-            <Controller
-              name=''
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Vendor Name'
-                  placeholder=''
-                  {...(errors.fullName && { error: true, helperText: 'This field is required.' })}
-                />
-              )}
-            />
-            <Controller
-              name=''
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Vendor Code'
-                  placeholder=''
-                  {...(errors.fullName && { error: true, helperText: 'This field is required.' })}
-                />
-              )}
-            />
-            <Controller
-              name=''
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Contact Person Name'
-                  placeholder=''
-                  {...(errors.fullName && { error: true, helperText: 'This field is required.' })}
-                />
-              )}
-            />
-            <Controller
-              name=''
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Contact Person Mobile'
-                  placeholder=''
-                  {...(errors.fullName && { error: true, helperText: 'This field is required.' })}
-                />
-              )}
-            />
-            <Controller
-              name=''
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Address'
-                  placeholder=''
-                  {...(errors.fullName && { error: true, helperText: 'This field is required.' })}
-                />
-              )}
-            />
-
-            <FormControl fullWidth>
-              <InputLabel id='brand' error={Boolean(errors.country)}></InputLabel>
-              <Controller
-                name=''
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <FormControl fullWidth>
-                    <InputLabel id='category-select'>City</InputLabel>
-                    <Select label='Parent Category*' {...field} error={Boolean(errors.country)}>
-                      <MenuItem value=''>Select Category</MenuItem>
-                      <MenuItem value='Accessories'>Accessories</MenuItem>
-                      <MenuItem value='Home Decor'>Home Decor</MenuItem>
-                      <MenuItem value='Electronics'>Electronics</MenuItem>
-                      <MenuItem value='Shoes'>Shoes</MenuItem>
-                      <MenuItem value='Office'>Office</MenuItem>
-                    </Select>
-                  </FormControl>
-                )}
-              />
-              <FormControl fullWidth className='mt-5'>
-                <InputLabel id='status-select'>State</InputLabel>
-                <Select
-                  fullWidth
-                  id='select-status'
-                  label='Status'
-                  value={status}
-                  onChange={e => setStatus(e.target.value)}
-                  labelId='status-select'
-                >
-                  <MenuItem value=''>Select Status</MenuItem>
-                  <MenuItem value='Scheduled'>Scheduled</MenuItem>
-                  <MenuItem value='Published'>Publish</MenuItem>
-                  <MenuItem value='Inactive'>Inactive</MenuItem>
-                </Select>
-              </FormControl>
-              <Controller
-                name=''
-                control={control}
-                rules={{ required: true }}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    fullWidth
-                    label='Piccode'
-                    className='my-5'
-                    placeholder=''
-                    {...(errors.fullName && { error: true, helperText: 'This field is required.' })}
-                  />
-                )}
-              />
-              <FormControl fullWidth className=''>
-                <InputLabel id='status-select'>Status</InputLabel>
-                <Select
-                  fullWidth
-                  id='select-status'
-                  label='Country'
-                  value={status}
-                  onChange={e => setStatus(e.target.value)}
-                  labelId='status-select'
-                >
-                  <MenuItem value=''>Select Status</MenuItem>
-                  <MenuItem value='Scheduled'>Scheduled</MenuItem>
-                  <MenuItem value='Published'>Publish</MenuItem>
-                  <MenuItem value='Inactive'>Inactive</MenuItem>
-                </Select>
-              </FormControl>
-              {errors.country && <FormHelperText error>This field is required.</FormHelperText>}
-            </FormControl>
-            {errors.country && <FormHelperText error>This field is required.</FormHelperText>}
-
-            <div className='flex items-center gap-4'>
-              <Button variant='contained' type='submit'>
-                Submit
-              </Button>
-              {/* <Button variant='outlined' color='error' type='reset' onClick={handleReset}>
-                Discard
-              </Button> */}
-            </div>
-          </form>
+    <Drawer anchor='right' open={open} onClose={handleClose}>
+      <div className='w-full sm:w-[400px] p-5 flex flex-col gap-4'>
+        <div className='flex justify-between items-center mb-2'>
+          <Typography variant='h6'>Add Vendor</Typography>
+          <IconButton onClick={handleClose}>
+            <CloseIcon />
+          </IconButton>
         </div>
-      </PerfectScrollbar>
+        <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
+          {[
+            { name: 'vendor_name', label: 'Vendor Name', required: true },
+            { name: 'email', label: 'Email', required: true },
+            { name: 'contact_person_name', label: 'Contact Person Name', required: true },
+            { name: 'contact_person_mobile', label: 'Mobile No.', required: true },
+            { name: 'address', label: 'Address (Optional)' },
+            { name: 'city', label: 'City (Optional)' },
+            { name: 'state', label: 'State (Optional)' },
+            { name: 'pincode', label: 'Pincode (Optional)' },
+            { name: 'country', label: 'Country (Optional)' }
+          ].map(({ name, label, required }) => (
+            <TextField
+              key={name}
+              name={name}
+              label={label}
+              value={formData[name]}
+              onChange={handleChange}
+              fullWidth
+              error={!!errors[name]}
+              helperText={errors[name]}
+              required={required}
+              inputProps={{
+                ...(name === 'contact_person_mobile' ? { maxLength: 10, inputMode: 'numeric' } : {}),
+                ...(name === 'pincode' ? { maxLength: 6, inputMode: 'numeric' } : {})
+              }}
+            />
+          ))}
+
+          <div>
+            <Button variant='outlined' component='label' fullWidth className='h-[56px] text-gray-500 border-gray-300'>
+              <CloudUpload className='text-gray-500 mr-2' />
+              Registration Certificate *
+              <input
+                type='file'
+                name='file_attached'
+                accept='image/jpeg,image/png,application/pdf'
+                onChange={handleFileChange}
+                ref={fileInputRef}
+                hidden
+              />
+            </Button>
+            {formData.file_attached && (
+              <Typography variant='body2' mt={1}>
+                {formData.file_attached.name}
+              </Typography>
+            )}
+            {errors.file_attached && (
+              <Typography variant='caption' color='error'>
+                {errors.file_attached}
+              </Typography>
+            )}
+          </div>
+
+          <FormControl fullWidth error={!!errors.status}>
+            <InputLabel id='vendor-status-label'>Status </InputLabel>
+            <Select
+              name='status'
+              labelId='vendor-status-label'
+              label='Status *'
+              value={formData.status}
+              onChange={handleChange}
+            >
+              <MenuItem value='' disabled>
+                Select Status
+              </MenuItem>
+              <MenuItem value='Active'>Active</MenuItem>
+              <MenuItem value='Inactive'>Inactive</MenuItem>
+            </Select>
+            {errors.status && (
+              <Typography variant='caption' color='error'>
+                {errors.status}
+              </Typography>
+            )}
+          </FormControl>
+
+          <div className='flex justify-end gap-2 mt-4'>
+            <Button onClick={handleClose} variant='outlined' disabled={loading}>
+              Cancel
+            </Button>
+            <Button type='submit' variant='contained' color='primary' disabled={loading}>
+              {loading ? <CircularProgress size={24} /> : 'Submit'}
+            </Button>
+          </div>
+        </form>
+      </div>
     </Drawer>
   )
 }
