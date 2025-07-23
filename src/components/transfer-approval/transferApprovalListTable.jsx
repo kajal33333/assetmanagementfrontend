@@ -1,5 +1,3 @@
-
-
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
@@ -20,7 +18,7 @@ import {
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import axiosInstance from '@/utils/axiosinstance'
-import { getCookie, setCookie } from 'cookies-next';
+import { getCookie, setCookie } from 'cookies-next'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import { useParams } from 'next/navigation'
 
@@ -39,7 +37,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 const TransferApprovalListTable = () => {
   const router = useRouter()
   const { lang: locale } = useParams()
- const defaultPageSize = parseInt(getCookie('categoryPageSize')) || 10
+  const defaultPageSize = parseInt(getCookie('categoryPageSize')) || 10
 
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -71,25 +69,28 @@ const TransferApprovalListTable = () => {
       })
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
-       const mappedData = response.data.data.slice(0, pageSize).map(item => {
-  const created = new Date(item.created_date)
-  const approved = item.approved_date ? new Date(item.approved_date) : null
+        const mappedData = response.data.data.slice(0, pageSize).map(item => {
+          const created = new Date(item.created_date)
+          const approved = item.approved_date ? new Date(item.approved_date) : null
 
-  return {
-    id: item._id?.toString() || `temp-${Math.random()}`,
-    assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
-    assetName: item.asset?.map(asset => asset.asset_name).join(', ') || 'None',
-    oldLocation: item.asset?.map(asset => asset.location?.location).join(', ') || 'None',
-    newLocation: item.new_location?.location || 'None',
-    remarks: item.remark || item.transfer_remark || 'None',
-    status: item.transfer_status?.status?.toLowerCase() || 'pending',
-    createdDate: created.toLocaleDateString(),
-    createdTime: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    approvedBy: item.approved_by?.user_name || '—',
-    approvedDate: approved ? approved.toLocaleDateString() : '—'
-  }
-})
-
+          return {
+            id: item._id?.toString() || `temp-${Math.random()}`,
+            assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
+            assetName: item.asset?.map(asset => asset.asset_name).join(', ') || 'None',
+            oldLocation: item.asset?.map(asset => asset.location?.location).join(', ') || 'None',
+            // oldAllotedTo: item.asset?.map(a => a.alloted_to?.user_name).join(', ') || 'None',
+            // newAllotedTo: item.new_allocated?.user_name || 'None',
+            oldAllotedTo: item.asset?.map(a => a.alloted_to?.user_name || 'None').join(', '),
+  newAllotedTo: item.new_allocated?.user_name || 'None',
+            newLocation: item.new_location?.location || 'None',
+            remarks: item.remark || item.transfer_remark || 'None',
+            status: item.transfer_status?.status?.toLowerCase() || 'pending',
+            createdDate: created.toLocaleDateString(),
+            createdTime: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            approvedBy: item.approved_by?.user_name || '—',
+            approvedDate: approved ? approved.toLocaleDateString() : '—'
+          }
+        })
 
         setData(mappedData)
         setFilteredData(mappedData)
@@ -129,117 +130,147 @@ const TransferApprovalListTable = () => {
     }
   }, [])
 
-  const columnDefs = useMemo(() => [
-    {
-      headerName: 'Asset Code',
-      field: 'assetCode',
-      width: 200,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Asset Name',
-      field: 'assetName',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Old Location',
-      field: 'oldLocation',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'New Location',
-      field: 'newLocation',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: ' Transfer Remarks',
-      field: 'remarks',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellRenderer: params => (
-        <Chip
-          label={params.data.status || 'Pending'}
-          variant='tonal'
-          color={getStatusColor(params.data.status)}
-          size='small'
-        />
-      ),
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-   {
-  headerName: 'Approved / Rejected By',
-  field: 'approvedBy',
-  width: 200,
-  cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 10px',
-    fontSize: '0.875rem',
-    color: '#000000'
-  }
-},
-
-     {
-  headerName: 'Updated Date',
-  field: 'approvedDate',
-  width: 160,
-  cellStyle: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '0 10px',
-    fontSize: '0.875rem',
-    color: '#000000'
-  }
-},
+  const columnDefs = useMemo(
+    () => [
+      {
+        headerName: 'Asset Code',
+        field: 'assetCode',
+        width: 200,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Asset Name',
+        field: 'assetName',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Old Location',
+        field: 'oldLocation',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'New Location',
+        field: 'newLocation',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Old Alloted To',
+        field: 'oldAllotedTo',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000'
+        }
+      },
 {
-      headerName: 'Created Date',
-      field: 'createdDate',
-      width: 160,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Created Time',
-      field: 'createdTime',
-      width: 140,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
+  headerName: 'New Alloted To',
+  field: 'newAllotedTo',
+  width: 250,
+  filter: 'agTextColumnFilter',
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
+},
 
-    {
-      headerName: 'Actions',
-      field: 'actions',
-      width: 210,
-      sortable: false,
-      filter: false,
-      cellRenderer: params => (
-        <div className='flex items-center gap-1 h-full'>
-          <IconButton
+      {
+        headerName: ' Transfer Remarks',
+        field: 'remarks',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellRenderer: params => (
+          <Chip
+            label={params.data.status || 'Pending'}
+            variant='tonal'
+            color={getStatusColor(params.data.status)}
             size='small'
-            onClick={() => {
-              router.push(`/${locale}/asset-managements/view-transferapproval/${params.data.id}`)
-            }}
-          >
-            <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-          </IconButton>
-        </div>
-      )
-    }
-  ], [])
+          />
+        ),
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Approved / Rejected By',
+        field: 'approvedBy',
+        width: 200,
+        cellStyle: {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000'
+        }
+      },
+
+      {
+        headerName: 'Updated Date',
+        field: 'approvedDate',
+        width: 160,
+        cellStyle: {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000'
+        }
+      },
+      {
+        headerName: 'Created Date',
+        field: 'createdDate',
+        width: 160,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Created Time',
+        field: 'createdTime',
+        width: 140,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+
+      {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 210,
+        sortable: false,
+        filter: false,
+        cellRenderer: params => (
+          <div className='flex items-center gap-1 h-full'>
+            <IconButton
+              size='small'
+              onClick={() => {
+                router.push(`/${locale}/asset-managements/view-transferapproval/${params.data.id}`)
+              }}
+            >
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+            </IconButton>
+          </div>
+        )
+      }
+    ],
+    []
+  )
 
   const handlePageChange = (event, newPage) => {
     setPagination(prev => ({ ...prev, currentPage: newPage }))
@@ -252,6 +283,8 @@ const TransferApprovalListTable = () => {
         item =>
           item.assetName?.toLowerCase().includes(value.toLowerCase()) ||
           item.oldLocation?.toLowerCase().includes(value.toLowerCase()) ||
+          item.oldAllotedTo?.toLowerCase().includes(value.toLowerCase()) ||
+           item.newAllotedTo?.toLowerCase().includes(value.toLowerCase()) ||
           item.newLocation?.toLowerCase().includes(value.toLowerCase()) ||
           item.remarks?.toLowerCase().includes(value.toLowerCase()) ||
           item.createdDate?.toLowerCase().includes(value.toLowerCase()) ||
@@ -301,18 +334,17 @@ const TransferApprovalListTable = () => {
               select
               size='small'
               value={pagination.pageSize}
-             onChange={e => {
-  const newSize = parseInt(e.target.value)
+              onChange={e => {
+                const newSize = parseInt(e.target.value)
 
-  setCookie('categoryPageSize', newSize)
-  setPagination(prev => ({
-    ...prev,
-    pageSize: newSize,
-    currentPage: 1,
-    totalPages: Math.ceil(prev.totalItems / newSize)
-  }))
-}}
-
+                setCookie('categoryPageSize', newSize)
+                setPagination(prev => ({
+                  ...prev,
+                  pageSize: newSize,
+                  currentPage: 1,
+                  totalPages: Math.ceil(prev.totalItems / newSize)
+                }))
+              }}
             >
               {[10, 15, 20].map(size => (
                 <MenuItem key={size} value={size}>
