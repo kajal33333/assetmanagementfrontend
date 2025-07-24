@@ -1,3 +1,4 @@
+
 'use client'
 
 // React Imports
@@ -16,20 +17,21 @@ import TextField from '@mui/material/TextField'
 import FormHelperText from '@mui/material/FormHelperText'
 import Typography from '@mui/material/Typography'
 
-// Third-party Imports
+
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
 
-// Vars
+import axiosInstance from '@/utils/axiosinstance'
+
+
 const initialData = {
   condition: '',
   status: ''
 }
 
-const ConditionAddDrawer = ({ open, handleClose, setData,refreshData }) => {
-  // Hooks
+const ConditionAddDrawer = ({ open, handleClose, setData, refreshData }) => {
+
   const {
     control,
     reset: resetForm,
@@ -42,27 +44,31 @@ const ConditionAddDrawer = ({ open, handleClose, setData,refreshData }) => {
     }
   })
 
-  const instance = axiosInstance()
+
+
   const onSubmit = async data => {
     try {
       const payload = {
         condition: data.condition,
-        status: data.status === 'true' // Convert to boolean: true -> true, false -> false
+        status: data.status === 'true' 
       }
-      const response = await instance.post('api/condition', payload)
+
+      const response = await axiosInstance.post('condition', payload)
+
       if (response.data.status === 200) {
         refreshData()
-        
-         toast.success(response.data.message)
+
+        toast.success(response.data.message)
         resetForm({ condition: '', status: '' })
         handleClose()
       } else {
-         toast.error(response.data.message)
+        toast.error(response.data.message)
         console.error('Error response:', response.data)
       }
     } catch (error) {
       console.error('Error adding condition:', error)
       const errorMessage = error.response?.data?.message || error.message || 'Unknown error'
+
       if (error.response?.status === 401) {
         toast.error('Session expired. Please log in again.')
       } else {
@@ -99,11 +105,8 @@ const ConditionAddDrawer = ({ open, handleClose, setData,refreshData }) => {
               name='condition'
               control={control}
               rules={{ required: true }}
-
-              
               render={({ field }) => (
                 <FormControl fullWidth>
-
                   <InputLabel id='condition-select'>condition</InputLabel>
                   <Select
                     {...field}
@@ -137,6 +140,9 @@ const ConditionAddDrawer = ({ open, handleClose, setData,refreshData }) => {
                     labelId='status-select'
                     {...(errors.status && { error: true })}
                   >
+                     <MenuItem value='' disabled>
+                                            Select Status
+                                          </MenuItem>
                     <MenuItem value='true'>Active</MenuItem>
                     <MenuItem value='false'>Inactive</MenuItem>
                   </Select>

@@ -12,28 +12,19 @@ import ProductCard from '@views/apps/ecommerce/products/list/ProductCard'
 // Data Imports
 import { getEcommerceData } from '@/app/server/asset-category'
 
-// Component Imports
-// import MaterialTable from '@/views/material-table/materialTable'
-// import ProductCard from '@/views/apps/ecommerce/products/list/ProductCard'
-// import ProductListTable from '@/views/apps/ecommerce/products/list/ProductListTable'
+import RolePermissionPage from '@/components/rolePermissions/rolePermissions'
 
-const AssetList = async () => {
+const BrandList = async () => {
   // Vars
   const data = await getEcommerceData()
 
   return (
     <Grid container spacing={6}>
-      {/* <Grid size={{ xs: 12 }}>
-        <Typography variant='h4'>Asset Category</Typography>
-      </Grid> */}
-      {/* <Grid size={{ xs: 12 }}>
-        <ProductCard />
-      </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <AssetList productData={data?.products} />
+        <RolePermissionPage productData={data?.products} />
       </Grid>
     </Grid>
   )
 }
 
-export default AssetList
+export default BrandList

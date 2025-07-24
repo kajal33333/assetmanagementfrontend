@@ -1,146 +1,199 @@
-// React Imports
-import { useState } from 'react'
 
-// MUI Imports
-import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
-import Divider from '@mui/material/Divider'
-import FormControl from '@mui/material/FormControl'
-import IconButton from '@mui/material/IconButton'
-import InputLabel from '@mui/material/InputLabel'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
 
-import Typography from '@mui/material/Typography'
+'use client'
 
-// Third-party Imports
+import { useState, useEffect } from 'react'
+import {
+  Button,
+  Drawer,
+  Divider,
+  IconButton,
+  TextField,
+  Typography,
+  CircularProgress
+} from '@mui/material'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
+import axiosInstance from '@/utils/axiosinstance'
+import { toast } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
-export const country = {
-  india: { country: 'India' },
-  australia: { country: 'Australia' },
-  france: { country: 'France' },
-  brazil: { country: 'Brazil' },
-  us: { country: 'United States' },
-  china: { country: 'China' }
+const formatDateToDDMMYYYY = (dateString) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return 'Invalid Date';
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
 }
 
-const initialData = {
-  contact: '',
-  address1: '',
-  address2: '',
-  town: '',
-  state: '',
-  postcode: ''
-}
-
-const AssetAddStatusDrawer = props => {
-  const { open, handleClose, setData, customerData } = props
-  const [formData, setFormData] = useState(initialData)
-  const [status, setStatus] = useState('')
+const AssetAddStatusDrawer = ({ open, handleClose, setData, customerData, categoryId, fetchData }) => {
+  const [loading, setLoading] = useState(false)
+  const [apiError, setApiError] = useState(null)
 
   const {
     control,
     reset: resetForm,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    setValue
   } = useForm({
     defaultValues: {
-      fullName: '',
-      email: '',
-      country: ''
+      categoryName: ''
     }
   })
 
-  const onSubmit = data => {
-    const newData = {
-      id: (customerData?.length && customerData?.length + 1) || 1,
-      customer: data.fullName,
-      customerId: customerData?.[Math.floor(Math.random() * 100) + 1].customerId ?? '1',
-      email: data.email,
-      country: `${country[data.country]?.country || ''}`,
-      countryCode: 'st',
-      countryFlag: `/images/cards/${data.country}.png`,
-      order: Math.floor(Math.random() * 1000) + 1,
-      totalSpent: Math.floor(Math.random() * (1000000 - 100) + 100) / 100,
-      avatar: `/images/avatars/${Math.floor(Math.random() * 8) + 1}.png`
+  useEffect(() => {
+    if (categoryId && customerData?.length) {
+      const category = customerData.find(item => item.id === categoryId)
+      if (category) {
+        setValue('categoryName', category.categoryName)
+      }
+    } else {
+      resetForm()
+    }
+  }, [categoryId, customerData, setValue, resetForm])
+
+  const onSubmit = async data => {
+    if (!data.categoryName) {
+      setApiError('Status name is required.');
+      toast.error('Status name is required.');
+      return;
     }
 
-    setData([...(customerData ?? []), newData])
-    resetForm({ fullName: '', email: '', country: '' })
-    setFormData(initialData)
-    handleClose()
-  }
+    if (loading) return; // Prevent multiple submissions
+
+    setLoading(true);
+    setApiError(null);
+
+    try {
+      const payload = {
+        status: data.categoryName
+      };
+
+      console.log('Payload sent to API:', payload);
+      let response;
+      if (categoryId) {
+        response = await axiosInstance.put(`/status/${categoryId}`, payload);
+      } else {
+        response = await axiosInstance.post('/status', payload);
+      }
+
+      console.log('API Response:', response.data);
+      const resData = response.data?.data;
+
+      if (response.data?.status === 200) {
+        const updatedStatus = {
+          id: resData._id,
+          categoryName: resData.status,
+          parentCategory: 'None',
+          parentCategoryId: null,
+          status: resData.status.toString(), 
+          createdBy: resData.created_by?.user_name || 'Unknown',
+          createdDate: resData.created_date
+            ? new Date(resData.created_date).toISOString()
+            : new Date().toISOString(),
+          formattedCreatedDate: resData.created_date
+            ? formatDateToDDMMYYYY(resData.created_date)
+            : 'N/A'
+        };
+
+        setData(prev => {
+          const newData = categoryId
+            ? prev.map(item => (item.id === updatedStatus.id ? updatedStatus : item))
+            : [updatedStatus, ...prev];
+          console.log('Updated data:', newData);
+          return newData;
+        });
+
+        toast.success(categoryId ? 'Status updated successfully!' : 'Status added successfully!');
+        resetForm();
+        handleClose();
+      } else {
+        const errorMsg = response.data?.message || 'Status already exists';
+        toast.error(errorMsg);
+        setApiError(errorMsg);
+      }
+    } catch (error) {
+      console.error('Error saving status:', error);
+      const errorMsg = error.response?.data?.message || 'Status already exists';
+      toast.error(errorMsg);
+      setApiError(errorMsg);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleReset = () => {
-    handleClose()
-    resetForm({ fullName: '', email: '', country: '' })
-    setFormData(initialData)
-  }
+    resetForm();
+    setApiError(null);
+    handleClose();
+  };
 
   return (
-    <Drawer
-      open={open}
-      anchor='right'
-      variant='temporary'
-      onClose={handleReset}
-      ModalProps={{ keepMounted: true }}
-      sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
-    >
-      <div className='flex items-center justify-between p-5'>
-        <Typography variant='h5'>Add Status</Typography>
-        <IconButton size='small' onClick={handleReset}>
-          <i className='ri-close-line text-2xl' />
-        </IconButton>
-      </div>
-      <Divider />
-      <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
-        <div className='p-5'>
-          <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
-            {/* <Controller
-              name='fullName'
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  fullWidth
-                  label='Location'
-                  placeholder=''
-                  error={!!errors.fullName}
-                  helperText={errors.fullName && 'This field is required.'}
-                />
-              )}
-            /> */}
-
-            <FormControl fullWidth className='mt-5'>
-              <InputLabel id='status-select'>Status</InputLabel>
-              <Select
-                fullWidth
-                id='select-status'
-                label='Status'
-                value={status}
-                onChange={e => setStatus(e.target.value)}
-                labelId='status-select'
-              >
-                <MenuItem value=''>Select Status</MenuItem>
-                <MenuItem value='Scheduled'>Scheduled</MenuItem>
-                <MenuItem value='Published'>Publish</MenuItem>
-                <MenuItem value='Inactive'>Inactive</MenuItem>
-              </Select>
-            </FormControl>
-
-            <div className='flex items-center gap-4'>
-              <Button variant='contained' type='submit'>
-                Submit
-              </Button>
-            </div>
-          </form>
+    <>
+      <Drawer
+        open={open}
+        anchor='right'
+        variant='temporary'
+        onClose={handleReset}
+        ModalProps={{ keepMounted: true }}
+        sx={{ '& .MuiDrawer-paper': { width: { xs: 300, sm: 400 } } }}
+      >
+        <div className='flex items-center justify-between p-5'>
+          <Typography variant='h5'>{categoryId ? 'Edit Status' : 'Add Status'}</Typography>
+          <IconButton size='small' onClick={handleReset}>
+            <i className='ri-close-line text-2xl' />
+          </IconButton>
         </div>
-      </PerfectScrollbar>
-    </Drawer>
-  )
-}
+        <Divider />
+        <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
+          <div className='p-5'>
+            <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
+              <Controller
+                name='categoryName'
+                control={control}
+                rules={{
+                  required: 'This field is required.',
+                  maxLength: {
+                    value: 50,
+                    message: 'Status name must be less than or equal to 50 characters.'
+                  }
+                }}
+                render={({ field }) => (
+                  <TextField
+                    {...field}
+                    fullWidth
+                    label='Status Name'
+                    placeholder='Enter status name'
+                    error={Boolean(errors.categoryName)}
+                    helperText={errors.categoryName?.message}
+                  />
+                )}
+              />
 
-export default AssetAddStatusDrawer
+              {apiError && (
+                <Typography color='error' variant='body2'>
+                  {apiError}
+                </Typography>
+              )}
+
+              <div className='flex items-center gap-4'>
+                <Button variant='contained' type='submit' disabled={loading}>
+                  {loading ? <CircularProgress size={24} /> : 'Submit'}
+                </Button>
+                <Button variant='outlined' color='secondary' onClick={handleReset}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </div>
+        </PerfectScrollbar>
+      </Drawer>
+    </>
+  );
+};
+
+export default AssetAddStatusDrawer;

@@ -1,39 +1,827 @@
+// 'use client'
+
+// import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
+// import { useParams, useRouter } from 'next/navigation'
+// import {
+//   Card,
+//   Button,
+//   Chip,
+//   Divider,
+//   IconButton,
+//   TextField,
+//   Typography,
+//   Dialog,
+//   DialogActions,
+//   DialogTitle,
+//   DialogContent,
+//   Alert,
+//   Pagination,
+//   MenuItem
+// } from '@mui/material'
+// import classnames from 'classnames'
+// import { AgGridReact } from 'ag-grid-react'
+// import 'ag-grid-community/styles/ag-grid.css'
+// import 'ag-grid-community/styles/ag-theme-material.css'
+// import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
+// import { Box, Trash2 } from 'lucide-react'
+// import axiosInstance from '@/utils/axiosinstance'
+// import AssetFilter from './AssetFilter'
+// import tableStyles from '@core/styles/table.module.css'
+// import AgGridWrapper from '../agGrid/AgGridWrapper'
+// import { toast } from 'react-toastify'
+// import ExcelJS from 'exceljs'
+
+// ModuleRegistry.registerModules([AllCommunityModule])
+
+// const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
+//   const [value, setValue] = useState(initialValue)
+
+//   useEffect(() => {
+//     setValue(initialValue)
+//   }, [initialValue])
+
+//   useEffect(() => {
+//     const timeout = setTimeout(() => {
+//       onChange(value)
+//     }, debounce)
+
+//     return () => clearTimeout(timeout)
+//   }, [value, debounce, onChange])
+
+//   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+// }
+
+// const AssetListTable = () => {
+//   const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+
+//   const [rowData, setRowData] = useState([])
+//   const [filteredData, setFilteredData] = useState([])
+//   const [globalFilter, setGlobalFilter] = useState('')
+//   const [openConfirm, setOpenConfirm] = useState(false)
+//   const [selectedAsset, setSelectedAsset] = useState(null)
+//   const [filters, setFilters] = useState({})
+//   const [loading, setLoading] = useState(true)
+//   const [error, setError] = useState(null)
+//   const [selectedRows, setSelectedRows] = useState([])
+//   const [pagination, setPagination] = useState({
+//     totalItems: 0,
+//     totalPages: 1,
+//     currentPage: 1,
+//     pageSize: defaultPageSize
+//   })
+//   const [openImportModal, setOpenImportModal] = useState(false)
+//   const [selectedFile, setSelectedFile] = useState(null)
+
+//   const router = useRouter()
+//   const { lang: locale } = useParams()
+//   const gridRef = useRef(null)
+//   const fileInputRef = useRef(null)
+
+//   const fetchAssets = async (page = 1, pageSize = pagination.pageSize) => {
+//     try {
+//       setLoading(true)
+//       setError(null)
+
+//       const response = await axiosInstance.get('asset/all', {
+//         params: { page, pageSize }
+//       })
+//       console.log('Raw Asset Data:', response.data)
+
+//       if (response.data && response.data.status === 200) {
+//         const allAssets = response.data.data.map(asset => ({
+//           id: asset._id,
+//           assetcode: asset.asset_code || 'N/A',
+//           assetname: asset.asset_name || 'N/A',
+//           location: asset.location?.location || 'N/A',
+//           locationId: asset.location?._id || null,
+//           category: asset.category?.category_name || 'N/A',
+//           categoryId: asset.category?._id || null,
+//           status: asset.status?.status || 'N/A',
+//           statusId: asset.status?._id || null,
+//           brand: asset.brand?.name || 'N/A',
+//           brandId: asset.brand?._id || null,
+//           model: asset.model?.model_name || 'N/A',
+//           modelId: asset.model?._id || null,
+//           image: asset.file_attached ? `${asset.file_attached}` : null,
+//           CreatedDate: new Date(asset.created_date).toLocaleDateString()
+//         }))
+
+//         let filteredAssets = allAssets
+//         if (Object.keys(filters).length > 0) {
+//           filteredAssets = allAssets.filter(asset => {
+//             return (
+//               (!filters.category || asset.categoryId === filters.category) &&
+//               (!filters.location || asset.locationId === filters.location) &&
+//               (!filters.status || asset.statusId === filters.status) &&
+//               (!filters.brand || asset.brandId === filters.brand) &&
+//               (!filters.model || asset.modelId === filters.model)
+//             )
+//           })
+//         }
+
+//         if (filteredAssets.length === 0 && Object.keys(filters).length > 0) {
+//           setError('No assets found for the selected filters.')
+//         } else {
+//           setError(null)
+//         }
+
+//         setRowData(filteredAssets)
+//         setFilteredData(filteredAssets)
+
+//         if (response.data.pagination) {
+//           setPagination(prev => ({
+//             ...prev,
+//             totalItems: response.data.pagination.totalItems,
+//             totalPages: Math.ceil(response.data.pagination.totalItems / pageSize),
+//             currentPage: page,
+//             pageSize
+//           }))
+//         }
+//       } else {
+//         throw new Error(response.data.message || 'Failed to fetch assets')
+//       }
+//     } catch (err) {
+//       console.error('Error fetching assets:', err)
+//       setError(err.message || 'Error loading assets. Please try again.')
+//       setRowData([])
+//       setFilteredData([])
+//     } finally {
+//       setLoading(false)
+//     }
+//   }
+
+//   const handleFileUpload = async () => {
+//     if (!selectedFile) {
+//       toast.error('Please select a file to upload.')
+//       return
+//     }
+
+//     const formData = new FormData()
+//     formData.append('file', selectedFile)
+
+//     try {
+//       setLoading(true)
+//       setError(null)
+
+//       const response = await axiosInstance.post('/asset/import', formData, {
+//         headers: {
+//           'Content-Type': 'multipart/form-data'
+//         }
+//       })
+
+//       if (response.data && response.data.status === 200) {
+//         const { successMessage, errorMessage } = response.data.data || {}
+
+//         toast.success(response.data.message || 'Assets imported successfully!')
+
+//         if (successMessage) {
+//           toast.success(successMessage)
+//         }
+
+//         if (errorMessage) {
+//           toast.error(errorMessage)
+//         }
+
+//         await fetchAssets(pagination.currentPage, pagination.pageSize)
+//         setOpenImportModal(false)
+//         setSelectedFile(null)
+//       } else {
+//         throw new Error(response.data.message || 'Failed to import assets')
+//       }
+//     } catch (err) {
+//       console.error('Error importing assets:', err)
+//       setError(err.message || 'Error importing assets. Please try again.')
+//       toast.error(err.message || 'Error importing assets. Please try again.')
+//     } finally {
+//       setLoading(false)
+//       if (fileInputRef.current) {
+//         fileInputRef.current.value = ''
+//       }
+//     }
+//   }
+
+//   // const handleDownloadSample = async () => {
+//   //   try {
+//   //     const sampleFileUrl = '/sample.xlsx'
+//   //     const link = document.createElement('a')
+//   //     link.href = sampleFileUrl
+//   //     link.download = 'sample.xlsx'
+//   //     document.body.appendChild(link)
+//   //     link.click()
+//   //     document.body.removeChild(link)
+//   //     toast.success('Sample file downloaded successfully.')
+//   //   } catch (err) {
+//   //     console.error('Error downloading sample file:', err)
+//   //     toast.error('Error downloading sample file. Please try again.')
+//   //   }
+//   // }
+
+//  const handleDownloadSample = async () => {
+//   try {
+//     const response = await fetch('/sample.csv')
+
+//     if (!response.ok) {
+//       throw new Error('Network response was not ok')
+//     }
+
+//     const blob = await response.blob()
+//     const url = window.URL.createObjectURL(blob)
+
+//     const link = document.createElement('a')
+
+//     link.href = url
+
+//     link.setAttribute('download', 'sample.csv') // download attribute
+//     document.body.appendChild(link)
+//     link.click()
+
+//     // Cleanup
+//     link.remove()
+//     window.URL.revokeObjectURL(url)
+//   } catch (err) {
+//     console.error('Error downloading sample file:', err)
+//     toast?.error?.('Failed to download sample file.')
+//   }
+// }
+
+
+
+//   const handleImportClick = () => {
+//     setOpenImportModal(true)
+//   }
+
+//   const handleFileChange = event => {
+//     const file = event.target.files[0]
+//     setSelectedFile(file)
+//   }
+
+//   useEffect(() => {
+//     fetchAssets(pagination.currentPage, pagination.pageSize)
+//   }, [pagination.currentPage, pagination.pageSize, filters])
+
+//   const onSelectionChanged = useCallback(() => {
+//     const selectedNodes = gridRef.current?.api?.getSelectedNodes() || []
+//     const selectedData = selectedNodes.map(node => node.data)
+//     setSelectedRows(selectedData)
+//   }, [])
+
+//   const columnDefs = useMemo(
+//     () => [
+//       {
+//         headerName: '',
+//         field: 'select',
+//         checkboxSelection: true,
+//         headerCheckboxSelection: true,
+//         maxWidth: 60,
+//         sortable: false,
+//         filter: false,
+//         cellStyle: { display: 'flex', alignItems: 'center' }
+//       },
+//       {
+//         headerName: 'Asset Photo',
+//         field: 'assetphoto',
+//         cellRenderer: params =>
+//           params.data.image ? (
+//             <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+//               <img
+//                 src={params.data.image}
+//                 alt='Asset'
+//                 style={{
+//                   height: '40px',
+//                   width: '50px',
+//                   objectFit: 'cover',
+//                   borderRadius: '4px'
+//                 }}
+//                 onError={e => {
+//                   e.target.onerror = null
+//                   e.target.src = '/images/placeholder.png'
+//                   e.target.style.objectFit = 'contain'
+//                   e.target.style.padding = '8px'
+//                 }}
+//               />
+//             </div>
+//           ) : (
+//             <Typography variant='caption' color='text.secondary'>
+//               No Photo
+//             </Typography>
+//           ),
+//         width: 100,
+//         filter: false,
+//         sortable: false
+//       },
+//       {
+//         headerName: 'Asset Code',
+//         field: 'assetcode',
+//         sortable: true,
+//         cellStyle: { display: 'flex', alignItems: 'center' },
+//         cellRenderer: params => (
+//           <Typography
+//             sx={{
+//               color: 'primary.main',
+//               textDecoration: 'underline',
+//               cursor: 'pointer',
+//               '&:hover': { color: 'primary.dark' }
+//             }}
+//             onClick={() => router.push(`/${locale}/asset-managements/view-asset/${params.data.id}`)}
+//           >
+//             {params.value || 'N/A'}
+//           </Typography>
+//         ),
+//         filter: 'agTextColumnFilter'
+//       },
+//       {
+//         headerName: 'Asset Name',
+//         field: 'assetname',
+//         cellRenderer: params => params.value,
+//         cellStyle: {
+//           display: 'flex',
+//           alignItems: 'center',
+//           padding: '0 10px',
+//           fontSize: '0.875rem',
+//           color: '#000000'
+//         }
+//       },
+//       {
+//         headerName: 'Location',
+//         field: 'location',
+//         valueGetter: params => params.data.location || 'N/A',
+//         filter: 'agTextColumnFilter',
+//         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+//       },
+//       {
+//         headerName: 'Category',
+//         field: 'category',
+//         valueGetter: params => params.data.category || 'N/A',
+//         filter: 'agTextColumnFilter',
+//         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+//       },
+//       {
+//         headerName: 'Status',
+//         field: 'status',
+//         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' },
+//         cellRenderer: params => (
+//           <Chip
+//             label={params.value || 'N/A'}
+//             variant='tonal'
+//             color={params.value === 'active' ? 'success' : params.value === 'inactive' ? 'error' : 'warning'}
+//             size='small'
+//           />
+//         ),
+//         filter: 'agTextColumnFilter'
+//       },
+//       {
+//         headerName: 'Brand',
+//         field: 'brand',
+//         valueGetter: params => params.data.brand || 'N/A',
+//         filter: 'agTextColumnFilter',
+//         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+//       },
+//       {
+//         headerName: 'Model',
+//         field: 'model',
+//         valueGetter: params => params.data.model || 'N/A',
+//         filter: 'agTextColumnFilter',
+//         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+//       },
+//       {
+//         headerName: 'Created Date',
+//         field: 'CreatedDate',
+//         valueGetter: params => params.data.CreatedDate || 'N/A',
+//         filter: 'agTextColumnFilter',
+//         cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+//       },
+//       {
+//         headerName: 'Actions',
+//         field: 'actions',
+//         sortable: false,
+//         filter: false,
+//         cellStyle: { display: 'flex', alignItems: 'center' },
+//         cellRenderer: params => (
+//           <div className='flex items-center gap-1 h-full'>
+//             <IconButton
+//               size='small'
+//               onClick={() => router.push(`/${locale}/asset-managements/edit-asset/${params.data.id}`)}
+//               className='hover:bg-blue-50'
+//             >
+//               <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
+//             </IconButton>
+//             <IconButton
+//               size='small'
+//               onClick={() => router.push(`/${locale}/asset-managements/view-asset/${params.data.id}`)}
+//               className='hover:bg-yellow-50'
+//             >
+//               <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+//             </IconButton>
+//             <IconButton
+//               size='small'
+//               onClick={() => {
+//                 setSelectedAsset(params.data)
+//                 setOpenConfirm(true)
+//               }}
+//               className='hover:bg-red-50'
+//             >
+//               <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
+//             </IconButton>
+//           </div>
+//         ),
+//         maxWidth: 150
+//       }
+//     ],
+//     [locale, router]
+//   )
+
+//   const defaultColDef = useMemo(
+//     () => ({
+//       sortable: true,
+//       filter: true,
+//       resizable: true,
+//       suppressMenu: false,
+//       cellStyle: { display: 'flex', alignItems: 'center' }
+//     }),
+//     []
+//   )
+
+//   const handleExport = async () => {
+//     try {
+//       // Create a new workbook
+//       const workbook = new ExcelJS.Workbook()
+//       const worksheet = workbook.addWorksheet('Assets')
+
+//       // Define columns
+//       worksheet.columns = [
+//         { header: 'Asset Code', key: 'assetcode', width: 20 },
+//         { header: 'Asset Name', key: 'assetname', width: 30 },
+//         { header: 'Location', key: 'location', width: 20 },
+//         { header: 'Category', key: 'category', width: 20 },
+//         { header: 'Status', key: 'status', width: 15 },
+//         { header: 'Brand', key: 'brand', width: 20 },
+//         { header: 'Model', key: 'model', width: 20 },
+//         { header: 'Created Date', key: 'CreatedDate', width: 15 }
+//       ]
+
+//       // Add data rows
+//       filteredData.forEach(asset => {
+//         worksheet.addRow({
+//           assetcode: asset.assetcode,
+//           assetname: asset.assetname,
+//           location: asset.location,
+//           category: asset.category,
+//           status: asset.status,
+//           brand: asset.brand,
+//           model: asset.model,
+//           CreatedDate: asset.CreatedDate
+//         })
+//       })
+
+//       // Style the header row
+//       worksheet.getRow(1).eachCell(cell => {
+//         cell.font = { bold: true }
+//         cell.fill = {
+//           type: 'pattern',
+//           pattern: 'solid',
+//           fgColor: { argb: 'FFD3D3D3' }
+//         }
+//         cell.border = {
+//           top: { style: 'thin' },
+//           left: { style: 'thin' },
+//           bottom: { style: 'thin' },
+//           right: { style: 'thin' }
+//         }
+//       })
+
+//       // Generate Excel file
+//       const buffer = await workbook.xlsx.writeBuffer()
+
+//       // Create download link
+//       const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+//       const url = window.URL.createObjectURL(blob)
+//       const link = document.createElement('a')
+//       link.href = url
+//       link.download = 'assets_export.xlsx'
+//       document.body.appendChild(link)
+//       link.click()
+//       document.body.removeChild(link)
+//       window.URL.revokeObjectURL(url)
+
+//       toast.success('Export successful!')
+//     } catch (error) {
+//       console.error('Error exporting data:', error)
+//       toast.error('Error exporting data. Please try again.')
+//     }
+//   }
+
+//   const handleTransfer = () => {
+//     if (selectedRows.length === 0) {
+//       toast.error('Please select at least one asset to transfer.')
+//       return
+//     }
+
+//     const selectedIds = selectedRows.map(row => row.id).join(',')
+//     router.push(`/${locale}/asset-managements/asset-transfer?ids=${selectedIds}`)
+//   }
+
+//   const handleSticker = async () => {
+//     if (selectedRows.length === 0) {
+//       toast.error('Please select at least one asset to generate stickers.')
+//       return
+//     }
+
+//     try {
+//       const selectedIds = selectedRows.map(row => row.id)
+//       const response = await axiosInstance.post('/sticker', { asset: selectedIds })
+//       if (response.data.status === 200) {
+//         const stickerData = response.data.data
+//         console.log('Sticker Data:', stickerData)
+//         toast.success('Stickers generated successfully.')
+//         const selectedIdsQuery = selectedIds.join(',')
+//         router.push(`/${locale}/asset-managements/genrate-sticker?ids=${selectedIdsQuery}`)
+//       } else {
+//         throw new Error(response.data.message || 'Failed to generate stickers')
+//       }
+//     } catch (err) {
+//       console.error('Error generating stickers:', err)
+//       toast.error('Error generating stickers. Please try again.')
+//     }
+//   }
+
+//   const handleFilterApply = useCallback(activeFilters => {
+//     setFilters(activeFilters)
+//     setPagination(prev => ({ ...prev, currentPage: 1 }))
+//   }, [])
+
+//   const handleFilterChange = useCallback(
+//     value => {
+//       setGlobalFilter(value)
+
+//       if (value) {
+//         const filtered = rowData.filter(
+//           item =>
+//             (item.assetname && item.assetname.toLowerCase().includes(value.toLowerCase())) ||
+//             (item.assetcode && item.assetcode.toLowerCase().includes(value.toLowerCase())) ||
+//             (item.location && item.location.toLowerCase().includes(value.toLowerCase())) ||
+//             (item.category && item.category.toLowerCase().includes(value.toLowerCase())) ||
+//             (item.status && item.status.toLowerCase().includes(value.toLowerCase())) ||
+//             (item.brand && item.brand.toLowerCase().includes(value.toLowerCase())) ||
+//             (item.model && item.model.toLowerCase().includes(value.toLowerCase())) ||
+//             (item.CreatedDate && item.CreatedDate.toLowerCase().includes(value.toLowerCase()))
+//         )
+
+//         setFilteredData(filtered)
+//       } else {
+//         setFilteredData(rowData)
+//       }
+//     },
+//     [rowData]
+//   )
+
+//   const handleDeleteConfirm = async () => {
+//     try {
+//       await axiosInstance.delete(`asset/${selectedAsset.id}`)
+//       setRowData(prevData => prevData.filter(asset => asset.id !== selectedAsset.id))
+//       setFilteredData(prevData => prevData.filter(asset => asset.id !== selectedAsset.id))
+//       setOpenConfirm(false)
+//       toast.success('Asset deleted successfully!')
+//     } catch (err) {
+//       console.error('Error deleting asset:', err)
+//       setError('Error deleting asset. Please try again.')
+//       toast.error('Error deleting asset. Please try again.')
+//     }
+//   }
+
+//   const handlePageChange = (event, newPage) => {
+//     setPagination(prev => ({ ...prev, currentPage: newPage }))
+//   }
+
+//   if (loading) {
+//     return (
+//       <Card className='flex-flex-col'>
+//         <div className='flex items-center justify-center p-10'>
+//           <Typography variant='body1'>Loading assets...</Typography>
+//         </div>
+//       </Card>
+//     )
+//   }
+
+//   return (
+//     <>
+//       <Card className='flex flex-col'>
+//         {error && (
+//           <Alert severity='error' sx={{ m: 2 }}>
+//             {error}
+//           </Alert>
+//         )}
+//         <div className='flex flex-col'>
+//           <AssetFilter
+//             setData={setFilteredData}
+//             productData={rowData}
+//             onFilterApply={handleFilterApply}
+//             appliedFilters={filters}
+//             selectedRows={selectedRows}
+//             onTransfer={handleTransfer}
+//             onSticker={handleSticker}
+//           />
+//           <Divider />
+//         </div>
+//         <div className='flex flex-col p-5 gap-4'>
+//           <div className='flex justify-between flex-col items-start sm:flex-row sm:items-center gap-y-4'>
+//             <DebouncedInput
+//               value={globalFilter}
+//               onChange={handleFilterChange}
+//               placeholder='Search Asset'
+//               className='max-sm:w-full'
+//             />
+//             <div className='flex items-center max-sm:flex-col gap-4 max-sm:w-full'>
+//               <Button
+//                 color='primary'
+//                 variant='outlined'
+//                 className='max-sm:w-full'
+//                 startIcon={<i className='ri-download-2-line' />}
+//                 onClick={handleImportClick}
+//               >
+//                 Import
+//               </Button>
+//               <Button
+//                 variant='outlined'
+//                 startIcon={<i className='ri-upload-2-line' />}
+//                 onClick={handleExport}
+//               >
+//                 Export
+//               </Button>
+//               <Button
+//                 variant='contained'
+//                 color='primary'
+//                 className='max-sm:w-full'
+//                 startIcon={<i className='ri-add-line' />}
+//                 onClick={() => router.push(`/${locale}/asset-managements/add-asset`)}
+//               >
+//                 Add Asset
+//               </Button>
+//             </div>
+//           </div>
+//           <div>
+//             <AgGridWrapper
+//               rowData={filteredData}
+//               columnDefs={columnDefs}
+//               onSelectionChanged={onSelectionChanged}
+//               gridRef={gridRef}
+//               rowSelection='multiple'
+//             />
+//           </div>
+//           <div className='flex justify-between items-center px-6 py-4 flex-wrap gap-4'>
+//             <div className='flex items-center gap-2'>
+//               <span className='text-sm font-medium'>Rows per page:</span>
+//               <TextField
+//                 select
+//                 size='small'
+//                 value={pagination.pageSize}
+//                 onChange={e => {
+//                   const newSize = parseInt(e.target.value)
+//                   if (typeof window !== 'undefined') {
+//                     localStorage.setItem('assetPageSize', newSize)
+//                   }
+//                   setPagination(prev => ({
+//                     ...prev,
+//                     pageSize: newSize,
+//                     currentPage: 1,
+//                     totalPages: Math.ceil(prev.totalItems / newSize)
+//                   }))
+//                 }}
+//               >
+//                 {[10, 15, 20].map(size => (
+//                   <MenuItem key={size} value={size}>
+//                     {size}
+//                   </MenuItem>
+//                 ))}
+//               </TextField>
+//             </div>
+//             <Pagination
+//               color='primary'
+//               count={pagination.totalPages}
+//               page={pagination.currentPage}
+//               onChange={handlePageChange}
+//             />
+//           </div>
+//         </div>
+
+//         {/* Import Modal */}
+//         <Dialog open={openImportModal} onClose={() => setOpenImportModal(false)} maxWidth='xs' fullWidth>
+//           <DialogTitle>Import Assets</DialogTitle>
+//           <DialogContent>
+//             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px' }}>
+//               {/* Sample File Row */}
+//               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+//                 <Typography variant='body2' color='text.secondary' style={{ fontWeight: 500, width: '80px' }}>
+//                   Sample File:
+//                 </Typography>
+//                 <Button
+//                   variant='outlined'
+//                   color='primary'
+//                   startIcon={<i className='ri-download-line' />}
+//                   onClick={handleDownloadSample}
+//                   style={{ textTransform: 'none' }}
+//                 >
+//                   Download
+//                 </Button>
+//               </div>
+
+//               {/* Your File Row */}
+//               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+//                 <Typography variant='body2' color='text.secondary' style={{ fontWeight: 500, width: '80px' }}>
+//                   Your File:
+//                 </Typography>
+//                 <div style={{ flexGrow: 1 }}>
+//                   <TextField
+//                     type='file'
+//                     inputRef={fileInputRef}
+//                     inputProps={{ accept: '.csv,.xlsx' }}
+//                     onChange={handleFileChange}
+//                     fullWidth
+//                     size='small'
+//                     variant='outlined'
+//                   />
+//                   {selectedFile && (
+//                     <Typography variant='caption' color='text.secondary' style={{ marginTop: '8px', display: 'block' }}>
+//                       Chosen: {selectedFile.name}
+//                     </Typography>
+//                   )}
+//                 </div>
+//               </div>
+//             </div>
+//           </DialogContent>
+//           <DialogActions>
+//             <Button onClick={() => setOpenImportModal(false)} color='inherit'>
+//               Cancel
+//             </Button>
+//             <Button onClick={handleFileUpload} color='primary' variant='contained' disabled={!selectedFile || loading}>
+//               {loading ? 'Submitting...' : 'Submit'}
+//             </Button>
+//           </DialogActions>
+//         </Dialog>
+
+//         {/* Delete Confirmation Dialog */}
+//         <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
+//           <DialogTitle>Confirm</DialogTitle>
+//           <DialogContent>Are you sure you want to delete this asset?</DialogContent>
+//           <DialogActions>
+//             <Button onClick={() => setOpenConfirm(false)} color='inherit'>
+//               Cancel
+//             </Button>
+//             <Button onClick={handleDeleteConfirm} color='error' variant='contained'>
+//               Delete
+//             </Button>
+//           </DialogActions>
+//         </Dialog>
+//       </Card>
+//     </>
+//   )
+// }
+
+// export default AssetListTable
+
+
+
 'use client'
 
-// React Imports
-import { useEffect, useMemo, useState, useRef } from 'react'
-
-// Next Imports
+import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-
-// MUI Imports
-import Card from '@mui/material/Card'
-import CardHeader from '@mui/material/CardHeader'
-import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Checkbox from '@mui/material/Checkbox'
-import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import { Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
-
-// Third-party Imports
+import {
+  Card,
+  Button,
+  Chip,
+  Divider,
+  IconButton,
+  TextField,
+  Typography,
+  Dialog,
+  DialogActions,
+  DialogTitle,
+  DialogContent,
+  Alert,
+  Pagination,
+  MenuItem
+} from '@mui/material'
 import classnames from 'classnames'
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-material.css'
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
-import { Trash2 } from 'lucide-react'
-
-// Component Imports
+import { Box, Trash2 } from 'lucide-react'
+import axiosInstance from '@/utils/axiosinstance'
 import AssetFilter from './AssetFilter'
-
-// Style Imports
 import tableStyles from '@core/styles/table.module.css'
+import AgGridWrapper from '../agGrid/AgGridWrapper'
+import { toast } from 'react-toastify'
+import ExcelJS from 'exceljs'
 
-// Register AG Grid Community Modules to fix error #272
 ModuleRegistry.registerModules([AllCommunityModule])
+
+const formatDate = iso => {
+  const d = new Date(iso)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  return `${day}-${month}-${year}`
+}
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
   const [value, setValue] = useState(initialValue)
@@ -53,37 +841,201 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
   return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
 }
 
-const AssetListTable = ({ productData }) => {
-  // States
+const AssetListTable = () => {
+  const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+
   const [rowData, setRowData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [openConfirm, setOpenConfirm] = useState(false)
   const [selectedAsset, setSelectedAsset] = useState(null)
-  const [rowSelectionModel, setRowSelectionModel] = useState([])
+  const [filters, setFilters] = useState({})
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [selectedRows, setSelectedRows] = useState([])
+  const [pagination, setPagination] = useState({
+    totalItems: 0,
+    totalPages: 1,
+    currentPage: 1,
+    pageSize: defaultPageSize
+  })
+  const [openImportModal, setOpenImportModal] = useState(false)
+  const [selectedFile, setSelectedFile] = useState(null)
+  const [openErrorDialog, setOpenErrorDialog] = useState(false)
+  const [importErrors, setImportErrors] = useState([])
+  const [successMessage, setSuccessMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
 
-  // Router initialization
   const router = useRouter()
   const { lang: locale } = useParams()
-
-  // Ref for Ag-Grid
   const gridRef = useRef(null)
+  const fileInputRef = useRef(null)
 
-  // Debug: Log productData to verify it's received
-  useEffect(() => {
-    console.log('productData received:', productData)
+  const fetchAssets = async (page = 1, pageSize = pagination.pageSize) => {
+    try {
+      setLoading(true)
+      setError(null)
 
-    if (productData && Array.isArray(productData)) {
-      setRowData([...productData])
-      setFilteredData([...productData])
-    } else {
-      console.warn('productData is not an array or is undefined:', productData)
+      const response = await axiosInstance.get('asset/all', {
+        params: { page, pageSize }
+      })
+      console.log('Raw Asset Data:', response.data)
+
+      if (response.data && response.data.status === 200) {
+        const allAssets = response.data.data.map(asset => {
+          const createdDate = asset.created_date || null
+          return { 
+          id: asset._id,
+          assetcode: asset.asset_code || 'N/A',
+          assetname: asset.asset_name || 'N/A',
+          location: asset.location?.location || 'N/A',
+          locationId: asset.location?._id || null,
+          category: asset.category?.category_name || 'N/A',
+          categoryId: asset.category?._id || null,
+          status: asset.status?.status || 'N/A',
+          statusId: asset.status?._id || null,
+          brand: asset.brand?.name || 'N/A',
+          brandId: asset.brand?._id || null,
+          model: asset.model?.model_name || 'N/A',
+          modelId: asset.model?._id || null,
+          image: asset.file_attached ? `${asset.file_attached}` : null,
+         createdDate: createdDate ? formatDate(createdDate) : '',
+          }
+        })
+
+        let filteredAssets = allAssets
+        if (Object.keys(filters).length > 0) {
+          filteredAssets = allAssets.filter(asset => {
+            return (
+              (!filters.category || asset.categoryId === filters.category) &&
+              (!filters.location || asset.locationId === filters.location) &&
+              (!filters.status || asset.statusId === filters.status) &&
+              (!filters.brand || asset.brandId === filters.brand) &&
+              (!filters.model || asset.modelId === filters.model)
+            )
+          })
+        }
+
+        if (filteredAssets.length === 0 && Object.keys(filters).length > 0) {
+          setError('No assets found for the selected filters.')
+        } else {
+          setError(null)
+        }
+
+        setRowData(filteredAssets)
+        setFilteredData(filteredAssets)
+
+        if (response.data.pagination) {
+          setPagination(prev => ({
+            ...prev,
+            totalItems: response.data.pagination.totalItems,
+            totalPages: Math.ceil(response.data.pagination.totalItems / pageSize),
+            currentPage: page,
+            pageSize
+          }))
+        }
+      } else {
+        throw new Error(response.data.message || 'Failed to fetch assets')
+      }
+    } catch (err) {
+      console.error('Error fetching assets:', err)
+      setError(err.message || 'Error loading assets. Please try again.')
       setRowData([])
       setFilteredData([])
+    } finally {
+      setLoading(false)
     }
-  }, [productData])
+  }
 
-  // Column Definitions for Ag-Grid
+  const handleFileUpload = async () => {
+    if (!selectedFile) {
+      toast.error('Please select a file to upload.')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('file', selectedFile)
+
+    try {
+      setLoading(true)
+      setError(null)
+
+      const response = await axiosInstance.post('/asset/import', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      if (response.data && response.data.status === 200) {
+        const { successMessage, errorMessage, errors } = response.data.data || {}
+
+        toast.success(response.data.message)
+
+        if (successMessage) {
+          setSuccessMessage(successMessage)
+        }
+
+        if (errorMessage && errors && errors.length > 0) {
+          setErrorMessage(errorMessage)
+          setImportErrors(errors)
+          setOpenErrorDialog(true)
+          // toast.error(errorMessage)
+        } else {
+          setOpenImportModal(false)
+          setSelectedFile(null)
+        }
+
+        await fetchAssets(pagination.currentPage, pagination.pageSize)
+      } else {
+        throw new Error(response.data.message || 'Failed to import assets')
+      }
+    } catch (err) {
+      console.error('Error importing assets:', err)
+      setError(err.message || 'Error importing assets. Please try again.')
+      toast.error(err.message || 'Error importing assets. Please try again.')
+    } finally {
+      setLoading(false)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
+  }
+
+  const handleDownloadSample = async () => {
+    try {
+      const sampleFileUrl = '/sample.csv'
+      const link = document.createElement('a')
+      link.href = sampleFileUrl
+      link.download = 'sample.csv'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      toast.success('Sample file downloaded successfully.')
+    } catch (err) {
+      console.error('Error downloading sample file:', err)
+      toast.error('Error downloading sample file. Please try again.')
+    }
+  }
+
+  const handleImportClick = () => {
+    setOpenImportModal(true)
+  }
+
+  const handleFileChange = event => {
+    const file = event.target.files[0]
+    setSelectedFile(file)
+  }
+
+  useEffect(() => {
+    fetchAssets(pagination.currentPage, pagination.pageSize)
+  }, [pagination.currentPage, pagination.pageSize, filters])
+
+  const onSelectionChanged = useCallback(() => {
+    const selectedNodes = gridRef.current?.api?.getSelectedNodes() || []
+    const selectedData = selectedNodes.map(node => node.data)
+    setSelectedRows(selectedData)
+  }, [])
+
   const columnDefs = useMemo(
     () => [
       {
@@ -97,6 +1049,159 @@ const AssetListTable = ({ productData }) => {
         cellStyle: { display: 'flex', alignItems: 'center' }
       },
       {
+        headerName: 'Asset Photo',
+        field: 'assetphoto',
+        cellRenderer: params =>
+          params.data.image ? (
+            <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+              <img
+                src={params.data.image}
+                alt='Asset'
+                style={{
+                  height: '40px',
+                  width: '50px',
+                  objectFit: 'cover',
+                  borderRadius: '4px'
+                }}
+                onError={e => {
+                  e.target.onerror = null
+                  e.target.src = '/images/placeholder.png'
+                  e.target.style.objectFit = 'contain'
+                  e.target.style.padding = '8px'
+                }}
+              />
+            </div>
+          ) : (
+            <Typography variant='caption' color='text.secondary'>
+              No Photo
+            </Typography>
+          ),
+        width: 100,
+        filter: false,
+        sortable: false
+      },
+      {
+        headerName: 'Asset Code',
+        field: 'assetcode',
+        sortable: true,
+        cellStyle: { display: 'flex', alignItems: 'center' },
+        cellRenderer: params => (
+          <Typography
+            sx={{
+              color: 'primary.main',
+              textDecoration: 'underline',
+              cursor: 'pointer',
+              '&:hover': { color: 'primary.dark' }
+            }}
+            onClick={() => router.push(`/${locale}/asset-managements/view-asset/${params.data.id}`)}
+          >
+            {params.value || 'N/A'}
+          </Typography>
+        ),
+        filter: 'agTextColumnFilter'
+      },
+      {
+        headerName: 'Asset Name',
+        field: 'assetname',
+        cellRenderer: params => params.value,
+        cellStyle: {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000'
+        }
+      },
+      {
+        headerName: 'Location',
+        field: 'location',
+        valueGetter: params => params.data.location || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Category',
+        field: 'category',
+        valueGetter: params => params.data.category || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' },
+        cellRenderer: params => (
+          <Chip
+            label={params.value || 'N/A'}
+            variant='tonal'
+            color={params.value === 'active' ? 'success' : params.value === 'inactive' ? 'error' : 'warning'}
+            size='small'
+          />
+        ),
+        filter: 'agTextColumnFilter'
+      },
+      {
+        headerName: 'Brand',
+        field: 'brand',
+        valueGetter: params => params.data.brand || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Model',
+        field: 'model',
+        valueGetter: params => params.data.model || 'N/A',
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+       
+      { 
+      headerName: 'Created Date', 
+      field: 'createdDate', 
+      // valueGetter: params => params.data.CreatedDate || 'N/A',
+      filter: 'agDateColumnFilter',
+      filterParams: {
+        filterOptions: ['equals', 'lessThan', 'greaterThan'],
+        suppressAndOrCondition: true,
+        comparator: (filterLocalDateAtMidnight, cellValue) => {
+          // Handle null or undefined cell values
+          if (!cellValue || typeof cellValue !== 'string') return 0;
+
+          // Parse cellValue (assuming DD-MM-YYYY format)
+          const dateParts = cellValue.split('-');
+          if (dateParts.length !== 3) return 0; // Invalid date format
+          const cellDate = new Date(
+            parseInt(dateParts[2], 10), // Year
+            parseInt(dateParts[1], 10) - 1, // Month (0-based)
+            parseInt(dateParts[0], 10) // Day
+          );
+
+          // Validate parsed date
+          if (isNaN(cellDate.getTime())) return 0;
+
+          // Normalize both dates to midnight for exact comparison
+          const normalizedCellDate = new Date(
+            cellDate.getFullYear(),
+            cellDate.getMonth(),
+            cellDate.getDate(),
+            0, 0, 0, 0
+          );
+          const normalizedFilterDate = new Date(
+            filterLocalDateAtMidnight.getFullYear(),
+            filterLocalDateAtMidnight.getMonth(),
+            filterLocalDateAtMidnight.getDate(),
+            0, 0, 0, 0
+          );
+
+          // Compare using timestamps for precise equality
+          if (normalizedCellDate.getTime() < normalizedFilterDate.getTime()) return -1;
+          if (normalizedCellDate.getTime() > normalizedFilterDate.getTime()) return 1;
+          return 0;
+        }
+      },
+      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+    },
+      {
         headerName: 'Actions',
         field: 'actions',
         sortable: false,
@@ -106,14 +1211,14 @@ const AssetListTable = ({ productData }) => {
           <div className='flex items-center gap-1 h-full'>
             <IconButton
               size='small'
-              onClick={() => router.push(`/${locale}/asset-managements/edit-asset`)}
+              onClick={() => router.push(`/${locale}/asset-managements/edit-asset/${params.data.id}`)}
               className='hover:bg-blue-50'
             >
               <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
             </IconButton>
             <IconButton
               size='small'
-              onClick={() => router.push(`/${locale}/asset-managements/view-asset`)}
+              onClick={() => router.push(`/${locale}/asset-managements/view-asset/${params.data.id}`)}
               className='hover:bg-yellow-50'
             >
               <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
@@ -131,108 +1236,11 @@ const AssetListTable = ({ productData }) => {
           </div>
         ),
         maxWidth: 150
-      },
-      {
-        headerName: 'Asset Code',
-        field: 'assetcode',
-        sortable: true,
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        cellRenderer: params => (
-          <Typography
-            sx={{
-              color: 'primary.main',
-              textDecoration: 'underline',
-              cursor: 'pointer',
-              '&:hover': {
-                color: 'primary.dark'
-              }
-            }}
-            onClick={() => router.push(`/${locale}/asset-managements/view-asset`)}
-          >
-            {params.value || '7A89H6'}
-          </Typography>
-        ),
-        filter: 'agTextColumnFilter'
-      },
-      {
-        headerName: 'Asset Name',
-        field: 'assetname',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        cellRenderer: params => (
-          <div className='flex items-center gap-3 h-full'>
-            {params.data.image && (
-              <img
-                src={params.data.image}
-                width={38}
-                height={38}
-                className='rounded-md bg-actionHover object-cover'
-                alt={params.data.assetname}
-              />
-            )}
-            <div className='flex flex-col justify-center'>
-              <Typography className='font-medium' color='text.primary'>
-                {params.value}
-              </Typography>
-              <Typography variant='body2'>{params.data.assetcode}</Typography>
-            </div>
-          </div>
-        ),
-        filter: 'agTextColumnFilter'
-      },
-      {
-        headerName: 'Location',
-        field: 'location',
-        valueGetter: params => params.data.location || 'N/A',
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' }
-      },
-      {
-        headerName: 'Category',
-        field: 'category',
-        valueGetter: params => params.data.category || 'N/A',
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' }
-      },
-      {
-        headerName: 'Status',
-        field: 'status',
-        cellStyle: { display: 'flex', alignItems: 'center' },
-        cellRenderer: params => (
-          <Chip
-            label={params.value || 'N/A'}
-            variant='tonal'
-            color={params.value === 'Active' ? 'success' : params.value === 'Inactive' ? 'error' : 'warning'}
-            size='small'
-          />
-        ),
-        filter: 'agTextColumnFilter'
-      },
-      {
-        headerName: 'Brand',
-        field: 'brand',
-        valueGetter: params => params.data.brand || 'N/A',
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' }
-      },
-      {
-        headerName: 'Model',
-        field: 'model',
-        valueGetter: params => params.data.model || 'N/A',
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' }
-      },
-      {
-        headerName: 'Created Date',
-        field: 'CreatedDate',
-        valueGetter: params => params.data.sku || 'N/A',
-        filter: 'agTextColumnFilter',
-        cellStyle: { display: 'flex', alignItems: 'center' }
       }
     ],
     [locale, router]
   )
 
-  // Default Column Settings
   const defaultColDef = useMemo(
     () => ({
       sortable: true,
@@ -244,50 +1252,210 @@ const AssetListTable = ({ productData }) => {
     []
   )
 
-  // Handle Global Filter
-  useEffect(() => {
-    if (gridRef.current && gridRef.current.api) {
-      gridRef.current.api.setQuickFilter(globalFilter)
-    }
-  }, [globalFilter])
+  const handleExport = async () => {
+    try {
+      // Create a new workbook
+      const workbook = new ExcelJS.Workbook()
+      const worksheet = workbook.addWorksheet('Assets')
 
-  // Handle delete confirmation
-  const handleDeleteConfirm = () => {
-    setRowData(prevData => prevData.filter(product => product.id !== selectedAsset?.id))
-    setFilteredData(prevData => prevData.filter(product => product.id !== selectedAsset?.id))
-    setOpenConfirm(false)
+      // Define columns
+      worksheet.columns = [
+        { header: 'Asset Code', key: 'assetcode', width: 20 },
+        { header: 'Asset Name', key: 'assetname', width: 30 },
+        { header: 'Location', key: 'location', width: 20 },
+        { header: 'Category', key: 'category', width: 20 },
+        { header: 'Status', key: 'status', width: 15 },
+        { header: 'Brand', key: 'brand', width: 20 },
+        { header: 'Model', key: 'model', width: 20 },
+        { header: 'Created Date', key: 'CreatedDate', width: 15 }
+      ]
+
+      // Add data rows
+      filteredData.forEach(asset => {
+        worksheet.addRow({
+          assetcode: asset.assetcode,
+          assetname: asset.assetname,
+          location: asset.location,
+          category: asset.category,
+          status: asset.status,
+          brand: asset.brand,
+          model: asset.model,
+          CreatedDate: asset.CreatedDate
+        })
+      })
+
+      // Style the header row
+      worksheet.getRow(1).eachCell(cell => {
+        cell.font = { bold: true }
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFD3D3D3' }
+        }
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' }
+        }
+      })
+
+      // Generate Excel file
+      const buffer = await workbook.xlsx.writeBuffer()
+
+      // Create download link
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'assets_export.xlsx'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+
+      toast.success('Export successful!')
+    } catch (error) {
+      console.error('Error exporting data:', error)
+      toast.error('Error exporting data. Please try again.')
+    }
   }
 
-  // Pagination Settings
-  const paginationPageSize = 10
+  const handleTransfer = () => {
+    if (selectedRows.length === 0) {
+      toast.error('Please select at least one asset to transfer.')
+      return
+    }
 
-  const [paginationModel, setPaginationModel] = useState({
-    page: 0,
-    pageSize: paginationPageSize
-  })
+    const selectedIds = selectedRows.map(row => row.id).join(',')
+    router.push(`/${locale}/asset-managements/asset-transfer?ids=${selectedIds}`)
+  }
+
+  const handleSticker = async () => {
+    if (selectedRows.length === 0) {
+      toast.error('Please select at least one asset to generate stickers.')
+      return
+    }
+
+    try {
+      const selectedIds = selectedRows.map(row => row.id)
+      const response = await axiosInstance.post('/sticker', { asset: selectedIds })
+      if (response.data.status === 200) {
+        const stickerData = response.data.data
+        console.log('Sticker Data:', stickerData)
+        toast.success('Stickers generated successfully.')
+        const selectedIdsQuery = selectedIds.join(',')
+        router.push(`/${locale}/asset-managements/genrate-sticker?ids=${selectedIdsQuery}`)
+      } else {
+        throw new Error(response.data.message || 'Failed to generate stickers')
+      }
+    } catch (err) {
+      console.error('Error generating stickers:', err)
+      toast.error('Error generating stickers. Please try again.')
+    }
+  }
+
+  const handleFilterApply = useCallback(activeFilters => {
+    setFilters(activeFilters)
+    setPagination(prev => ({ ...prev, currentPage: 1 }))
+  }, [])
+
+  const handleFilterChange = useCallback(
+    value => {
+      setGlobalFilter(value)
+
+      if (value) {
+        const filtered = rowData.filter(
+          item =>
+            (item.assetname && item.assetname.toLowerCase().includes(value.toLowerCase())) ||
+            (item.assetcode && item.assetcode.toLowerCase().includes(value.toLowerCase())) ||
+            (item.location && item.location.toLowerCase().includes(value.toLowerCase())) ||
+            (item.category && item.category.toLowerCase().includes(value.toLowerCase())) ||
+            (item.status && item.status.toLowerCase().includes(value.toLowerCase())) ||
+            (item.brand && item.brand.toLowerCase().includes(value.toLowerCase())) ||
+            (item.model && item.model.toLowerCase().includes(value.toLowerCase())) ||
+            (item.CreatedDate && item.CreatedDate.toLowerCase().includes(value.toLowerCase()))
+        )
+
+        setFilteredData(filtered)
+      } else {
+        setFilteredData(rowData)
+      }
+    },
+    [rowData]
+  )
+
+  const handleDeleteConfirm = async () => {
+    try {
+      await axiosInstance.delete(`asset/${selectedAsset.id}`)
+      setRowData(prevData => prevData.filter(asset => asset.id !== selectedAsset.id))
+      setFilteredData(prevData => prevData.filter(asset => asset.id !== selectedAsset.id))
+      setOpenConfirm(false)
+      toast.success('Asset deleted successfully!')
+    } catch (err) {
+      console.error('Error deleting asset:', err)
+      setError('Error deleting asset. Please try again.')
+      toast.error('Error deleting asset. Please try again.')
+    }
+  }
+
+  const handlePageChange = (event, newPage) => {
+    setPagination(prev => ({ ...prev, currentPage: newPage }))
+  }
+
+  if (loading) {
+    return (
+      <Card className='flex-flex-col'>
+        <div className='flex items-center justify-center p-10'>
+          <Typography variant='body1'>Loading assets...</Typography>
+        </div>
+      </Card>
+    )
+  }
 
   return (
     <>
-      <Card className='flex-flex-col'>
+      <Card className='flex flex-col'>
+        {error && (
+          <Alert severity='error' sx={{ m: 2 }}>
+            {error}
+          </Alert>
+        )}
         <div className='flex flex-col'>
-          <AssetFilter setData={setFilteredData} productData={rowData} />
+          <AssetFilter
+            setData={setFilteredData}
+            productData={rowData}
+            onFilterApply={handleFilterApply}
+            appliedFilters={filters}
+            selectedRows={selectedRows}
+            onTransfer={handleTransfer}
+            onSticker={handleSticker}
+          />
           <Divider />
         </div>
         <div className='flex flex-col p-5 gap-4'>
           <div className='flex justify-between flex-col items-start sm:flex-row sm:items-center gap-y-4'>
             <DebouncedInput
-              value={globalFilter ?? ''}
-              onChange={value => setGlobalFilter(String(value))}
+              value={globalFilter}
+              onChange={handleFilterChange}
               placeholder='Search Asset'
               className='max-sm:w-full'
             />
             <div className='flex items-center max-sm:flex-col gap-4 max-sm:w-full'>
               <Button
-                color='secondary'
+                color='primary'
                 variant='outlined'
                 className='max-sm:w-full'
+                startIcon={<i className='ri-download-2-line' />}
+                onClick={handleImportClick}
+              >
+                Import
+              </Button>
+              <Button
+                variant='outlined'
+                className='max-sm:is-full'
                 startIcon={<i className='ri-upload-2-line' />}
-                onClick={() => gridRef.current.api.exportDataAsCsv()}
+                onClick={handleExport}
               >
                 Export
               </Button>
@@ -302,38 +1470,150 @@ const AssetListTable = ({ productData }) => {
               </Button>
             </div>
           </div>
-          <div className='ag-theme-material' style={{ height: 500, width: '100%' }}>
-            {filteredData.length === 0 ? (
-              <Typography variant='body1' className='text-center p-5'>
-                No data available
-              </Typography>
-            ) : (
-              <AgGridReact
-                ref={gridRef}
-                rowData={filteredData}
-                columnDefs={columnDefs}
-                defaultColDef={defaultColDef}
-                pagination={true}
-                paginationPageSize={paginationPageSize}
-                onPaginationChanged={params =>
-                  setPaginationModel({
-                    page: params.api.paginationGetCurrentPage(),
-                    pageSize: paginationPageSize
-                  })
-                }
-                rowSelection='multiple'
-                onSelectionChanged={params => setRowSelectionModel(params.api.getSelectedRows().map(row => row.id))}
-                suppressRowClickSelection={true}
-                animateRows={true}
-                className={tableStyles.table}
-                getRowHeight={() => 60} // Increased row height
-                headerHeight={40} // Header height
-                suppressCellFocus={true} // Prevents cell focus styling
-                onGridReady={() => console.log('AG Grid is ready')}
-              />
-            )}
+          <div>
+            <AgGridWrapper
+              rowData={filteredData}
+              columnDefs={columnDefs}
+              onSelectionChanged={onSelectionChanged}
+              gridRef={gridRef}
+              rowSelection='multiple'
+              domLayout='autoHeight'
+            />
+          </div>
+          <div className='flex justify-between items-center  py-4 flex-wrap gap-4'>
+            <div className='flex items-center gap-2'>
+              <span className='text-sm font-medium'>Rows per page:</span>
+              <TextField
+                select
+                size='small'
+                value={pagination.pageSize}
+                onChange={e => {
+                  const newSize = parseInt(e.target.value)
+                  if (typeof window !== 'undefined') {
+                    localStorage.setItem('assetPageSize', newSize)
+                  }
+                  setPagination(prev => ({
+                    ...prev,
+                    pageSize: newSize,
+                    currentPage: 1,
+                    totalPages: Math.ceil(prev.totalItems / newSize)
+                  }))
+                }}
+              >
+                {[10, 15, 20].map(size => (
+                  <MenuItem key={size} value={size}>
+                    {size}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </div>
+            <Pagination
+              color='primary'
+              count={pagination.totalPages}
+              page={pagination.currentPage}
+              onChange={handlePageChange}
+            />
           </div>
         </div>
+
+        {/* Import Modal */}
+        <Dialog open={openImportModal} onClose={() => setOpenImportModal(false)} maxWidth='xs' fullWidth>
+          <DialogTitle>Import Assets</DialogTitle>
+          <DialogContent>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '16px' }}>
+              {/* Sample File Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <Typography variant='body2' color='text.secondary' style={{ fontWeight: 500, width: '80px' }}>
+                  Sample File:
+                </Typography>
+                <Button
+                  variant='outlined'
+                  color='primary'
+                  startIcon={<i className='ri-download-line' />}
+                  onClick={handleDownloadSample}
+                  style={{ textTransform: 'none' }}
+                >
+                  Download
+                </Button>
+              </div>
+
+              {/* Your File Row */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <Typography variant='body2' color='text.secondary' style={{ fontWeight: 500, width: '80px' }}>
+                  Your File:
+                </Typography>
+                <div style={{ flexGrow: 1 }}>
+                  <TextField
+                    type='file'
+                    inputRef={fileInputRef}
+                    inputProps={{ accept: '.csv,.xlsx' }}
+                    onChange={handleFileChange}
+                    fullWidth
+                    size='small'
+                    variant='outlined'
+                  />
+                  {selectedFile && (
+                    <Typography variant='caption' color='text.secondary' style={{ marginTop: '8px', display: 'block' }}>
+                      Chosen: {selectedFile.name}
+                    </Typography>
+                  )}
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setOpenImportModal(false)} color='inherit'>
+              Cancel
+            </Button>
+            <Button onClick={handleFileUpload} color='primary' variant='contained' disabled={!selectedFile || loading}>
+              {loading ? 'Submitting...' : 'Submit'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Error Dialog for Import Issues */}
+        <Dialog open={openErrorDialog} onClose={() => setOpenErrorDialog(false)} maxWidth='sm' fullWidth>
+          <DialogTitle>Import Messages</DialogTitle>
+          <DialogContent>
+            {successMessage && (
+              <Typography variant='body1' color='success.main' sx={{ mb: 2 }}>
+                {successMessage}
+              </Typography>
+            )}
+            {errorMessage && (
+              <Typography variant='body1' color='error' sx={{ mb: 2 }}>
+                {errorMessage}
+              </Typography>
+            )}
+            {importErrors.length > 0 && (
+              <>
+                <Typography variant='body2' color='text.primary' sx={{ mb: 1, fontWeight: 500 }}>
+                  Detailed Errors:
+                </Typography>
+                {importErrors.map((error, index) => (
+                  <Typography key={index} variant='body2' className='text-black' sx={{ mt: 1 }}>
+                    Row {error.split(':')[0]}: {error.split(':')[1]?.trim() || 'Unknown error'}
+                  </Typography>
+                ))}
+              </>
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button
+              onClick={() => {
+                setOpenErrorDialog(false)
+                setOpenImportModal(false)
+                setSelectedFile(null)
+                setSuccessMessage('')
+                setErrorMessage('')
+                setImportErrors([])
+              }}
+              color='inherit'
+            >
+              Cancel
+            </Button>
+          </DialogActions>
+        </Dialog>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={openConfirm} onClose={() => setOpenConfirm(false)}>
@@ -354,3 +1634,4 @@ const AssetListTable = ({ productData }) => {
 }
 
 export default AssetListTable
+

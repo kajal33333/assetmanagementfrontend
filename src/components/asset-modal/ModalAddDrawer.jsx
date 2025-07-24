@@ -1,3 +1,4 @@
+
 'use client'
 
 // React Imports
@@ -20,7 +21,7 @@ import Typography from '@mui/material/Typography'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
+import axiosInstance from '@/utils/axiosinstance'
 
 // Vars
 const initialData = {
@@ -43,12 +44,12 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
   } = useForm({
     defaultValues: initialData
   })
- const instance = axiosInstance()
+  //const instance = axiosInstance()
   // Fetch brands for dropdown
   useEffect(() => {
     const fetchBrands = async () => {
       try {
-        const response = await instance.get('api/brand/all')
+        const response = await axiosInstance.get('brand/all')
         if (response.status === 200 && Array.isArray(response.data?.data)) {
           setBrands(response.data.data)
         } else {
@@ -70,7 +71,7 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
     }
   }, [open])
 
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     setIsSubmitting(true)
     const payload = {
       model_name: data.modelName,
@@ -79,7 +80,7 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
     }
 
     try {
-      const response = await instance.post('api/model', payload)
+      const response = await axiosInstance.post('/model', payload)
       if (response.data.status === 200) {
         const responseData = response.data.data || response.data
         const brandObj = brands.find(b => b._id === data.brandId) || responseData.brand
@@ -93,13 +94,16 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
           createdDate: responseData.created_date || new Date().toISOString()
         }
 
-        // Update parent component's data
-        setData(prevData => [...prevData, newModel])
 
-       toast.success(response.data.message)
+
+        setData(prevData => [ newModel, ...prevData])
+
+
+
+        toast.success(response.data.message)
         handleReset()
       } else {
-       toast.error(response.data.message)
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error('Error creating model:', error)
@@ -163,12 +167,7 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.brandId)}>
                   <InputLabel id='brand-label'>Brand</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='brand-label'
-                    id='brand-select'
-                    label='Brand'
-                  >
+                  <Select {...field} labelId='brand-label' id='brand-select' label='Brand'>
                     <MenuItem value=''>Select Brand</MenuItem>
                     {brands.map(brand => (
                       <MenuItem key={brand._id} value={brand._id}>
@@ -187,13 +186,11 @@ const AssetAddModalDrawer = ({ open, handleClose, setData, customerData }) => {
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.status)}>
                   <InputLabel id='status-label'>Status</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='status-label'
-                    id='status-select'
-                    label='Status'
-                  >
-                    <MenuItem value='Published'>Publish</MenuItem>
+                  <Select {...field} labelId='status-label' id='status-select' label='Status'>
+                     <MenuItem value='' disabled>
+                                            Select Status
+                                          </MenuItem>
+                    <MenuItem value='Published'>Active</MenuItem>
                     <MenuItem value='Inactive'>Inactive</MenuItem>
                   </Select>
                   {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}

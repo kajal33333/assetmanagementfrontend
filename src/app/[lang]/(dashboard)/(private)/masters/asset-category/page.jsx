@@ -11,6 +11,7 @@ import ProductCard from '@views/apps/ecommerce/products/list/ProductCard'
 
 // Data Imports
 import { getEcommerceData } from '@/app/server/asset-category'
+import CategoryListTable from '@/components/asset-category/CategoryListTable'
 
 // Component Imports
 // import MaterialTable from '@/views/material-table/materialTable'
@@ -30,7 +31,7 @@ const eCommerceProductsList = async () => {
         <ProductCard />
       </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <ProductListTable productData={data?.products} />
+        <CategoryListTable productData={data?.products} />
       </Grid>
     </Grid>
   )

@@ -4,7 +4,8 @@ import { exec as execCallback, execSync } from 'child_process'
 import { consola } from 'consola'
 
 import { updatePackages } from './updatePackages'
-import { findAndReplaceInFiles } from './findAndReplaceInFiles'
+
+// import { findAndReplaceInFiles } from './findAndReplaceInFiles'
 import {
   updateLayoutFile,
   updateDashboardLayoutFile,
@@ -31,7 +32,8 @@ async function main() {
   await removeFilesAndFolders()
   await updateAuthGuard()
   await updateGuestOnlyRoutes()
-  await findAndReplaceInFiles()
+
+  // await findAndReplaceInFiles()
   await updateMenuFiles()
   await removeLangaugeDropdown()
   await updateLayoutFile()

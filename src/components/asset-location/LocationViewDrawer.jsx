@@ -17,7 +17,8 @@ import MenuItem from '@mui/material/MenuItem'
 // Third-party Imports
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
+import axiosInstance from '@/utils/axiosinstance'
+import dayjs from 'dayjs'
 
 // Vars
 const initialData = {
@@ -31,16 +32,14 @@ const initialData = {
 }
 
 const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => {
-  // States
   const [formData, setFormData] = useState(initialData)
   const [parentLocations, setParentLocations] = useState([])
-  const instance = axiosInstance()
 
   // Fetch parent locations
   useEffect(() => {
     const fetchParentLocations = async () => {
       try {
-        const response = await instance.get('api/location/all')
+        const response = await axiosInstance.get('/location/all')
         if (response.status === 200 && Array.isArray(response.data?.data)) {
           setParentLocations(response.data.data)
         } else {
@@ -60,24 +59,26 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
     if (open) {
       fetchParentLocations()
     }
-  }, [open, instance])
+  }, [open])
 
   // Fetch location details
   useEffect(() => {
     const fetchLocation = async () => {
       if (open && categoryId) {
         try {
-          const response = await instance.get(`api/location/${categoryId}`)
+          const response = await axiosInstance.get(`location/${categoryId}`)
           if (response.status === 200 && response.data?.data) {
             const location = response.data.data
             setFormData({
               locationName: location.location || 'N/A',
               parentLocationId: location.parent_location?._id || '',
-              status: location.status ? 'Published' : 'Inactive',
-              createdDate: location.created_date ? new Date(location.created_date).toISOString().split('T')[0] : 'N/A',
+              status: location.status ? 'Active' : 'Inactive',
+              createdDate: location.created_date ? dayjs(location.created_date).format('DD-MM-YYYY') : 'N/A',
               createdBy: location.created_by?.user_name || 'Unknown',
-              location_lat: location.location_lat != null && !isNaN(location.location_lat) ? location.location_lat.toString() : '0',
-              location_lng: location.location_lng != null && !isNaN(location.location_lng) ? location.location_lng.toString() : '0'
+              location_lat:
+                location.location_lat != null && !isNaN(location.location_lat) ? location.location_lat.toString() : '0',
+              location_lng:
+                location.location_lng != null && !isNaN(location.location_lng) ? location.location_lng.toString() : '0'
             })
           } else {
             toast.error('Failed to fetch location details')
@@ -96,7 +97,7 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
       }
     }
     fetchLocation()
-  }, [open, categoryId, instance])
+  }, [open, categoryId])
 
   const handleReset = () => {
     setFormData(initialData)
@@ -123,13 +124,7 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
       <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
         <div className='p-5'>
           <div className='flex flex-col gap-5'>
-            <TextField
-              disabled
-              id='location-name'
-              label='Location'
-              value={formData.locationName}
-              fullWidth
-            />
+            <TextField disabled id='location-name' label='Location' value={formData.locationName} fullWidth />
             <FormControl fullWidth>
               <InputLabel id='parent-location-label'>Parent Location</InputLabel>
               <Select
@@ -149,45 +144,15 @@ const LocationViewDrawer = ({ open, handleClose, customerData, categoryId }) => 
             </FormControl>
             <FormControl fullWidth>
               <InputLabel id='status-label'>Status</InputLabel>
-              <Select
-                labelId='status-label'
-                id='status-select'
-                value={formData.status}
-                label='Status'
-                disabled
-              >
-                <MenuItem value='Published'>Publish</MenuItem>
+              <Select labelId='status-label' id='status-select' value={formData.status} label='Status' disabled>
+                <MenuItem value='Active'>Active</MenuItem>
                 <MenuItem value='Inactive'>Inactive</MenuItem>
               </Select>
             </FormControl>
-            <TextField
-              disabled
-              id='created-date'
-              label='Created Date'
-              value={formData.createdDate}
-              fullWidth
-            />
-            <TextField
-              disabled
-              id='created-by'
-              label='Created By'
-              value={formData.createdBy}
-              fullWidth
-            />
-            <TextField
-              disabled
-              id='location-lat'
-              label='Latitude'
-              value={formData.location_lat}
-              fullWidth
-            />
-            <TextField
-              disabled
-              id='location-lng'
-              label='Longitude'
-              value={formData.location_lng}
-              fullWidth
-            />
+            <TextField disabled id='created-date' label='Created Date' value={formData.createdDate} fullWidth />
+            <TextField disabled id='created-by' label='Created By' value={formData.createdBy} fullWidth />
+            <TextField disabled id='location-lat' label='Latitude' value={formData.location_lat} fullWidth />
+            <TextField disabled id='location-lng' label='Longitude' value={formData.location_lng} fullWidth />
           </div>
         </div>
       </PerfectScrollbar>

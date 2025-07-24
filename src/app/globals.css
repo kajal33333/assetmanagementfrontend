@@ -115,7 +115,10 @@ ul:not([class]) {
 :where([class^='ri-']) {
   font-size: 1.5rem;
 }
-
+img[src="/images/logo.png"] {
+  width: auto;
+  height: auto;
+}
 /* Asset List css  start*/
 /* Add to your global styles or module CSS */
 .ag-theme-material .ag-cell {

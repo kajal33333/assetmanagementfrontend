@@ -1,3 +1,4 @@
+
 'use client'
 
 // React Imports
@@ -20,9 +21,9 @@ import Typography from '@mui/material/Typography'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
+import axiosInstance from '@/utils/axiosinstance'
 
-const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refreshData  }) => {
+const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId, refreshData }) => {
   // States
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -49,22 +50,21 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
   const gst_type = watch('gst_type')
   const tax_percentage = watch('tax_percentage')
 
-  // Valid tax percentage options
+
   const validTaxPercentages = ['28', '18', '12', '5', '0', '14', '9', '6']
-  const instance = axiosInstance()
-  // Fetch tax data
+
   useEffect(() => {
     const fetchTax = async () => {
       if (open && taxId) {
         try {
           setIsLoading(true)
-          const response = await instance.get(`api/tax/${taxId}`)
+          const response = await axiosInstance.get(`tax/${taxId}`)
           if (response.status === 200 && response.data?.data) {
             const tax = response.data.data
             setValue('tax_code', tax.tax_code || '')
-            setValue('tax_type', 'GST') // Force GST
+            setValue('tax_type', 'GST')
 
-            // Normalize tax_perc to match dropdown options
+
             let taxPerc = ''
             if (tax.tax_perc != null) {
               if (typeof tax.tax_perc === 'object' && tax.tax_perc.$numberDecimal) {
@@ -110,7 +110,7 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
     fetchTax()
   }, [open, taxId, setValue, reset])
 
-  // Update tax_code when gst_type or tax_percentage changes
+  
   useEffect(() => {
     if (gst_type && tax_percentage) {
       setValue('tax_code', `${gst_type}${tax_percentage}`)
@@ -129,20 +129,20 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
     }
 
     try {
-      const response = await instance.put(`api/tax/${taxId}`, payload)
+      const response = await axiosInstance.put(`/tax/${taxId}`, payload)
       if (response.data.status === 200) {
         const updatedTax = response.data.data
-       refreshData(); 
-         toast.success(response.data.message)
+        refreshData()
+        toast.success(response.data.message)
         handleReset()
       } else {
-         toast.error(response.data.message)
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error('Error updating tax:', error)
       const errorMessage = error.response?.data?.message || error.message || 'Unknown error'
       if (error.response?.status === 400 && errorMessage === 'tax already exists') {
-         toast.error(response.data.message)
+        toast.error(response.data.message)
       } else if (error.response?.status === 401) {
         toast.error('Session expired. Please log in again.')
       } else {
@@ -205,12 +205,7 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
                 render={({ field }) => (
                   <FormControl fullWidth error={Boolean(errors.tax_type)}>
                     <InputLabel id='tax-type-label'>Tax Type</InputLabel>
-                    <Select
-                      {...field}
-                      labelId='tax-type-label'
-                      id='tax-type-select'
-                      label='Tax Type'
-                    >
+                    <Select {...field} labelId='tax-type-label' id='tax-type-select' label='Tax Type'>
                       <MenuItem value='GST'>GST</MenuItem>
                     </Select>
                     {errors.tax_type && <FormHelperText>{errors.tax_type.message}</FormHelperText>}
@@ -224,12 +219,7 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
                 render={({ field }) => (
                   <FormControl fullWidth error={Boolean(errors.tax_percentage)}>
                     <InputLabel id='tax-percentage-label'>Tax Percentage</InputLabel>
-                    <Select
-                      {...field}
-                      labelId='tax-percentage-label'
-                      id='tax-percentage-select'
-                      label='Tax Percentage'
-                    >
+                    <Select {...field} labelId='tax-percentage-label' id='tax-percentage-select' label='Tax Percentage'>
                       <MenuItem value=''>Select Tax Percentage</MenuItem>
                       <MenuItem value='28'>28%</MenuItem>
                       <MenuItem value='18'>18%</MenuItem>
@@ -251,12 +241,7 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
                 render={({ field }) => (
                   <FormControl fullWidth error={Boolean(errors.gst_type)}>
                     <InputLabel id='gst-type-label'>GST Type</InputLabel>
-                    <Select
-                      {...field}
-                      labelId='gst-type-label'
-                      id='gst-type-select'
-                      label='GST Type'
-                    >
+                    <Select {...field} labelId='gst-type-label' id='gst-type-select' label='GST Type'>
                       <MenuItem value=''>Select GST Type</MenuItem>
                       <MenuItem value='CGST'>CGST</MenuItem>
                       <MenuItem value='SGST'>SGST</MenuItem>
@@ -273,12 +258,7 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
                 render={({ field }) => (
                   <FormControl fullWidth error={Boolean(errors.state_type)}>
                     <InputLabel id='state-type-label'>State Type</InputLabel>
-                    <Select
-                      {...field}
-                      labelId='state-type-label'
-                      id='state-type-select'
-                      label='State Type'
-                    >
+                    <Select {...field} labelId='state-type-label' id='state-type-select' label='State Type'>
                       <MenuItem value=''>Select State Type</MenuItem>
                       <MenuItem value='Interstate'>Interstate</MenuItem>
                       <MenuItem value='Intrastate'>Intrastate</MenuItem>
@@ -295,12 +275,7 @@ const TaxEditDrawer = ({ open, handleClose, setData, customerData, taxId,refresh
                 render={({ field }) => (
                   <FormControl fullWidth error={Boolean(errors.status)}>
                     <InputLabel id='status-label'>Status</InputLabel>
-                    <Select
-                      {...field}
-                      labelId='status-label'
-                      id='status-select'
-                      label='Status'
-                    >
+                    <Select {...field} labelId='status-label' id='status-select' label='Status'>
                       <MenuItem value=''>Select Status</MenuItem>
                       <MenuItem value='Active'>Active</MenuItem>
                       <MenuItem value='Inactive'>Inactive</MenuItem>

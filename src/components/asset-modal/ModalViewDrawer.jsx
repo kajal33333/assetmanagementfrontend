@@ -1,3 +1,5 @@
+
+
 'use client'
 
 // React Imports
@@ -17,7 +19,7 @@ import MenuItem from '@mui/material/MenuItem'
 // Third-party Imports
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
+import axiosInstance from '@/utils/axiosinstance'
 
 // Vars
 const initialData = {
@@ -32,19 +34,19 @@ const initialData = {
 const AssetViewModalDrawer = ({ open, handleClose, customerData, categoryId }) => {
   // States
   const [formData, setFormData] = useState(initialData)
-  const instance = axiosInstance()
+  //const instance = axiosInstance()
   // Fetch model details
   useEffect(() => {
     const fetchModel = async () => {
       if (open && categoryId) {
         try {
-          const response = await instance.get(`api/model/${categoryId}`)
+          const response = await axiosInstance.get(`model/${categoryId}`)
           if (response.status === 200 && response.data?.data) {
             const model = response.data.data
             setFormData({
               modelName: model.model_name || 'N/A',
               brandName: model.brand?.name || 'N/A',
-              status: model.status ? 'Published' : 'Inactive',
+              status: model.status ? 'Active' : 'Inactive',
               createdBy: model.created_by?.user_name || 'Unknown',
               createdDate: model.created_date ? new Date(model.created_date).toISOString().split('T')[0] : 'N/A',
               updatedDate: model.updated_date ? new Date(model.updated_date).toISOString().split('T')[0] : 'N/A'
@@ -73,6 +75,16 @@ const AssetViewModalDrawer = ({ open, handleClose, customerData, categoryId }) =
     handleClose()
   }
 
+  const formatDate = (dateString) => {
+  if (!dateString) return '';
+  const date = new Date(dateString);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+};
+
+
   return (
     <Drawer
       open={open}
@@ -92,59 +104,38 @@ const AssetViewModalDrawer = ({ open, handleClose, customerData, categoryId }) =
       <PerfectScrollbar options={{ wheelPropagation: false, suppressScrollX: true }}>
         <div className='p-5'>
           <div className='flex flex-col gap-5'>
-            <TextField
-              disabled
-              id='model-name'
-              label='Model Name'
-              value={formData.modelName}
-              fullWidth
-            />
+            <TextField disabled id='model-name' label='Model Name' value={formData.modelName} fullWidth />
             <FormControl fullWidth>
               <InputLabel id='brand-label'>Brand</InputLabel>
-              <Select
-                labelId='brand-label'
-                id='brand-select'
-                value={formData.brandName}
-                label='Brand'
-                disabled
-              >
+              <Select labelId='brand-label' id='brand-select' value={formData.brandName} label='Brand' disabled>
                 <MenuItem value={formData.brandName}>{formData.brandName}</MenuItem>
               </Select>
             </FormControl>
             <FormControl fullWidth>
               <InputLabel id='status-label'>Status</InputLabel>
-              <Select
-                labelId='status-label'
-                id='status-select'
-                value={formData.status}
-                label='Status'
-                disabled
-              >
-                <MenuItem value='Published'>Publish</MenuItem>
+              <Select labelId='status-label' id='status-select' value={formData.status} label='Status' disabled>
+                <MenuItem value='Active'>Active</MenuItem>
                 <MenuItem value='Inactive'>Inactive</MenuItem>
               </Select>
             </FormControl>
-            <TextField
-              disabled
-              id='created-by'
-              label='Created By'
-              value={formData.createdBy}
-              fullWidth
-            />
-            <TextField
-              disabled
-              id='created-date'
-              label='Created Date'
-              value={formData.createdDate}
-              fullWidth
-            />
-            <TextField
-              disabled
-              id='updated-date'
-              label='Updated Date'
-              value={formData.updatedDate}
-              fullWidth
-            />
+            <TextField disabled id='created-by' label='Created By' value={formData.createdBy} fullWidth />
+           <TextField
+  disabled
+  id="created-date"
+  label="Created Date"
+  value={formatDate(formData.createdDate)}
+  fullWidth
+/>
+
+<TextField
+  disabled
+  id="updated-date"
+  label="Updated Date"
+  value={formatDate(formData.updatedDate)}
+  fullWidth
+/>
+
+
           </div>
         </div>
       </PerfectScrollbar>

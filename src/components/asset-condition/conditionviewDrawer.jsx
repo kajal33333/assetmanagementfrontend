@@ -12,28 +12,32 @@ import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import PerfectScrollbar from 'react-perfect-scrollbar'
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
-import { DateField } from '@mui/x-date-pickers/DateField'
-import dayjs from 'dayjs'
+import { isValid, parse, format } from 'date-fns'
 
 const ConditionViewDrawer = ({ open, handleClose, categoryData }) => {
   const [conditionData, setConditionData] = useState({
     conditionName: 'N/A',
     status: '',
     createdBy: 'Unknown',
-    createdDate: new Date().toISOString(),
-    updatedDate: new Date().toISOString()
+    createdDate: '',
+    updatedDate: ''
   })
 
   useEffect(() => {
     if (open && categoryData) {
+      const parseDate = (dateStr) => {
+        if (!dateStr) return ''
+        // Assuming dateStr is in DD-MM-YYYY format from ConditionListTable
+        const parsed = parse(dateStr, 'dd-MM-yyyy', new Date())
+        return isValid(parsed) ? dateStr : ''
+      }
+
       setConditionData({
         conditionName: categoryData.conditionName || 'N/A',
         status: categoryData.status ? 'true' : 'false',
         createdBy: categoryData.createdBy || 'Unknown',
-        createdDate: categoryData.createdDate || new Date().toISOString(),
-        updatedDate: categoryData.updatedDate || categoryData.createdDate || new Date().toISOString()
+        createdDate: parseDate(categoryData.createdDate),
+        updatedDate: parseDate(categoryData.updatedDate || categoryData.createdDate)
       })
     }
   }, [open, categoryData])
@@ -43,10 +47,17 @@ const ConditionViewDrawer = ({ open, handleClose, categoryData }) => {
       conditionName: 'N/A',
       status: '',
       createdBy: 'Unknown',
-      createdDate: new Date().toISOString(),
-      updatedDate: new Date().toISOString()
+      createdDate: '',
+      updatedDate: ''
     })
     handleClose()
+  }
+
+  const formatDate = dateString => {
+    if (!dateString) return 'N/A'
+    // Assuming dateString is already in DD-MM-YYYY format
+    const parsed = parse(dateString, 'dd-MM-yyyy', new Date())
+    return isValid(parsed) ? format(parsed, 'dd-MM-yyyy') : 'N/A'
   }
 
   return (
@@ -77,44 +88,26 @@ const ConditionViewDrawer = ({ open, handleClose, categoryData }) => {
             />
             <FormControl fullWidth variant='outlined'>
               <InputLabel id='status-label'>Status</InputLabel>
-              <Select
-                labelId='status-label'
-                id='status-select'
-                value={conditionData.status}
-                label='Status'
-                disabled
-              >
+              <Select labelId='status-label' id='status-select' value={conditionData.status} label='Status' disabled>
                 <MenuItem value='true'>Active</MenuItem>
                 <MenuItem value='false'>Inactive</MenuItem>
               </Select>
             </FormControl>
+            <TextField disabled id='created-by' label='Created By' value={conditionData.createdBy} fullWidth />
             <TextField
               disabled
-              id='created-by'
-              label='Created By'
-              value={conditionData.createdBy}
+              id='created-date'
+              label='Created Date'
+              value={formatDate(conditionData.createdDate)}
               fullWidth
             />
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField
-                id='created-date'
-                label='Created Date'
-                value={dayjs(conditionData.createdDate)}
-                fullWidth
-                disabled
-                format='MM-DD-YYYY'
-              />
-            </LocalizationProvider>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateField
-                id='updated-date'
-                label='Updated Date'
-                value={dayjs(conditionData.updatedDate)}
-                fullWidth
-                disabled
-                format='MM-DD-YYYY'
-              />
-            </LocalizationProvider>
+            <TextField
+              disabled
+              id='updated-date'
+              label='Updated Date'
+              value={formatDate(conditionData.updatedDate)}
+              fullWidth
+            />
             <div className='flex justify-end'>
               <Button variant='contained' onClick={handleReset}>
                 Close

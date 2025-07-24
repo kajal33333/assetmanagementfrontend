@@ -20,7 +20,7 @@ import Typography from '@mui/material/Typography'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 import { useForm, Controller } from 'react-hook-form'
 import { toast } from 'react-toastify'
-import  axiosInstance  from '@/utils/axiosInstance'
+import axiosInstance from '@/utils/axiosinstance'
 
 // Vars
 const initialData = {
@@ -29,12 +29,18 @@ const initialData = {
   status: ''
 }
 
+const formatDate = iso => {
+  const d = new Date(iso)
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  return `${day}-${month}-${year}`
+}
+
 const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, categoryId }) => {
-  // States
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [brands, setBrands] = useState([])
 
-  // Hooks
   const {
     control,
     reset,
@@ -44,26 +50,23 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
   } = useForm({
     defaultValues: initialData
   })
-  const instance = axiosInstance()
-  // Fetch model details and brands
+
   useEffect(() => {
     const fetchData = async () => {
       if (open && categoryId) {
         try {
-          // Fetch model details
-          const modelResponse = await instance.get(`api/model/${categoryId}`)
+          const modelResponse = await axiosInstance.get(`model/${categoryId}`)
           if (modelResponse.status === 200 && modelResponse.data?.data) {
             const model = modelResponse.data.data
             setValue('modelName', model.model_name || '')
             setValue('brandId', model.brand?._id || '')
-            setValue('status', model.status ? 'Published' : 'Inactive')
+            setValue('status', model.status === true || model.status === 'true' ? 'true' : 'false')
           } else {
             toast.error('Failed to fetch model details')
             reset(initialData)
           }
 
-          // Fetch brands for dropdown
-          const brandResponse = await instance.get('api/brand/all')
+          const brandResponse = await axiosInstance.get('brand/all')
           if (brandResponse.status === 200 && Array.isArray(brandResponse.data?.data)) {
             setBrands(brandResponse.data.data)
           } else {
@@ -84,16 +87,16 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
     fetchData()
   }, [open, categoryId, setValue, reset])
 
-  const onSubmit = async (data) => {
+  const onSubmit = async data => {
     setIsSubmitting(true)
     const payload = {
       model_name: data.modelName,
       brand: data.brandId,
-      status: data.status === 'Published'
+      status: data.status === 'true'
     }
 
     try {
-      const response = await instance.put(`api/model/${categoryId}`, payload)
+      const response = await axiosInstance.put(`/model/${categoryId}`, payload)
       if (response.data.status === 200) {
         const responseData = response.data.data || response.data
         const brandObj = brands.find(b => b._id === data.brandId) || responseData.brand
@@ -102,18 +105,20 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
           id: responseData._id || categoryId,
           modelName: responseData.model_name || data.modelName,
           brandName: brandObj?.name || responseData.brand?.name || 'N/A',
-          status: responseData.status != null ? responseData.status : data.status === 'Published',
+
+        //  status: responseData.status === true || responseData.status === 'true' ? 'true' : 'false',
+ status: responseData.status != null ? responseData.status : data.status === 'Active',
+
           createdBy: responseData.created_by?.user_name || 'Unknown',
-          createdDate: responseData.created_date || new Date().toISOString()
+          createdDate: responseData.created_date ? formatDate(responseData.created_date) : '',
         }
 
-        // Update parent component's data
-        setData(prevData => prevData.map(item => item.id === categoryId ? updatedModel : item))
+        setData(prevData => prevData.map(item => (item.id === categoryId ? updatedModel : item)))
 
-        toast.success(response.data.message);
+        toast.success(response.data.message)
         handleReset()
       } else {
-        toast.error(response.data.message);
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error('Error updating model:', error)
@@ -175,12 +180,7 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.brandId)}>
                   <InputLabel id='brand-label'>Brand</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='brand-label'
-                    id='brand-select'
-                    label='Brand'
-                  >
+                  <Select {...field} labelId='brand-label' id='brand-select' label='Brand'>
                     <MenuItem value=''>Select Brand</MenuItem>
                     {brands.map(brand => (
                       <MenuItem key={brand._id} value={brand._id}>
@@ -199,14 +199,10 @@ const AssetEditModalDrawer = ({ open, handleClose, setData, customerData, catego
               render={({ field }) => (
                 <FormControl fullWidth error={Boolean(errors.status)}>
                   <InputLabel id='status-label'>Status</InputLabel>
-                  <Select
-                    {...field}
-                    labelId='status-label'
-                    id='status-select'
-                    label='Status'
-                  >
-                    <MenuItem value='Published'>Publish</MenuItem>
-                    <MenuItem value='Inactive'>Inactive</MenuItem>
+                  <Select {...field} labelId='status-label' id='status-select' label='Status'>
+                    <MenuItem value=''>Select Status</MenuItem>
+                    <MenuItem value='true'>Active</MenuItem>
+                    <MenuItem value='false'>Inactive</MenuItem>
                   </Select>
                   {errors.status && <FormHelperText>{errors.status.message}</FormHelperText>}
                 </FormControl>

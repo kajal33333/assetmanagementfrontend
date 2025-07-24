@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -95,7 +96,7 @@ const TaxFilter = ({ setData, productData }) => {
     const filteredData = productData?.filter((product) => {
       if (filters.tax && product.tax !== filters.tax) return false;
       if (filters.status && product.status !== filters.status) return false;
-      
+
       return true;
     });
 

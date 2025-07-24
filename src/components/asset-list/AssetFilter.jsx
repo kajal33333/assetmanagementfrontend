@@ -1,274 +1,36 @@
-// 'use client';
-
-// import { useState } from 'react';
-
-// import { useRouter } from 'next/navigation';
-
-// import {
-//   Button,
-//   CardContent,
-//   Grid,
-//   Modal,
-//   Box,
-//   Typography,
-//   TextField,
-//   MenuItem
-// } from '@mui/material';
-
-// import { FaFilter } from 'react-icons/fa';
-// import { Ban, Columns4, ArrowLeftRight } from 'lucide-react';
 
 
-// const AssetFilter = ({ onFilterApply }) => {
-//   const router = useRouter();
-//   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-//   const [filters, setFilters] = useState({
-//     model: '',
-//     category: '',
-//     location: '',
-//     status: '',
-//     brand: ''
-//   });
+'use client'
 
-//   const filterOptions = {
-//     model: [
-//       { id: '1', name: 'XUV700' },
-//       { id: '2', name: 'Kia' },
-//       { id: '3', name: 'Thar' }
-//     ],
-//     category: [
-//       { id: '1', name: 'Laptop' },
-//       { id: '2', name: 'Phone' },
-//       { id: '3', name: 'Monitor' },
-//       { id: '4', name: 'Printer' }
-//     ],
-//     location: [
-//       { id: '1', name: 'Mumbai' },
-//       { id: '2', name: 'Delhi' },
-//       { id: '3', name: 'Bangalore' }
-//     ],
-//     status: [
-//       { id: '1', name: 'Active' },
-//       { id: '2', name: 'In Maintenance' },
-//       { id: '3', name: 'Retired' }
-//     ],
-//     brand: [
-//       { id: '1', name: 'Apple' },
-//       { id: '2', name: 'Dell' },
-//       { id: '3', name: 'HP' }
-//     ]
-//   };
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Button, CardContent, Grid, Modal, Box, Typography, TextField, MenuItem, Alert, Badge } from '@mui/material'
+import { FaFilter } from 'react-icons/fa'
+import { Ban, Columns4, ArrowLeftRight } from 'lucide-react'
+import axiosInstance from '@/utils/axiosinstance'
+import { toast } from 'react-toastify'
 
-//   const labelMap = {
-//     model: 'Model',
-//     category: 'Category',
-//     location: 'Location',
-//     status: 'Status',
-//     brand: 'Brand'
-//   };
-
-//   const handleFilterChange = (e) => {
-//     const { name, value } = e.target;
-
-//     setFilters((prev) => ({
-//       ...prev,
-//       [name]: value
-//     }));
-//   };
-
-//   const handleApplyFilter = () => {
-//     onFilterApply(filters);
-//     setIsFilterOpen(false);
-//   };
-
-//   const handleResetFilter = () => {
-//     setFilters({
-//       model: '',
-//       category: '',
-//       location: '',
-//       status: '',
-//       brand: ''
-//     });
-//     onFilterApply({});
-//     setIsFilterOpen(false);
-//   };
-
-//   return (
-//     <>
-//       <CardContent>
-//         <Grid container spacing={2} justifyContent="space-between" alignItems="center">
-//           <Grid item>
-//             <Grid container spacing={2}>
-//               <Grid item>
-//                 <Button
-//                   variant="contained"
-//                   color="primary"
-//                   className="max-sm:is-full"
-//                   startIcon={<Columns4 size={18} />}
-//                   onClick={() => router.push('/asset-managements/genrate-sticker')}
-//                 >
-//                   Generate Stickers
-//                 </Button>
-//               </Grid>
-//               <Grid item>
-//                 <Button
-//                   variant="contained"
-//                   color="primary"
-//                   className="max-sm:is-full"
-//                   startIcon={<ArrowLeftRight size={18} />}
-//                   onClick={() => router.push('/asset-managements/asset-transfer')}
-//                 >
-//                   Asset Transfer
-//                 </Button>
-//               </Grid>
-//               <Grid item>
-//                 <Button
-//                   variant="contained"
-//                   color="primary"
-//                   className="max-sm:is-full"
-//                   startIcon={<Ban size={18} />}
-//                   onClick={() => router.push('/asset-managements/asset-discard')}
-//                 >
-//                   Discard or Sell
-//                 </Button>
-//               </Grid>
-//             </Grid>
-//           </Grid>
-
-//           <Grid item>
-//             <Button
-//               variant="outlined"
-//               startIcon={<FaFilter />}
-//               onClick={() => setIsFilterOpen(true)}
-//               sx={{
-//                 backgroundColor: Object.values(filters).some((f) => f !== '') ? '#f0f0f0' : 'inherit'
-//               }}
-//             >
-//               Filter
-//             </Button>
-//           </Grid>
-//         </Grid>
-//       </CardContent>
-
-//       <Modal
-//         open={isFilterOpen}
-//         onClose={() => setIsFilterOpen(false)}
-//         aria-labelledby="filter-modal-title"
-//       >
-//         <Box
-//           sx={{
-//             position: 'absolute',
-//             top: '10%',
-//             left: '50%',
-//             transform: 'translate(-50%, 0)', // Horizontally center only
-//             width: 400,
-//             bgcolor: 'background.paper',
-//             boxShadow: 24,
-//             p: 4,
-//             borderRadius: 2,
-//             outline: 'none'
-//           }}
-//         >
-//           <Typography variant="h6" gutterBottom>
-//             Filter Assets
-//           </Typography>
-
-//           <Grid container spacing={2}>
-//             {Object.entries(filterOptions).map(([key, options]) => (
-//               <Grid item xs={12} key={key}>
-//                 <TextField
-//                   select
-//                   fullWidth
-//                   label={labelMap[key]}
-//                   name={key}
-//                   value={filters[key]}
-//                   onChange={handleFilterChange}
-//                 >
-//                   <MenuItem value="">All {labelMap[key]}</MenuItem>
-//                   {options.map((option) => (
-//                     <MenuItem key={option.id} value={option.id}>
-//                       {option.name}
-//                     </MenuItem>
-//                   ))}
-//                 </TextField>
-//               </Grid>
-//             ))}
-//           </Grid>
-
-//           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, gap: 2 }}>
-//             <Button onClick={handleResetFilter}>Reset</Button>
-//             <Button color="primary" variant="contained" onClick={handleApplyFilter}>
-//               Apply
-//             </Button>
-//              <Button variant='outlined' color='secondary' >
-//                         Cancel
-//                       </Button>
-//           </Box>
-//         </Box>
-//       </Modal>
-//     </>
-//   );
-// };
-
-// export default AssetFilter;
-'use client';
-
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import {
-  Button,
-  CardContent,
-  Grid,
-  Modal,
-  Box,
-  Typography,
-  TextField,
-  MenuItem
-} from '@mui/material';
-import { FaFilter } from 'react-icons/fa';
-import { Ban, Columns4, ArrowLeftRight } from 'lucide-react';
-
-const AssetFilter = ({ onFilterApply }) => {
-  const router = useRouter();
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
+const AssetFilter = ({ onFilterApply, setData, productData, selectedRows, appliedFilters,onTransfer,onSticker }) => {
+  const router = useRouter()
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [error, setError] = useState(null)
 
   const [filters, setFilters] = useState({
-    model: '',
-    category: '',
-    location: '',
-    status: '',
-    brand: ''
-  });
+    model: appliedFilters?.model || '',
+    category: appliedFilters?.category || '',
+    location: appliedFilters?.location || '',
+    status: appliedFilters?.status || '',
+    brand: appliedFilters?.brand || ''
+  })
 
-  const filterOptions = {
-    model: [
-      { id: '1', name: 'XUV700' },
-      { id: '2', name: 'Kia' },
-      { id: '3', name: 'Thar' }
-    ],
-    category: [
-      { id: '1', name: 'Laptop' },
-      { id: '2', name: 'Phone' },
-      { id: '3', name: 'Monitor' },
-      { id: '4', name: 'Printer' }
-    ],
-    location: [
-      { id: '1', name: 'Mumbai' },
-      { id: '2', name: 'Delhi' },
-      { id: '3', name: 'Bangalore' }
-    ],
-    status: [
-      { id: '1', name: 'Active' },
-      { id: '2', name: 'In Maintenance' },
-      { id: '3', name: 'Retired' }
-    ],
-    brand: [
-      { id: '1', name: 'Apple' },
-      { id: '2', name: 'Dell' },
-      { id: '3', name: 'HP' }
-    ]
-  };
+  const [filterOptions, setFilterOptions] = useState({
+    category: [],
+    location: [],
+    status: [],
+    brand: [],
+    model: []
+  })
 
   const labelMap = {
     model: 'Model',
@@ -276,21 +38,67 @@ const AssetFilter = ({ onFilterApply }) => {
     location: 'Location',
     status: 'Status',
     brand: 'Brand'
-  };
+  }
 
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
+  const activeFilterCount = Object.values(filters).filter(value => value !== '').length
 
-    setFilters((prev) => ({
+  useEffect(() => {
+    const fetchFilters = async () => {
+      try {
+        const [categoryRes, locationRes, statusRes, brandRes, modelRes] = await Promise.all([
+          axiosInstance.get('/category/all'),
+          axiosInstance.get('/location/all'),
+          axiosInstance.get('/status/all'),
+          axiosInstance.get('/brand/all'),
+          axiosInstance.get('/model/all')
+        ])
+
+        setFilterOptions({
+          category: categoryRes.data?.data?.map(c => ({ id: c._id, name: c.category_name })) || [],
+          location: locationRes.data?.data?.map(l => ({ id: l._id, name: l.location })) || [],
+          status: statusRes.data?.data?.map(s => ({ id: s._id, name: s.status })) || [],
+          brand: brandRes.data?.data?.map(b => ({ id: b._id, name: b.name })) || [],
+          model: modelRes.data?.data?.map(m => ({ id: m._id, name: m.model_name })) || []
+        })
+      } catch (error) {
+        console.error('Failed to fetch filter options:', error)
+        setError('Failed to load filter options. Please try again.')
+      }
+    }
+
+    fetchFilters()
+  }, [])
+
+  const handleFilterChange = e => {
+    const { name, value } = e.target
+    setFilters(prev => ({
       ...prev,
       [name]: value
-    }));
-  };
+    }))
+    setError(null)
+  }
 
-  const handleApplyFilter = () => {
-    onFilterApply(filters);
-    setIsFilterOpen(false);
-  };
+  const handleApplyFilter = async () => {
+    try {
+      const activeFilters = Object.fromEntries(
+        Object.entries(filters).filter(([_, value]) => value !== '')
+      );
+
+       const response = await axiosInstance.post('/filter', activeFilters)
+      if (response.data.status === 200) {
+        onFilterApply(activeFilters)
+        setIsFilterOpen(false)
+        setError(null)
+      } else {
+        throw new Error(response.data.message || 'Failed to apply filters')
+      }
+    } catch (error) {
+      console.error('Error applying filters:', error)
+      setError('Failed to apply filters. Falling back to direct filtering.')
+      onFilterApply(filters)
+      setIsFilterOpen(false)
+    }
+  }
 
   const handleResetFilter = () => {
     setFilters({
@@ -299,79 +107,75 @@ const AssetFilter = ({ onFilterApply }) => {
       location: '',
       status: '',
       brand: ''
-    });
-    onFilterApply({});
-    setIsFilterOpen(false);
-  };
+    })
+    onFilterApply({})
+    setIsFilterOpen(false)
+    setError(null)
+  }
+
+  const handleDiscardOrSell = () => {
+    if (selectedRows.length === 0) {
+      toast.error('Please select at least one asset to discard or sell.')
+      return
+    }
+    const selectedIds = selectedRows.map(row => row.id).join(',')
+    router.push(`/${router.query?.lang || 'en'}/asset-managements/asset-discard?ids=${selectedIds}`)
+  }
 
   return (
     <>
       <CardContent>
-        <Grid container spacing={2} justifyContent="space-between" alignItems="center">
+        {error && (
+          <Alert severity='error' sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+        <Grid container spacing={2} justifyContent='space-between' alignItems='center'>
           <Grid item>
             <Grid container spacing={2}>
-              <Grid item>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  className="max-sm:is-full"
-                  startIcon={<Columns4 size={18} />}
-                  onClick={() => router.push('/asset-managements/genrate-sticker')}
-                >
-                  Generate Stickers
-                </Button>
-              </Grid>
-              <Grid item>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  className="max-sm:is-full"
-                  startIcon={<ArrowLeftRight size={18} />}
-                  onClick={() => router.push('/asset-managements/asset-transfer')}
-                >
-                  Asset Transfer
-                </Button>
-              </Grid>
-              <Grid item>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  className="max-sm:is-full"
-                  startIcon={<Ban size={18} />}
-                  onClick={() => router.push('/asset-managements/asset-discard')}
-                >
-                  Discard or Sell
-                </Button>
-              </Grid>
+              
             </Grid>
           </Grid>
 
           <Grid item>
-            <Button
-              variant="outlined"
-              startIcon={<FaFilter />}
-              onClick={() => setIsFilterOpen(true)}
+            <Badge
+              badgeContent={activeFilterCount}
+              color='primary'
+              invisible={activeFilterCount === 0}
               sx={{
-                backgroundColor: Object.values(filters).some((f) => f !== '') ? '#f0f0f0' : 'inherit'
+                '& .MuiBadge-badge': {
+                  top: -5,
+                  right: -5,
+                  minWidth: '20px',
+                  height: '20px',
+                  borderRadius: '50%',
+                  fontSize: '12px',
+                  fontWeight: 'bold'
+                }
               }}
             >
-              Filter
-            </Button>
+              <Button
+                variant='outlined'
+                startIcon={<FaFilter />}
+                onClick={() => setIsFilterOpen(true)}
+                sx={{
+                  backgroundColor: activeFilterCount > 0 ? '#f0f0f0' : 'inherit'
+                }}
+              >
+                Filter
+              </Button>
+            </Badge>
           </Grid>
         </Grid>
       </CardContent>
 
-      <Modal
-        open={isFilterOpen}
-        onClose={() => setIsFilterOpen(false)}
-        aria-labelledby="filter-modal-title"
-      >
+      <Modal open={isFilterOpen} onClose={() => setIsFilterOpen(false)} aria-labelledby='filter-modal-title'>
         <Box
           sx={{
             position: 'absolute',
             top: '10%',
             left: '50%',
-            transform: 'translate(-50%, 0)', // Horizontally center only
+            transform: 'translate(-50%, 0)',
             width: 400,
             bgcolor: 'background.paper',
             boxShadow: 24,
@@ -380,7 +184,7 @@ const AssetFilter = ({ onFilterApply }) => {
             outline: 'none'
           }}
         >
-          <Typography variant="h6" gutterBottom>
+          <Typography variant='h6' gutterBottom>
             Filter Assets
           </Typography>
 
@@ -395,12 +199,16 @@ const AssetFilter = ({ onFilterApply }) => {
                   value={filters[key]}
                   onChange={handleFilterChange}
                 >
-                  <MenuItem value="">All {labelMap[key]}</MenuItem>
-                  {options.map((option) => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.name}
-                    </MenuItem>
-                  ))}
+                  <MenuItem value=''>All {labelMap[key]}</MenuItem>
+                  {options.length > 0 ? (
+                    options.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.name || 'N/A'}
+                      </MenuItem>
+                    ))
+                  ) : (
+                    <MenuItem disabled>No options available</MenuItem>
+                  )}
                 </TextField>
               </Grid>
             ))}
@@ -408,17 +216,18 @@ const AssetFilter = ({ onFilterApply }) => {
 
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, gap: 2 }}>
             <Button onClick={handleResetFilter}>Reset</Button>
-            <Button color="primary" variant="contained" onClick={handleApplyFilter}>
+            <Button color='primary' variant='contained' onClick={handleApplyFilter}>
               Apply
             </Button>
-            <Button variant="outlined" color="secondary" onClick={() => setIsFilterOpen(false)}>
+            <Button variant='outlined' color='secondary' onClick={() => setIsFilterOpen(false)}>
               Cancel
             </Button>
           </Box>
         </Box>
       </Modal>
     </>
-  );
-};
+  )
+}
 
-export default AssetFilter;
+export default AssetFilter
+
