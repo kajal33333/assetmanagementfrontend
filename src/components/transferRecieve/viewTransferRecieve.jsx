@@ -1,10 +1,11 @@
-
-
 'use client'
 
 import { useParams } from 'next/navigation'
+
 import { getCookie, setCookie } from 'cookies-next'
+
 import { useEffect, useState } from 'react'
+
 import {
   Card,
   CardHeader,
@@ -110,14 +111,30 @@ const ViewRecieveTransfer = () => {
             <Table size='small'>
               <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                 <TableRow>
-                  <TableCell><strong>Asset Name</strong></TableCell>
-                  <TableCell><strong>Asset Code</strong></TableCell>
-                  <TableCell><strong>Old Location</strong></TableCell>
-                  <TableCell><strong>New Location</strong></TableCell>
-                  <TableCell><strong>Remarks</strong></TableCell>
-                  <TableCell><strong>Status</strong></TableCell>
-                  <TableCell><strong>Received By</strong></TableCell>
-                  <TableCell><strong>Received Date</strong></TableCell>
+                  <TableCell>
+                    <strong>Asset Name</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Asset Code</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Old Location</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>New Location</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Remarks</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Status</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Received By</strong>
+                  </TableCell>
+                  <TableCell>
+                    <strong>Received Date</strong>
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -126,7 +143,9 @@ const ViewRecieveTransfer = () => {
                   <TableCell>{transfer.asset?.map(asset => asset.asset_code).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.asset?.map(asset => asset.location?.location).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.new_location?.location || 'None'}</TableCell>
-                  <TableCell>{transfer.approval_remark || transfer.transfer_remark || transfer.remark || 'None'}</TableCell>
+                  <TableCell>
+                    {transfer.approval_remark || transfer.transfer_remark || transfer.remark || 'None'}
+                  </TableCell>
                   <TableCell>
                     <Chip
                       label={transfer.transfer_status?.status || 'Pending'}
@@ -137,9 +156,7 @@ const ViewRecieveTransfer = () => {
                   </TableCell>
                   <TableCell>{transfer.received_by?.user_name || '—'}</TableCell>
                   <TableCell>
-                    {transfer.received_date
-                      ? new Date(transfer.received_date).toLocaleDateString()
-                      : '—'}
+                    {transfer.received_date ? new Date(transfer.received_date).toLocaleDateString() : '—'}
                   </TableCell>
                 </TableRow>
               </TableBody>
@@ -149,12 +166,7 @@ const ViewRecieveTransfer = () => {
           <Divider sx={{ mb: 2 }} />
 
           <div className='flex justify-start gap-4'>
-            <Button
-              variant='contained'
-              color='primary'
-              onClick={handleReceiveAction}
-              disabled={isFinalStatus()}
-            >
+            <Button variant='contained' color='primary' onClick={handleReceiveAction} disabled={isFinalStatus()}>
               Receive
             </Button>
           </div>
