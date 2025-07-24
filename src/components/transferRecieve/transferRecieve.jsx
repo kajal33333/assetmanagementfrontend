@@ -125,7 +125,7 @@ const TransferRecieve = () => {
   useEffect(() => {
   const shouldReload = getCookie('reloadTransferList')
   if (shouldReload) {
-    setCookie('reloadTransferList', '', { maxAge: -1 }) // delete cookie
+    setCookie('reloadTransferList', '', { maxAge: -1 }) 
     fetchData(pagination.currentPage, pagination.pageSize)
   }
 }, [])

@@ -35,7 +35,7 @@ import tableStyles from '@core/styles/table.module.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import { toast } from 'react-toastify'
 import ExcelJS from 'exceljs'
-import { getCookie } from 'cookies-next'
+
 
 ModuleRegistry.registerModules([AllCommunityModule])
 

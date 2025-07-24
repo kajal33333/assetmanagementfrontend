@@ -1,8 +1,9 @@
+
+
 'use client'
 
 import { useParams } from 'next/navigation'
 import { getCookie, setCookie } from 'cookies-next'
-
 import { useEffect, useState } from 'react'
 import {
   Card,
@@ -18,12 +19,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField
+  Paper
 } from '@mui/material'
 import { toast, ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
@@ -34,9 +30,6 @@ const ViewRecieveTransfer = () => {
   const { id } = useParams()
   const [transfer, setTransfer] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [openDialog, setOpenDialog] = useState(false)
-  const [actionType, setActionType] = useState('')
-  const [remarks, setRemarks] = useState('')
 
   const fetchTransfer = async () => {
     try {
@@ -58,22 +51,15 @@ const ViewRecieveTransfer = () => {
     if (id) fetchTransfer()
   }, [id])
 
-  const handleFinalAction = async () => {
+  const handleReceiveAction = async () => {
     try {
-      const payload = {
-        action: actionType,
-        approval_remark: remarks
-      }
-      const url = `/transfer/${id}`
-      const res = await axiosInstance.put(url, payload)
-      toast.success(res.data.message || `${actionType} successful!`)
-      setOpenDialog(false)
-      setRemarks('')
-    setCookie('reloadTransferList', 'true')
-
+      const url = `/transfer/${id}/receive`
+      const res = await axiosInstance.put(url, {})
+      toast.success(res.data.message || 'Transfer received successfully!')
+      setCookie('reloadTransferList', 'true')
       fetchTransfer()
     } catch (error) {
-      toast.error(error.response?.data?.message || `${actionType} failed.`)
+      toast.error(error.response?.data?.message || 'Failed to receive transfer.')
     }
   }
 
@@ -107,7 +93,7 @@ const ViewRecieveTransfer = () => {
           No data found for this transfer.
         </Typography>
         <div className='flex justify-center p-4'>
-          <Link href='/asset-managements/transfer-approval-list'>
+          <Link href='/asset-managements/transfer-approval'>
             <Button variant='contained'>Back to List</Button>
           </Link>
         </div>
@@ -117,7 +103,6 @@ const ViewRecieveTransfer = () => {
 
   return (
     <>
-      {/* <ToastContainer /> */}
       <Card className='flex flex-col'>
         <CardHeader title='View Transfer Approval Details' />
         <div className='px-6 pt-4'>
@@ -131,6 +116,8 @@ const ViewRecieveTransfer = () => {
                   <TableCell><strong>New Location</strong></TableCell>
                   <TableCell><strong>Remarks</strong></TableCell>
                   <TableCell><strong>Status</strong></TableCell>
+                  <TableCell><strong>Received By</strong></TableCell>
+                  <TableCell><strong>Received Date</strong></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -139,9 +126,7 @@ const ViewRecieveTransfer = () => {
                   <TableCell>{transfer.asset?.map(asset => asset.asset_code).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.asset?.map(asset => asset.location?.location).join(', ') || 'None'}</TableCell>
                   <TableCell>{transfer.new_location?.location || 'None'}</TableCell>
-                  <TableCell>
-                    {transfer.approval_remark || transfer.transfer_remark || transfer.remark || 'None'}
-                  </TableCell>
+                  <TableCell>{transfer.approval_remark || transfer.transfer_remark || transfer.remark || 'None'}</TableCell>
                   <TableCell>
                     <Chip
                       label={transfer.transfer_status?.status || 'Pending'}
@@ -149,6 +134,12 @@ const ViewRecieveTransfer = () => {
                       variant='tonal'
                       size='small'
                     />
+                  </TableCell>
+                  <TableCell>{transfer.received_by?.user_name || '—'}</TableCell>
+                  <TableCell>
+                    {transfer.received_date
+                      ? new Date(transfer.received_date).toLocaleDateString()
+                      : '—'}
                   </TableCell>
                 </TableRow>
               </TableBody>
@@ -160,25 +151,11 @@ const ViewRecieveTransfer = () => {
           <div className='flex justify-start gap-4'>
             <Button
               variant='contained'
-              color='success'
-              onClick={() => {
-                setActionType('approve')
-                setOpenDialog(true)
-              }}
+              color='primary'
+              onClick={handleReceiveAction}
               disabled={isFinalStatus()}
             >
-              Approve
-            </Button>
-            <Button
-              variant='contained'
-              color='error'
-              onClick={() => {
-                setActionType('reject')
-                setOpenDialog(true)
-              }}
-              disabled={isFinalStatus()}
-            >
-              Reject
+              Receive
             </Button>
           </div>
         </div>
@@ -189,27 +166,6 @@ const ViewRecieveTransfer = () => {
           </Link>
         </div>
       </Card>
-
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} fullWidth maxWidth='sm'>
-        <DialogTitle>{actionType === 'approve' ? 'Approve Transfer' : 'Reject Transfer'}</DialogTitle>
-        <DialogContent>
-          <TextField
-            fullWidth
-            multiline
-            label='Remarks'
-            value={remarks}
-            onChange={e => setRemarks(e.target.value)}
-            minRows={3}
-            required
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenDialog(false)}>Cancel</Button>
-          <Button variant='contained' onClick={handleFinalAction}>
-            {actionType === 'approve' ? 'Approve' : 'Reject'}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </>
   )
 }

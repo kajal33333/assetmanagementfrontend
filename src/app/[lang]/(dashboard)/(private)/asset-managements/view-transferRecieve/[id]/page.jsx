@@ -16,6 +16,7 @@ import AddAsset from '@/components/add-asset/Addasset'
 import EditAsset from '@/components/edit-asset/edit-asset'
 import ViewApprovalTransfer from '@/components/transfer-approval/viewApprovalTransfer/viewApprovalTransfer'
 import TransferRecieve from '@/components/transferRecieve/transferRecieve'
+import ViewRecieveTransfer from '@/components/transferRecieve/viewTransferRecieve'
 
 // Component Imports
 // import MaterialTable from '@/views/material-table/materialTable'
@@ -35,7 +36,7 @@ const TransferapprovalView = async () => {
         <ProductCard />
       </Grid> */}
       <Grid size={{ xs: 12 }}>
-        <TransferRecieve productData={data?.products} />
+        <ViewRecieveTransfer productData={data?.products} />
       </Grid>
     </Grid>
   )

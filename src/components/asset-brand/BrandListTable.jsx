@@ -1,14 +1,9 @@
+'use client'
 
+import { useEffect, useMemo, useState, useCallback } from 'react'
+import { getCookie, setCookie } from 'cookies-next'
 
-
-
-
-'use client';
-
-import { useEffect, useMemo, useState, useCallback } from 'react';
-import { getCookie, setCookie } from 'cookies-next';
-
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation'
 import {
   Card,
   CardHeader,
@@ -21,101 +16,99 @@ import {
   TextField,
   Divider,
   IconButton,
-  CircularProgress,
-} from '@mui/material';
+  CircularProgress
+} from '@mui/material'
 
-import { AgGridReact } from 'ag-grid-react';
-import 'ag-grid-community/styles/ag-grid.css';
-import 'ag-grid-community/styles/ag-theme-alpine.css';
-import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
-import { Trash2 } from 'lucide-react';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { AgGridReact } from 'ag-grid-react'
+import 'ag-grid-community/styles/ag-grid.css'
+import 'ag-grid-community/styles/ag-theme-alpine.css'
+import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
+import { Trash2 } from 'lucide-react'
+import { toast, ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
-import axiosInstance from '@/utils/axiosinstance';
-import BrandEditDrawer from './BrandEditDrawer';
-import BrandViewDrawer from './BrandViewDrawer';
-import BrandAddDrawer from './BrandAddDrawer';
-import AgGridWrapper from '../agGrid/AgGridWrapper';
-import PaginationComponent from '../pagination/pagination';
+import axiosInstance from '@/utils/axiosinstance'
+import BrandEditDrawer from './BrandEditDrawer'
+import BrandViewDrawer from './BrandViewDrawer'
+import BrandAddDrawer from './BrandAddDrawer'
+import AgGridWrapper from '../agGrid/AgGridWrapper'
+import PaginationComponent from '../pagination/pagination'
 
-ModuleRegistry.registerModules([AllCommunityModule]);
+ModuleRegistry.registerModules([AllCommunityModule])
 
 const productStatusObj = {
   true: { title: 'Active', color: 'success' },
-  false: { title: 'Inactive', color: 'error' },
-};
+  false: { title: 'Inactive', color: 'error' }
+}
 
 const formatDate = isoString => {
-  if (!isoString) return '';
-  const date = new Date(isoString);
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}-${month}-${year}`;
-};
+  if (!isoString) return ''
+  const date = new Date(isoString)
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const year = date.getFullYear()
+  return `${day}-${month}-${year}`
+}
 
 const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...props }) => {
-  const [value, setValue] = useState(initialValue);
+  const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
-    setValue(initialValue);
-  }, [initialValue]);
+    setValue(initialValue)
+  }, [initialValue])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      onChange(value);
-    }, debounce);
-    return () => clearTimeout(timeout);
-  }, [value, onChange, debounce]);
+      onChange(value)
+    }, debounce)
+    return () => clearTimeout(timeout)
+  }, [value, onChange, debounce])
 
-  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size="small" />;
-};
+  return <TextField {...props} value={value} onChange={e => setValue(e.target.value)} size='small' />
+}
 
 const BrandListTable = () => {
-  const searchParams = useSearchParams();
-  const { lang: locale } = useParams();
+  const searchParams = useSearchParams()
+  const { lang: locale } = useParams()
 
-  const [defaultPageSize, setDefaultPageSize] = useState(10);
-  const [data, setData] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
-  const [customerUserOpen, setCustomerUserOpen] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [categoryEditOpen, setCategoryEditOpen] = useState(false);
-  const [categoryViewOpen, setCategoryViewOpen] = useState(false);
-  const [openConfirm, setOpenConfirm] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [deleteLoading, setDeleteLoading] = useState(false);
-  const [selectedRow, setSelectedRow] = useState(null);
+  const [defaultPageSize, setDefaultPageSize] = useState(10)
+  const [data, setData] = useState([])
+  const [filteredData, setFilteredData] = useState([])
+  const [customerUserOpen, setCustomerUserOpen] = useState(false)
+  const [globalFilter, setGlobalFilter] = useState('')
+  const [categoryEditOpen, setCategoryEditOpen] = useState(false)
+  const [categoryViewOpen, setCategoryViewOpen] = useState(false)
+  const [openConfirm, setOpenConfirm] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [selectedRow, setSelectedRow] = useState(null)
 
   const [pagination, setPagination] = useState({
     totalItems: 0,
     totalPages: 1,
     currentPage: 1,
-    pageSize: 10,
-  });
+    pageSize: 10
+  })
 
-  
   useEffect(() => {
-  const storedPageSize = parseInt(getCookie('brandPageSize')) || 10;
-  setDefaultPageSize(storedPageSize);
-}, []);
-
+    const storedPageSize = parseInt(getCookie('brandPageSize')) || 10
+    setDefaultPageSize(storedPageSize)
+  }, [])
 
   // Sync pagination.pageSize when defaultPageSize updates
   useEffect(() => {
     setPagination(prev => ({
       ...prev,
-      pageSize: defaultPageSize,
-    }));
-  }, [defaultPageSize]);
+      pageSize: defaultPageSize
+    }))
+  }, [defaultPageSize])
 
   const fetchData = async (page = 1, pageSize = pagination.pageSize) => {
     try {
-      setLoading(true);
+      setLoading(true)
       const response = await axiosInstance.get('brand/all', {
-        params: { page, pageSize },
-      });
+        params: { page, pageSize }
+      })
 
       if (response.data?.status === 200 && Array.isArray(response.data?.data)) {
         const mappedData = response.data.data.map(item => ({
@@ -123,33 +116,33 @@ const BrandListTable = () => {
           categoryName: item.name,
           status: item.status.toString(),
           createdBy: item.created_by?.user_name || 'Unknown',
-          createdDate: item.created_date,
-        }));
-        setData(mappedData);
-        setFilteredData(mappedData);
+          createdDate: item.created_date
+        }))
+        setData(mappedData)
+        setFilteredData(mappedData)
 
         if (response.data.pagination) {
           setPagination({
             totalItems: response.data.pagination.totalItems || 0,
             totalPages: response.data.pagination.totalPages || 1,
             currentPage: response.data.pagination.currentPage || 1,
-            pageSize: response.data.pagination.pageSize || pageSize,
-          });
+            pageSize: response.data.pagination.pageSize || pageSize
+          })
         }
       } else {
-        toast.error(response.data?.message || 'Failed to fetch brand data.');
+        toast.error(response.data?.message || 'Failed to fetch brand data.')
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error fetching brand data.');
-      console.error('Error fetching data:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error fetching brand data.')
+      console.error('Error fetching data:', error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   useEffect(() => {
-    fetchData(pagination.currentPage, pagination.pageSize);
-  }, [pagination.currentPage, pagination.pageSize]);
+    fetchData(pagination.currentPage, pagination.pageSize)
+  }, [pagination.currentPage, pagination.pageSize])
 
   const columnDefs = useMemo(
     () => [
@@ -164,8 +157,8 @@ const BrandListTable = () => {
           alignItems: 'center',
           padding: '0 10px',
           fontSize: '0.875rem',
-          color: '#000000',
-        },
+          color: '#000000'
+        }
       },
       {
         headerName: 'Status',
@@ -175,9 +168,9 @@ const BrandListTable = () => {
         cellRenderer: params => (
           <Chip
             label={productStatusObj[params.data.status]?.title}
-            variant="tonal"
+            variant='tonal'
             color={productStatusObj[params.data.status]?.color}
-            size="small"
+            size='small'
           />
         ),
         headerClass: 'header-spacing',
@@ -186,8 +179,8 @@ const BrandListTable = () => {
           alignItems: 'center',
           padding: '0 10px',
           fontSize: '0.875rem',
-          color: '#000000',
-        },
+          color: '#000000'
+        }
       },
       {
         headerName: 'Created By',
@@ -200,24 +193,56 @@ const BrandListTable = () => {
           alignItems: 'center',
           padding: '0 10px',
           fontSize: '0.875rem',
-          color: '#000000',
-        },
+          color: '#000000'
+        }
       },
+      // {
+      //   headerName: 'Created Date',
+      //   field: 'createdDate',
+      //   width: 250,
+      //   filter: 'agDateColumnFilter',
+      //   valueFormatter: params => formatDate(params.value),
+      //   headerClass: 'header-spacing',
+      //   cellStyle: {
+      //     display: 'flex',
+      //     alignItems: 'center',
+      //     padding: '0 10px',
+      //     fontSize: '0.875rem',
+      //     color: '#000000'
+      //   }
+      // },
       {
-        headerName: 'Created Date',
-        field: 'createdDate',
-        width: 250,
-        filter: 'agDateColumnFilter',
-        valueFormatter: params => formatDate(params.value),
-        headerClass: 'header-spacing',
-        cellStyle: {
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10px',
-          fontSize: '0.875rem',
-          color: '#000000',
-        },
-      },
+  headerName: 'Created Date',
+  field: 'createdDate',
+  width: 250,
+  filter: 'agDateColumnFilter',
+  valueFormatter: params => formatDate(params.value),
+  filterParams: {
+    comparator: (filterLocalDateAtMidnight, cellValue) => {
+      const cellDate = new Date(cellValue)
+
+      // Remove time part for comparison
+      const cellDateOnly = new Date(
+        cellDate.getFullYear(),
+        cellDate.getMonth(),
+        cellDate.getDate()
+      )
+
+      if (cellDateOnly < filterLocalDateAtMidnight) return -1
+      if (cellDateOnly > filterLocalDateAtMidnight) return 1
+      return 0
+    }
+  },
+  headerClass: 'header-spacing',
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
+},
+
       {
         headerName: 'Actions',
         field: 'actions',
@@ -225,138 +250,134 @@ const BrandListTable = () => {
         sortable: false,
         filter: false,
         cellRenderer: params => (
-          <div className="flex items-center gap-1 h-full">
+          <div className='flex items-center gap-1 h-full'>
             <IconButton
-              size="small"
+              size='small'
               onClick={() => {
-                setSelectedRow(params.data);
-                setCategoryEditOpen(true);
+                setSelectedRow(params.data)
+                setCategoryEditOpen(true)
               }}
-              className="hover:bg-blue-50"
+              className='hover:bg-blue-50'
             >
-              <i className="ri-edit-line text-lg text-blue-500 hover:text-blue-600" />
+              <i className='ri-edit-line text-lg text-blue-500 hover:text-blue-600' />
             </IconButton>
             <IconButton
-              size="small"
+              size='small'
               onClick={() => {
-                setSelectedRow(params.data);
-                setCategoryViewOpen(true);
+                setSelectedRow(params.data)
+                setCategoryViewOpen(true)
               }}
-              className="hover:bg-yellow-50"
+              className='hover:bg-yellow-50'
             >
-              <i className="ri-eye-line text-lg text-yellow-500 hover:text-yellow-600" />
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
             </IconButton>
             <IconButton
-              size="small"
+              size='small'
               onClick={() => {
-                setSelectedRow(params.data);
-                setOpenConfirm(true);
+                setSelectedRow(params.data)
+                setOpenConfirm(true)
               }}
-              className="hover:bg-red-50"
+              className='hover:bg-red-50'
             >
-              <Trash2 className="w-5 h-5 text-red-500 hover:text-red-600" strokeWidth={1.5} />
+              <Trash2 className='w-5 h-5 text-red-500 hover:text-red-600' strokeWidth={1.5} />
             </IconButton>
           </div>
         ),
-        headerClass: 'header-spacing',
-      },
+        headerClass: 'header-spacing'
+      }
     ],
     []
-  );
+  )
 
   const handleDeleteConfirm = useCallback(async () => {
-    if (!selectedRow) return;
+    if (!selectedRow) return
 
     try {
-      setDeleteLoading(true);
-      const response = await axiosInstance.delete(`brand/${selectedRow.id}`);
+      setDeleteLoading(true)
+      const response = await axiosInstance.delete(`brand/${selectedRow.id}`)
 
       if (response.data?.status === 200) {
-        toast.success(response.data.message || 'Brand deleted successfully');
-        setData(prev => prev.filter(item => item.id !== selectedRow.id));
-        setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id));
+        toast.success(response.data.message || 'Brand deleted successfully')
+        setData(prev => prev.filter(item => item.id !== selectedRow.id))
+        setFilteredData(prev => prev.filter(item => item.id !== selectedRow.id))
       } else {
-        toast.error(response.data?.message || 'Failed to delete brand.');
+        toast.error(response.data?.message || 'Failed to delete brand.')
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.message || 'Error deleting brand.');
-      console.error('Error deleting brand:', error);
+      toast.error(error?.response?.data?.message || error?.message || 'Error deleting brand.')
+      console.error('Error deleting brand:', error)
     } finally {
-      setOpenConfirm(false);
-      setSelectedRow(null);
-      setDeleteLoading(false);
+      setOpenConfirm(false)
+      setSelectedRow(null)
+      setDeleteLoading(false)
     }
-  }, [selectedRow]);
+  }, [selectedRow])
 
   const handleFilterChange = useCallback(
     value => {
-      setGlobalFilter(value);
+      setGlobalFilter(value)
       if (value) {
         const filtered = data.filter(
           item =>
             item.categoryName.toLowerCase().includes(value.toLowerCase()) ||
             item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
             formatDate(item.createdDate).toLowerCase().includes(value.toLowerCase())
-        );
-        setFilteredData(filtered);
+        )
+        setFilteredData(filtered)
       } else {
-        setFilteredData(data);
+        setFilteredData(data)
       }
     },
     [data]
-  );
+  )
 
-  const handleCategoryUpdate = useCallback(
-    updatedBrand => {
-      setData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)));
-      setFilteredData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)));
-    },
-    []
-  );
+  const handleCategoryUpdate = useCallback(updatedBrand => {
+    setData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)))
+    setFilteredData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)))
+  }, [])
 
   const handlePageChange = useCallback((event, newPage) => {
-    setPagination(prev => ({ ...prev, currentPage: newPage }));
-  }, []);
+    setPagination(prev => ({ ...prev, currentPage: newPage }))
+  }, [])
 
- const handlePageSizeChange = useCallback(newSize => {
-  setCookie('brandPageSize', newSize);
-  setPagination(prev => ({
-    ...prev,
-    pageSize: newSize,
-    currentPage: 1,
-    totalPages: Math.ceil(prev.totalItems / newSize),
-  }));
-}, []);
-
+  const handlePageSizeChange = useCallback(newSize => {
+    setCookie('brandPageSize', newSize)
+    setPagination(prev => ({
+      ...prev,
+      pageSize: newSize,
+      currentPage: 1,
+      totalPages: Math.ceil(prev.totalItems / newSize)
+    }))
+  }, [])
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className='flex justify-center items-center h-64'>
         <CircularProgress />
       </div>
-    );
+    )
   }
 
   return (
     <>
       {/* <ToastContainer /> */}
-      <Card className="flex flex-col">
-        <CardHeader title="Asset Brand" />
+      <Card className='flex flex-col'>
+        <CardHeader title='Asset Brand' />
         <Divider />
-        <div className="flex justify-between flex-col items-start sm:flex-row sm:items-center gap-y-4 p-5">
-          <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder="Search brand" />
-          <div className="flex items-center gap-4">
+        <div className='flex justify-between flex-col items-start sm:flex-row sm:items-center gap-y-4 p-5'>
+          <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search brand' />
+          <div className='flex items-center gap-4'>
             <Button
-              variant="contained"
+              variant='contained'
               onClick={() => setCustomerUserOpen(true)}
-              startIcon={<i className="ri-add-line" />}
+              startIcon={<i className='ri-add-line' />}
             >
               Add Brand
             </Button>
           </div>
         </div>
 
-        <div className="px-6">
+        <div className='px-6'>
           <AgGridWrapper rowData={filteredData} columnDefs={columnDefs} />
         </div>
 
@@ -367,7 +388,7 @@ const BrandListTable = () => {
           pageSize={pagination.pageSize}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
-          storageKey="brandPageSize"
+          storageKey='brandPageSize'
         />
 
         <BrandAddDrawer
@@ -394,20 +415,14 @@ const BrandListTable = () => {
           <DialogContent>Are you sure you want to delete this Brand?</DialogContent>
           <DialogActions>
             <Button onClick={() => setOpenConfirm(false)}>Cancel</Button>
-            <Button
-              onClick={handleDeleteConfirm}
-              color="error"
-              variant="contained"
-              disabled={deleteLoading}
-            >
+            <Button onClick={handleDeleteConfirm} color='error' variant='contained' disabled={deleteLoading}>
               {deleteLoading ? <CircularProgress size={24} /> : 'Delete'}
             </Button>
           </DialogActions>
         </Dialog>
       </Card>
     </>
-  );
-};
+  )
+}
 
-export default BrandListTable;
-
+export default BrandListTable
