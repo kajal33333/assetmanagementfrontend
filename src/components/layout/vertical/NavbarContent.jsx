@@ -32,7 +32,7 @@ const NavbarContent = () => {
       {/* Left Side: NavToggle and NavSearch (Search hidden on mobile) */}
       <div className='flex items-center gap-2 w-full md:w-auto'>
         <NavToggle />
-        <div className='hidden md:block w-full'>
+        <div className='hidden md:block w-full shadow-[0_0_1px_1px_#00000047] py-[6px] px-[10px] rounded-[30px]'>
           <NavSearch />
         </div>
       </div>

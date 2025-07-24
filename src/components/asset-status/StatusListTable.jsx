@@ -20,10 +20,13 @@ import {
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
+
+import { getCookie, setCookie } from 'cookies-next'
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
 import StatusViewDrawer from './StatusViewDrawer'
@@ -58,17 +61,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 
-
 const StatusListTable = () => {
-  const [defaultPageSize, setDefaultPageSize] = useState(10)
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem('statusPageSize')) || 10
-      setDefaultPageSize(storedPageSize)
-    }
-  }, [])
-
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -81,6 +74,9 @@ const StatusListTable = () => {
   const [selectedRow, setSelectedRow] = useState(null)
   const searchParams = useSearchParams()
   const { lang: locale } = useParams()
+
+  const initialPageSize = parseInt(getCookie('statusPageSize') || '10')
+
   const [pagination, setPagination] = useState({
     totalItems: 0,
     totalPages: 1,
@@ -309,9 +305,7 @@ const StatusListTable = () => {
   }, [])
 
   const handlePageSizeChange = useCallback(newSize => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('statusPageSize', newSize)
-    }
+    setCookie('statusPageSize', newSize)
     setPagination(prev => ({
       ...prev,
       pageSize: newSize,

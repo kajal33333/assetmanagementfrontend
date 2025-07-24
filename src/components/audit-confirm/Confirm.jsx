@@ -29,11 +29,11 @@ const initialValues = {
 }
 
 const initialChecks = {
-  asset_code: false,
-  asset_name: false,
-  brand: false,
-  model: false,
-  serial_no: false
+  asset_code: true,
+  asset_name: true,
+  brand: true,
+  model: true,
+  serial_no: true
 }
 
 const Confirm = () => {
@@ -108,24 +108,31 @@ const Confirm = () => {
     }
   }, [searchParams])
 
-  // Fetch conditions for dropdown
+  
   useEffect(() => {
-    const fetchConditions = async () => {
-      try {
-        const response = await axiosInstance.get('/condition/all')
-        if (response.data?.status === 200) {
-          setConditions(response.data.data || [])
-        } else {
-          toast.error(response.data?.message || 'Failed to fetch conditions.')
+  const fetchConditions = async () => {
+    try {
+      const response = await axiosInstance.get('/condition/all')
+      if (response.data?.status === 200) {
+        const fetchedConditions = response.data.data || []
+        setConditions(fetchedConditions)
+ 
+        //  Set default condition to "good" if not already set
+        const goodCondition = fetchedConditions.find(cond => cond.condition === 'good')
+        if (goodCondition && !formData.condition) {
+          setFormData(prev => ({ ...prev, condition: goodCondition._id }))
         }
-      } catch (error) {
-        console.error('Error fetching conditions:', error)
-        toast.error(error.response?.data?.message || 'Failed to fetch conditions.')
+      } else {
+        toast.error(response.data?.message || 'Failed to fetch conditions.')
       }
+    } catch (error) {
+      console.error('Error fetching conditions:', error)
+      toast.error(error.response?.data?.message || 'Failed to fetch conditions.')
     }
-
-    fetchConditions()
-  }, [])
+  }
+ 
+  fetchConditions()
+}, [])
 
   const validateField = (name, value) => {
     // Skip validation for remark and condition (optional fields)

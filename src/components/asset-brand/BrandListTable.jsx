@@ -477,16 +477,13 @@ const BrandListTable = () => {
     totalItems: 0,
     totalPages: 1,
     currentPage: 1,
-    pageSize: 10,
-  });
+    pageSize: 10
+  })
 
-  // Load default pageSize from localStorage after mount
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem('brandPageSize')) || 10;
-      setDefaultPageSize(storedPageSize);
-    }
-  }, []);
+    const storedPageSize = parseInt(getCookie('brandPageSize')) || 10
+    setDefaultPageSize(storedPageSize)
+  }, [])
 
   // Sync pagination.pageSize when defaultPageSize updates
   useEffect(() => {
@@ -717,29 +714,26 @@ const BrandListTable = () => {
             item.categoryName.toLowerCase().includes(value.toLowerCase()) ||
             item.createdBy.toLowerCase().includes(value.toLowerCase()) ||
             formatDate(item.createdDate).toLowerCase().includes(value.toLowerCase())
-        );
-        setFilteredData(filtered);
+        )
+        setFilteredData(filtered)
       } else {
-        setFilteredData(data);
+        setFilteredData(data)
       }
     },
     [data]
-  );
+  )
 
-  const handleCategoryUpdate = useCallback(
-    updatedBrand => {
-      setData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)));
-      setFilteredData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)));
-    },
-    []
-  );
+  const handleCategoryUpdate = useCallback(updatedBrand => {
+    setData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)))
+    setFilteredData(prev => prev.map(item => (item.id === updatedBrand.id ? updatedBrand : item)))
+  }, [])
 
   const handlePageChange = useCallback((event, newPage) => {
-    setPagination(prev => ({ ...prev, currentPage: newPage }));
-  }, []);
+    setPagination(prev => ({ ...prev, currentPage: newPage }))
+  }, [])
 
   const handlePageSizeChange = useCallback(newSize => {
-    localStorage.setItem('brandPageSize', newSize);
+    setCookie('brandPageSize', newSize)
     setPagination(prev => ({
       ...prev,
       pageSize: newSize,

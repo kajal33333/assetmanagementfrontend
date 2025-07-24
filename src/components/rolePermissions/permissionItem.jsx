@@ -58,7 +58,7 @@ const PermissionItems = ({ item, onPermissionChange, parentChecked = true }) => 
             {isOpen ? <FaChevronDown className='w-4 h-4' /> : <FaChevronRight className='w-4 h-4' />}
           </button>
         ) : (
-          <div className='w-4 h-4 ml-4'></div>
+           <span className='inline-block w-4 h-4'></span>
         )}
 
         <div className='flex items-center gap-2 w-full'>
@@ -85,7 +85,7 @@ const PermissionItems = ({ item, onPermissionChange, parentChecked = true }) => 
       {hasChildren && isOpen && (
         <div className='ml-6 pl-3 border-l border-gray-200'>
           {item.children.map(child => (
-            <PermissionItem
+            <PermissionItems
               key={child.menu_id}
               item={child}
               onPermissionChange={onPermissionChange}

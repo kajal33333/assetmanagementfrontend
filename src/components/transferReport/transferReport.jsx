@@ -317,7 +317,7 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const TransferReportListTable = () => {
   const router = useRouter()
-  const [defaultPageSize, setDefaultPageSize] = useState(10) // Default value before localStorage is accessed
+  const [defaultPageSize, setDefaultPageSize] = useState(10)
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -328,20 +328,26 @@ const TransferReportListTable = () => {
     currentPage: 1,
     pageSize: 10 // Initial default value
   })
+
   const [gridRef, setGridRef] = useState(null)
 
-  // Safely access localStorage in the browser after component mounts
+
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = localStorage.getItem('categoryPageSize')
-      const pageSize = storedPageSize ? parseInt(storedPageSize) : 10
-      setDefaultPageSize(pageSize)
-      setPagination(prev => ({ ...prev, pageSize }))
-    }
-  }, [])
+  const storedPageSize = getCookie('categoryPageSize')
+  const pageSize = storedPageSize ? parseInt(storedPageSize) : 10
+
+  setDefaultPageSize(pageSize)
+
+  setPagination(prev => ({
+    ...prev,
+    pageSize
+  }))
+}, [])
+
 
   const getStatusColor = status => {
     const s = status?.toLowerCase()
+
     if (s.includes('pending')) return 'warning'
     if (s.includes('approved')) return 'success'
     if (s.includes('rejected')) return 'error'
@@ -405,117 +411,82 @@ const TransferReportListTable = () => {
   }, [pagination.currentPage, pagination.pageSize])
 
   useEffect(() => {
-    const shouldReload = typeof window !== 'undefined' && localStorage.getItem('reloadTransferList')
-    if (shouldReload) {
-      localStorage.removeItem('reloadTransferList')
-      fetchData(pagination.currentPage, pagination.pageSize)
-    }
-  }, [])
+  const shouldReload = getCookie('reloadTransferList')
 
-  const columnDefs = useMemo(() => [
-    {
-      headerName: 'Asset Code',
-      field: 'assetCode',
-      width: 200,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Asset Name',
-      field: 'assetName',
-      width: 250,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Old Location',
-      field: 'oldLocation',
-      width: 250,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'New Location',
-      field: 'newLocation',
-      width: 250,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Remarks',
-      field: 'remarks',
-      width: 250,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 200,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' },
-      cellRenderer: params => (
-        <Chip
-          label={params.data.status || 'Pending'}
-          variant='tonal'
-          color={getStatusColor(params.data.status)}
-          size='small'
-        />
-      )
-    },
-    {
-      headerName: 'Created By',
-      field: 'createdBy',
-      width: 150,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Created Date',
-      field: 'createdDate',
-      width: 160,
-      filter: 'agDateColumnFilter',
-      filterParams: {
-        filterOptions: ['equals', 'lessThan', 'greaterThan'],
-        suppressAndOrCondition: true,
-        comparator: (filterLocalDateAtMidnight, cellValue) => {
-          // Handle null or undefined cell values
-          if (!cellValue || typeof cellValue !== 'string') return 0;
+  if (shouldReload) {
+    setCookie('reloadTransferList', '', { maxAge: -1 }) 
+    fetchData(pagination.currentPage, pagination.pageSize)
+  }
+}, [])
 
-          // Parse cellValue (assuming DD-MM-YYYY format)
-          const dateParts = cellValue.split('-');
-          if (dateParts.length !== 3) return 0; // Invalid date format
-          const cellDate = new Date(
-            parseInt(dateParts[2], 10), // Year
-            parseInt(dateParts[1], 10) - 1, // Month (0-based)
-            parseInt(dateParts[0], 10) // Day
-          );
 
-          // Validate parsed date
-          if (isNaN(cellDate.getTime())) return 0;
-
-          // Normalize both dates to midnight for exact comparison
-          const normalizedCellDate = new Date(
-            cellDate.getFullYear(),
-            cellDate.getMonth(),
-            cellDate.getDate(),
-            0, 0, 0, 0
-          );
-          const normalizedFilterDate = new Date(
-            filterLocalDateAtMidnight.getFullYear(),
-            filterLocalDateAtMidnight.getMonth(),
-            filterLocalDateAtMidnight.getDate(),
-            0, 0, 0, 0
-          );
-
-          // Compare using timestamps for precise equality
-          if (normalizedCellDate.getTime() < normalizedFilterDate.getTime()) return -1;
-          if (normalizedCellDate.getTime() > normalizedFilterDate.getTime()) return 1;
-          return 0;
-        }
+  const columnDefs = useMemo(
+    () => [
+      {
+        headerName: 'Asset Code',
+        field: 'assetCode',
+        width: 200,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
       },
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Created Time',
-      field: 'createdTime',
-      width: 150,
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    }
-  ], [])
+      {
+        headerName: 'Asset Name',
+        field: 'assetName',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Old Location',
+        field: 'oldLocation',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'New Location',
+        field: 'newLocation',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Remarks',
+        field: 'remarks',
+        width: 250,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        width: 200,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' },
+        cellRenderer: params => (
+          <Chip
+            label={params.data.status || 'Pending'}
+            variant='tonal'
+            color={getStatusColor(params.data.status)}
+            size='small'
+          />
+        )
+      },
+      {
+        headerName: 'Created By',
+        field: 'createdBy',
+        width: 150,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Created Date',
+        field: 'createdDate',
+        width: 150,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Created Time',
+        field: 'createdTime',
+        width: 150,
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      }
+    ],
+    []
+  )
 
   const handleExport = async () => {
     const workbook = new ExcelJS.Workbook()
@@ -538,9 +509,11 @@ const TransferReportListTable = () => {
     })
 
     const buffer = await workbook.xlsx.writeBuffer()
+
     const blob = new Blob([buffer], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     })
+
     saveAs(blob, 'TransferReport.xlsx')
   }
 
@@ -576,16 +549,12 @@ const TransferReportListTable = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <Card className='flex flex-col'>
         <CardHeader title='Transfer Approval' />
         <Divider />
         <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
-          <DebouncedInput
-            value={globalFilter}
-            onChange={handleFilterChange}
-            placeholder='Search Transfer Approval'
-          />
+          <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search Transfer Approval' />
           <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
             Export
           </Button>
@@ -612,18 +581,17 @@ const TransferReportListTable = () => {
               select
               size='small'
               value={pagination.pageSize}
-              onChange={e => {
-                const newSize = parseInt(e.target.value)
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('categoryPageSize', newSize)
-                }
-                setPagination(prev => ({
-                  ...prev,
-                  pageSize: newSize,
-                  currentPage: 1,
-                  totalPages: Math.ceil(prev.totalItems / newSize)
-                }))
-              }}
+             onChange={e => {
+  const newSize = parseInt(e.target.value)
+  setCookie('categoryPageSize', newSize)
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}}
+
             >
               {[10, 15, 20].map(size => (
                 <MenuItem key={size} value={size}>

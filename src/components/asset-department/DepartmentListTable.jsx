@@ -17,6 +17,7 @@ import {
 } from '@mui/material'
 
 
+import { getCookie, setCookie } from 'cookies-next'
 
 import { Trash2 } from 'lucide-react'
 import { ToastContainer, toast } from 'react-toastify'
@@ -81,12 +82,11 @@ const DepartmentListTable = () => {
   })
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = parseInt(localStorage.getItem('departmentPageSize')) || 10
-      setDefaultPageSize(stored)
-      setPagination(prev => ({ ...prev, pageSize: stored }))
-    }
-  }, [])
+  const stored = parseInt(getCookie('departmentPageSize')) || 10
+  setDefaultPageSize(stored)
+  setPagination(prev => ({ ...prev, pageSize: stored }))
+}, [])
+
 
   const fetchData = async (page = 1, pageSize = pagination.pageSize) => {
     try {
@@ -315,17 +315,16 @@ const DepartmentListTable = () => {
   }, [])
 
   const handlePageSizeChange = useCallback(newSize => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('departmentPageSize', newSize)
-    }
+  setCookie('departmentPageSize', newSize)
 
-    setPagination(prev => ({
-      ...prev,
-      pageSize: newSize,
-      currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize)
-    }))
-  }, [])
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}, [])
+
 
   if (loading) {
     return (

@@ -188,35 +188,7 @@ export default function RolePermissionPage() {
     fetchPermission(roleId)
   }, [roleId])
 
-  // const fetchPermission = async roleId => {
-  //   try {
-  //     const response = await axiosInstance.get(`menu/all?role_id=${roleId}`, {
-  //       headers: { pass: 'pass' },
-  //     })
-
-  //     if (response?.data?.data) {
-  //       const raw = response.data.data
-
-  //       const mapItem = item => ({
-  //         menu_id: item._id,
-  //         menu_name: item.menu_name,
-  //         actions: item.actions ?? false,
-  //         children: (item.permission || []).map(mapItem),
-  //       })
-
-  //       const tree = raw
-  //         .filter(item => item.parent_menu === null)
-  //         .map(mapItem)
-
-  //       setTreeData(tree)
-  //     } else {
-  //       toast.error('No permission data found')
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching permissions:', error)
-  //     toast.error('Failed to load permissions')
-  //   }
-  // }
+ 
   const fetchPermission = async roleId => {
   try {
     // Step 1: Get role permissions (menu_perm)

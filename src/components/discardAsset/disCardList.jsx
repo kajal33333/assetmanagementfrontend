@@ -22,6 +22,8 @@ import classnames from 'classnames'
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-material.css'
+import { getCookie, setCookie } from 'cookies-next'
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Trash2 } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
@@ -64,7 +66,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const DiscardListTable = () => {
 
-  const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+  const defaultPageSize = parseInt(getCookie('assetPageSize')) || 10
+
 
   const [rowData, setRowData] = useState([])
   const [filteredData, setFilteredData] = useState([])

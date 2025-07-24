@@ -28,6 +28,8 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
+import { getCookie, setCookie } from 'cookies-next'
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { Trash2 } from 'lucide-react';
 import { toast, ToastContainer } from 'react-toastify';
@@ -85,7 +87,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 };
 
 const TaxListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('taxPageSize')) || 10;
+ const defaultPageSize = parseInt(getCookie('taxPageSize')) || 10;
+
   const { lang: locale } = useParams();
 
   const [data, setData] = useState([]);
@@ -422,14 +425,16 @@ const TaxListTable = () => {
     setPagination(prev => ({ ...prev, currentPage: newPage }));
   }, []);
 
-  const handlePageSizeChange = useCallback(newSize => {
-    setPagination(prev => ({
-      ...prev,
-      pageSize: newSize,
-      currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize),
-    }));
-  }, []);
+ const handlePageSizeChange = useCallback(newSize => {
+  setCookie('taxPageSize', newSize);
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize),
+  }));
+}, []);
+
 
   if (loading) {
     return (

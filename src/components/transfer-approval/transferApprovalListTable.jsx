@@ -346,7 +346,9 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 
 const TransferApprovalListTable = () => {
   const router = useRouter()
-  const defaultPageSize = parseInt(localStorage.getItem('categoryPageSize')) || 10
+  const { lang: locale } = useParams()
+  const defaultPageSize = parseInt(getCookie('categoryPageSize')) || 10
+
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -384,11 +386,17 @@ const TransferApprovalListTable = () => {
             assetCode: item.asset?.map(asset => asset.asset_code).join(', ') || 'None',
             assetName: item.asset?.map(asset => asset.asset_name).join(', ') || 'None',
             oldLocation: item.asset?.map(asset => asset.location?.location).join(', ') || 'None',
+            // oldAllotedTo: item.asset?.map(a => a.alloted_to?.user_name).join(', ') || 'None',
+            // newAllotedTo: item.new_allocated?.user_name || 'None',
+            oldAllotedTo: item.asset?.map(a => a.alloted_to?.user_name || 'None').join(', '),
+  newAllotedTo: item.new_allocated?.user_name || 'None',
             newLocation: item.new_location?.location || 'None',
             remarks: item.remark || item.transfer_remark || 'None',
             status: item.transfer_status?.status?.toLowerCase() || 'pending',
-            createdDate: formatDate(item.created_date),
-            createdTime: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+           createdDate: formatDate(item.created_date),
+            createdTime: created.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            approvedBy: item.approved_by?.user_name || '—',
+            approvedDate: approved ? approved.toLocaleDateString() : '—'
           }
         })
 
@@ -423,65 +431,121 @@ const TransferApprovalListTable = () => {
   }, [pagination.currentPage, pagination.pageSize])
 
   useEffect(() => {
-    const shouldReload = localStorage.getItem('reloadTransferList')
+    const shouldReload = getCookie('reloadTransferList')
+
     if (shouldReload) {
-      localStorage.removeItem('reloadTransferList')
+     setCookie('reloadTransferList', '', { maxAge: 0 })
+
       fetchData(pagination.currentPage, pagination.pageSize)
     }
   }, [])
 
-  const columnDefs = useMemo(() => [
-    {
-      headerName: 'Asset Code',
-      field: 'assetCode',
-      width: 200,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Asset Name',
-      field: 'assetName',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Old Location',
-      field: 'oldLocation',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'New Location',
-      field: 'newLocation',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Remarks',
-      field: 'remarks',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 250,
-      filter: 'agTextColumnFilter',
-      cellRenderer: params => (
-        <Chip
-          label={params.data.status || 'Pending'}
-          variant='tonal'
-          color={getStatusColor(params.data.status)}
-          size='small'
-        />
-      ),
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
+  const columnDefs = useMemo(
+    () => [
+      {
+        headerName: 'Asset Code',
+        field: 'assetCode',
+        width: 200,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Asset Name',
+        field: 'assetName',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Old Location',
+        field: 'oldLocation',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'New Location',
+        field: 'newLocation',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Old Alloted To',
+        field: 'oldAllotedTo',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000'
+        }
+      },
+{
+  headerName: 'New Alloted To',
+  field: 'newAllotedTo',
+  width: 250,
+  filter: 'agTextColumnFilter',
+  cellStyle: {
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 10px',
+    fontSize: '0.875rem',
+    color: '#000000'
+  }
+},
+
+      {
+        headerName: ' Transfer Remarks',
+        field: 'remarks',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Status',
+        field: 'status',
+        width: 250,
+        filter: 'agTextColumnFilter',
+        cellRenderer: params => (
+          <Chip
+            label={params.data.status || 'Pending'}
+            variant='tonal'
+            color={getStatusColor(params.data.status)}
+            size='small'
+          />
+        ),
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+      {
+        headerName: 'Approved / Rejected By',
+        field: 'approvedBy',
+        width: 200,
+        cellStyle: {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000'
+        }
+      },
+
+      {
+        headerName: 'Updated Date',
+        field: 'approvedDate',
+        width: 160,
+        cellStyle: {
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 10px',
+          fontSize: '0.875rem',
+          color: '#000000'
+        }
+      },
+
+      {
       headerName: 'Created Date',
       field: 'createdDate',
       width: 160,
@@ -492,7 +556,7 @@ const TransferApprovalListTable = () => {
         comparator: (filterLocalDateAtMidnight, cellValue) => {
           // Handle null or undefined cell values
           if (!cellValue || typeof cellValue !== 'string') return 0;
-
+ 
           // Parse cellValue (assuming DD-MM-YYYY format)
           const dateParts = cellValue.split('-');
           if (dateParts.length !== 3) return 0; // Invalid date format
@@ -501,10 +565,10 @@ const TransferApprovalListTable = () => {
             parseInt(dateParts[1], 10) - 1, // Month (0-based)
             parseInt(dateParts[0], 10) // Day
           );
-
+ 
           // Validate parsed date
           if (isNaN(cellDate.getTime())) return 0;
-
+ 
           // Normalize both dates to midnight for exact comparison
           const normalizedCellDate = new Date(
             cellDate.getFullYear(),
@@ -518,7 +582,7 @@ const TransferApprovalListTable = () => {
             filterLocalDateAtMidnight.getDate(),
             0, 0, 0, 0
           );
-
+ 
           // Compare using timestamps for precise equality
           if (normalizedCellDate.getTime() < normalizedFilterDate.getTime()) return -1;
           if (normalizedCellDate.getTime() > normalizedFilterDate.getTime()) return 1;
@@ -527,33 +591,37 @@ const TransferApprovalListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    {
-      headerName: 'Created Time',
-      field: 'createdTime',
-      width: 140,
-      filter: 'agTextColumnFilter',
-      cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
-    },
-    {
-      headerName: 'Actions',
-      field: 'actions',
-      width: 210,
-      sortable: false,
-      filter: false,
-      cellRenderer: params => (
-        <div className='flex items-center gap-1 h-full'>
-          <IconButton
-            size='small'
-            onClick={() => {
-              router.push(`/asset-managements/view-transferapproval/${params.data.id}`)
-            }}
-          >
-            <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
-          </IconButton>
-        </div>
-      )
-    }
-  ], [])
+
+      {
+        headerName: 'Created Time',
+        field: 'createdTime',
+        width: 140,
+        filter: 'agTextColumnFilter',
+        cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
+      },
+
+      {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 210,
+        sortable: false,
+        filter: false,
+        cellRenderer: params => (
+          <div className='flex items-center gap-1 h-full'>
+            <IconButton
+              size='small'
+              onClick={() => {
+                router.push(`/${locale}/asset-managements/view-transferapproval/${params.data.id}`)
+              }}
+            >
+              <i className='ri-eye-line text-lg text-yellow-500 hover:text-yellow-600' />
+            </IconButton>
+          </div>
+        )
+      }
+    ],
+    []
+  )
 
   const handlePageChange = (event, newPage) => {
     setPagination(prev => ({ ...prev, currentPage: newPage }))
@@ -566,6 +634,8 @@ const TransferApprovalListTable = () => {
         item =>
           item.assetName?.toLowerCase().includes(value.toLowerCase()) ||
           item.oldLocation?.toLowerCase().includes(value.toLowerCase()) ||
+          item.oldAllotedTo?.toLowerCase().includes(value.toLowerCase()) ||
+           item.newAllotedTo?.toLowerCase().includes(value.toLowerCase()) ||
           item.newLocation?.toLowerCase().includes(value.toLowerCase()) ||
           item.remarks?.toLowerCase().includes(value.toLowerCase()) ||
           item.createdDate?.toLowerCase().includes(value.toLowerCase()) ||
@@ -618,7 +688,8 @@ const TransferApprovalListTable = () => {
               value={pagination.pageSize}
               onChange={e => {
                 const newSize = parseInt(e.target.value)
-                localStorage.setItem('categoryPageSize', newSize)
+
+                setCookie('categoryPageSize', newSize)
                 setPagination(prev => ({
                   ...prev,
                   pageSize: newSize,

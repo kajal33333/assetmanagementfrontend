@@ -38,6 +38,7 @@ const TransferAsset = () => {
   const [assetsData, setAssetsData] = useState([])
   const [statusOptions, setStatusOptions] = useState([])
   const [locationOptions, setLocationOptions] = useState([])
+  const [userOptions, setUserOptions] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
@@ -45,7 +46,8 @@ const TransferAsset = () => {
     newLocation: '',
     transferStatus: '',
     remarks: '',
-    file: null
+    file: null,
+    transferAllotedTo: ''
   })
 
   useEffect(() => {
@@ -63,7 +65,6 @@ const TransferAsset = () => {
           toast.error('Failed to fetch status options.')
         }
       } catch (err) {
-        console.error('Error fetching status options:', err)
         toast.error(err.message || 'Error loading status options.')
       }
     }
@@ -82,15 +83,34 @@ const TransferAsset = () => {
           toast.error('Failed to fetch location options.')
         }
       } catch (err) {
-        console.error('Error fetching location options:', err)
         toast.error(err.message || 'Error loading location options.')
+      }
+    }
+
+    const fetchUserOptions = async () => {
+      try {
+        const response = await axiosInstance.get('/user/all')
+        if (response.data?.status === 200 && Array.isArray(response.data.data)) {
+          setUserOptions(
+            response.data.data.map(user => ({
+              id: user._id,
+              name: user.user_name
+            }))
+          )
+        } else {
+          toast.error('Failed to fetch user options.')
+        }
+      } catch (err) {
+        toast.error(err.message || 'Error loading user options.')
       }
     }
 
     fetchStatusOptions()
     fetchLocationOptions()
+    fetchUserOptions()
   }, [])
-const baseStyle = {
+
+  const baseStyle = {
     display: 'flex',
     alignItems: 'center',
     padding: '0 10px',
@@ -131,37 +151,23 @@ const baseStyle = {
         filter: false,
         sortable: false
       },
-      {
-        headerName: 'Asset Code',
-        field: 'assetcode',
-        sortable: true,
-        filter: 'agTextColumnFilter',
-          cellStyle: baseStyle
-      },
-      {
-        headerName: 'Asset Name',
-        field: 'assetname',
-        filter: 'agTextColumnFilter',
-          cellStyle: baseStyle
-      },
+      { headerName: 'Asset Code', field: 'assetcode', cellStyle: baseStyle },
+      { headerName: 'Asset Name', field: 'assetname', cellStyle: baseStyle },
       {
         headerName: 'Location',
         field: 'location',
         valueGetter: params => params.data.location || 'N/A',
-        filter: 'agTextColumnFilter',
-         cellStyle: baseStyle
+        cellStyle: baseStyle
       },
       {
         headerName: 'Category',
         field: 'category',
         valueGetter: params => params.data.category || 'N/A',
-        filter: 'agTextColumnFilter',
-          cellStyle: baseStyle
+        cellStyle: baseStyle
       },
       {
         headerName: 'Status',
         field: 'status',
-         cellStyle: baseStyle,
         cellRenderer: params => (
           <Chip
             label={params.value || 'N/A'}
@@ -170,29 +176,25 @@ const baseStyle = {
             size='small'
           />
         ),
-        filter: 'agTextColumnFilter',
-        width: 234
+        cellStyle: baseStyle
       },
       {
         headerName: 'Brand',
         field: 'brand',
         valueGetter: params => params.data.brand || 'N/A',
-        filter: 'agTextColumnFilter',
-          cellStyle: baseStyle
+        cellStyle: baseStyle
       },
       {
         headerName: 'Model',
         field: 'model',
         valueGetter: params => params.data.model || 'N/A',
-        filter: 'agTextColumnFilter',
-          cellStyle: baseStyle
+        cellStyle: baseStyle
       },
       {
         headerName: 'Created Date',
         field: 'CreatedDate',
         valueGetter: params => params.data.CreatedDate || 'N/A',
-        filter: 'agTextColumnFilter',
-         cellStyle: baseStyle
+        cellStyle: baseStyle
       }
     ],
     []
@@ -223,15 +225,12 @@ const baseStyle = {
               modelId: assetData.model?._id || null,
               CreatedDate: new Date(assetData.created_date).toLocaleDateString()
             }))
-            if (assets.length === 0) {
-              throw new Error('No valid assets found for the provided IDs')
-            }
+            if (assets.length === 0) throw new Error('No valid assets found')
             setAssetsData(assets)
           } else {
             throw new Error(response.data?.message || 'Failed to fetch assets')
           }
         } catch (err) {
-          console.error('Error fetching assets:', err)
           setError(err.message || 'Error loading asset data')
           setAssetsData([])
         } finally {
@@ -256,7 +255,8 @@ const baseStyle = {
       const formPayload = new FormData()
       formPayload.append('new_location', formData.newLocation)
       formPayload.append('transfer_status', formData.transferStatus)
-      formPayload.append('approval_remark', formData.remarks)
+      formPayload.append('transfer_remark', formData.remarks)
+      formPayload.append('new_allocated', formData.transferAllotedTo)
       if (formData.file) formPayload.append('file', formData.file)
       assetIds.forEach(id => formPayload.append('asset[]', id))
 
@@ -319,7 +319,7 @@ const baseStyle = {
         <Typography variant='body2' fontWeight={600} mb={3}>
           Selected Assets
         </Typography>
-        <div className=''>
+        <div className='px-6'>
           <AgGridWrapper rowData={assetsData} columnDefs={columnDefs} />
         </div>
       </CardContent>
@@ -364,6 +364,24 @@ const baseStyle = {
                 </Select>
               </FormControl>
             </Grid>
+
+            <Grid item xs={12} sm={4}>
+              <FormControl fullWidth required>
+                <InputLabel>Transfer Alloted To</InputLabel>
+                <Select
+                  label='Transfer Alloted To'
+                  value={formData.transferAllotedTo}
+                  onChange={e => setFormData({ ...formData, transferAllotedTo: e.target.value })}
+                >
+                  {userOptions.map(user => (
+                    <MenuItem key={user.id} value={user.id}>
+                      {user.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+
             <Grid item xs={12} sm={4}>
               <TextField
                 fullWidth

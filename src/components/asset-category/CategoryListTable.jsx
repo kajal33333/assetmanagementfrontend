@@ -19,6 +19,7 @@ import {
   MenuItem
 } from '@mui/material'
 import { Trash2 } from 'lucide-react'
+import { getCookie, setCookie } from 'cookies-next'
 
 import { toast, ToastContainer } from 'react-toastify'
 
@@ -60,12 +61,10 @@ const CategoryListTable = () => {
   const [defaultPageSize, setDefaultPageSize] = useState(10)
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem('categoryPageSize')) || 10
+  const storedPageSize = parseInt(getCookie('categoryPageSize')) || 10
+  setDefaultPageSize(storedPageSize)
+}, [])
 
-      setDefaultPageSize(storedPageSize)
-    }
-  }, [])
 
   const [data, setData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -366,20 +365,19 @@ const CategoryListTable = () => {
               select
               size='small'
               value={pagination.pageSize}
-              onChange={e => {
-                const newSize = parseInt(e.target.value)
+             onChange={e => {
+  const newSize = parseInt(e.target.value)
 
-                if (typeof window !== 'undefined') {
-                  localStorage.setItem('categoryPageSize', newSize)
-                }
+  setCookie('categoryPageSize', newSize)
 
-                setPagination(prev => ({
-                  ...prev,
-                  pageSize: newSize,
-                  currentPage: 1,
-                  totalPages: Math.ceil(prev.totalItems / newSize)
-                }))
-              }}
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}}
+
             >
               {[10, 15, 20].map(size => (
                 <MenuItem key={size} value={size}>

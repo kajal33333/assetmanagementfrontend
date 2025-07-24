@@ -804,6 +804,9 @@ import classnames from 'classnames'
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-material.css'
+import { getCookie, setCookie } from 'cookies-next'
+
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { Box, Trash2 } from 'lucide-react'
 import axiosInstance from '@/utils/axiosinstance'
@@ -842,7 +845,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AssetListTable = () => {
-  const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+ const defaultPageSize = parseInt(getCookie('conditionPageSize') || '10');
+
 
   const [rowData, setRowData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -870,6 +874,10 @@ const AssetListTable = () => {
   const { lang: locale } = useParams()
   const gridRef = useRef(null)
   const fileInputRef = useRef(null)
+
+  // Get user data from cookie
+  const userData = typeof window !== 'undefined' ? JSON.parse(getCookie('userData') || '{}') : {}
+  const userId = userData?.id || null
 
   const fetchAssets = async (page = 1, pageSize = pagination.pageSize) => {
     try {
@@ -1028,7 +1036,7 @@ const AssetListTable = () => {
 
   useEffect(() => {
     fetchAssets(pagination.currentPage, pagination.pageSize)
-  }, [pagination.currentPage, pagination.pageSize, filters])
+  }, [pagination.currentPage, pagination.pageSize, filters, userId])
 
   const onSelectionChanged = useCallback(() => {
     const selectedNodes = gridRef.current?.api?.getSelectedNodes() || []
@@ -1488,17 +1496,17 @@ const AssetListTable = () => {
                 size='small'
                 value={pagination.pageSize}
                 onChange={e => {
-                  const newSize = parseInt(e.target.value)
-                  if (typeof window !== 'undefined') {
-                    localStorage.setItem('assetPageSize', newSize)
-                  }
-                  setPagination(prev => ({
-                    ...prev,
-                    pageSize: newSize,
-                    currentPage: 1,
-                    totalPages: Math.ceil(prev.totalItems / newSize)
-                  }))
-                }}
+  const newSize = parseInt(e.target.value)
+  setCookie('assetPageSize', newSize)
+
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}}
+
               >
                 {[10, 15, 20].map(size => (
                   <MenuItem key={size} value={size}>
@@ -1634,4 +1642,3 @@ const AssetListTable = () => {
 }
 
 export default AssetListTable
-

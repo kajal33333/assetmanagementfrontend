@@ -89,36 +89,39 @@ const PaginationComponent = ({
   onPageChange,
   onPageSizeChange,
   pageSizeOptions = [10, 15, 20],
-  storageKey = 'pageSize',
+  storageKey = 'pageSize'
 }) => {
-  const [rowsPerPage, setRowsPerPage] = useState(pageSize);
+  const [rowsPerPage, setRowsPerPage] = useState(pageSize)
 
-  // Safely read from localStorage only on client side
+  
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedPageSize = parseInt(localStorage.getItem(storageKey));
-      if (storedPageSize && storedPageSize !== pageSize) {
-        setRowsPerPage(storedPageSize);
-        onPageSizeChange(storedPageSize);
-      }
+    const storedPageSize = parseInt(getCookie(storageKey))
+    if (storedPageSize && storedPageSize !== pageSize) {
+      setRowsPerPage(storedPageSize)
+      onPageSizeChange(storedPageSize)
     }
-  }, []);
+  }, [])
 
   const handlePageSizeChange = (event) => {
-    const newSize = parseInt(event.target.value);
-    setRowsPerPage(newSize);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(storageKey, newSize);
-    }
-    onPageSizeChange(newSize);
-  };
+    const newSize = parseInt(event.target.value)
+    setRowsPerPage(newSize)
+    setCookie(storageKey, newSize)
+    onPageSizeChange(newSize)
+  }
 
   return (
     <Box
-     className='flex justify-between items-center px-6 py-4 flex-wrap gap-4'
+      sx={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: '16px 24px',
+        flexWrap: 'wrap',
+        gap: '16px'
+      }}
     >
-      <Box className='flex items-center gap-2'>
-        <span className='text-sm font-medium'>Rows per page:</span>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <span style={{ fontSize: '14px', fontWeight: 'medium' }}>Rows per page:</span>
         <TextField
           select
           size="small"

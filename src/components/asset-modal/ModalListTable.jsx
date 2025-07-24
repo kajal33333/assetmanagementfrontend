@@ -29,6 +29,8 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
+import { getCookie, setCookie } from 'cookies-next'
+
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
 import { Trash2 } from 'lucide-react';
 import { toast, ToastContainer } from 'react-toastify';
@@ -79,7 +81,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 };
 
 const ModalListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('modelPageSize')) || 10;
+ const defaultPageSize = parseInt(getCookie('modelPageSize')) || 10;
+
   const { lang: locale } = useParams();
 
   const [data, setData] = useState([]);

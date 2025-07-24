@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // 'use client'
 
 // // React Imports
@@ -228,6 +229,8 @@
 
 // export default Login
 
+=======
+>>>>>>> kajalBranch
 
 
 'use client'
@@ -281,8 +284,13 @@ const Login = ({ mode }) => {
   const [isLoading, setIsLoading] = useState(false)
 
   const router = useRouter()
+<<<<<<< HEAD
   const { lang: locale } = useParams()
   // const locale = params?.lang || 'en'
+=======
+
+  const {lang: locale} = useParams()
+>>>>>>> kajalBranch
   const { settings } = useSettings()
 
   const {
@@ -352,7 +360,15 @@ const Login = ({ mode }) => {
         })
 
        toast.success(response?.data?.message || 'Login successful!')
+<<<<<<< HEAD
         router.push(`/${locale}/dashboards/crm`)
+=======
+
+      //  router.push(`/${locale}/dashboards/crm`)
+      router.push(getLocalizedUrl('/dashboards/crm', locale))
+
+
+>>>>>>> kajalBranch
       } else {
         toast.error(response?.data?.message || 'Login failed. Please try again.')
       }

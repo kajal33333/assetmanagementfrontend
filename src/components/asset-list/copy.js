@@ -29,6 +29,10 @@ import AssetFilter from './AssetFilter'
 import tableStyles from '@core/styles/table.module.css'
 import AgGridWrapper from '../agGrid/AgGridWrapper'
 import { toast } from 'react-toastify'
+<<<<<<< HEAD
+=======
+import { getCookie, setCookie } from 'cookies-next'
+>>>>>>> kajalBranch
 
 ModuleRegistry.registerModules([AllCommunityModule])
 
@@ -51,7 +55,14 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const AssetListTable = () => {
+<<<<<<< HEAD
   const defaultPageSize = typeof window !== 'undefined' ? parseInt(localStorage.getItem('assetPageSize')) || 10 : 10
+=======
+ const defaultPageSize =
+  typeof window !== 'undefined'
+    ? parseInt(getCookie('assetPageSize')) || 10
+    : 10
+>>>>>>> kajalBranch
 
   const [rowData, setRowData] = useState([])
   const [filteredData, setFilteredData] = useState([])
@@ -579,6 +590,7 @@ const AssetListTable = () => {
                 select
                 size='small'
                 value={pagination.pageSize}
+<<<<<<< HEAD
                 onChange={e => {
                   const newSize = parseInt(e.target.value)
                   if (typeof window !== 'undefined') {
@@ -591,6 +603,18 @@ const AssetListTable = () => {
                     totalPages: Math.ceil(prev.totalItems / newSize)
                   }))
                 }}
+=======
+               onChange={e => {
+  const newSize = parseInt(e.target.value)
+  setCookie('assetPageSize', newSize)
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}}
+>>>>>>> kajalBranch
               >
                 {[10, 15, 20].map(size => (
                   <MenuItem key={size} value={size}>

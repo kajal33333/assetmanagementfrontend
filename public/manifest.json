@@ -1,0 +1,20 @@
+{
+  "name": "My PWA App",
+  "short_name": "PWA App",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "description": "A sample PWA built with Next.js",
+  "icons": [
+    {
+      "src": "/icon/icon-144x144.png",
+      "type": "image/png",
+       "sizes": "144x144"
+    },
+    {
+      "src": "/icon/icon-144.png",
+      "type": "image/png",
+      "sizes": "144x144"
+    }
+  ]
+}

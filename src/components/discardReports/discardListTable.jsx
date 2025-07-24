@@ -1,3 +1,9 @@
+<<<<<<< HEAD
+=======
+
+
+
+>>>>>>> kajalBranch
 'use client'
 
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
@@ -16,6 +22,8 @@ import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import { ToastContainer, toast } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import axiosInstance from '@/utils/axiosinstance'
+import { getCookie, setCookie } from 'cookies-next'
+
 import PaginationComponent from '../pagination/pagination'
 import ExcelJS from 'exceljs'
 import { saveAs } from 'file-saver'
@@ -46,7 +54,8 @@ const DebouncedInput = ({ value: initialValue, onChange, debounce = 500, ...prop
 }
 
 const DiscardListTable = () => {
-  const defaultPageSize = parseInt(localStorage.getItem('discardAssetPageSize')) || 10
+ const defaultPageSize = parseInt(getCookie('discardAssetPageSize')) || 10
+
   const gridRef = useRef(null)
 
   const [data, setData] = useState([])
@@ -111,9 +120,9 @@ const DiscardListTable = () => {
   }, [pagination.currentPage, pagination.pageSize])
 
   const columnDefs = useMemo(() => [
-    { 
-      headerName: 'Asset Code', 
-      field: 'assetCode', 
+    {
+      headerName: 'Asset Code',
+      field: 'assetCode',
       width: 150,
       filter: 'agTextColumnFilter',
       filterParams: {
@@ -122,9 +131,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Asset Name', 
-      field: 'assetName', 
+    {
+      headerName: 'Asset Name',
+      field: 'assetName',
       width: 150,
       filter: 'agTextColumnFilter',
       filterParams: {
@@ -133,9 +142,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Purchase Value', 
-      field: 'purchaseValue', 
+    {
+      headerName: 'Purchase Value',
+      field: 'purchaseValue',
       width: 150,
       filter: 'agNumberColumnFilter',
       filterParams: {
@@ -144,9 +153,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Sold Value', 
-      field: 'soldValue', 
+    {
+      headerName: 'Sold Value',
+      field: 'soldValue',
       width: 150,
       filter: 'agNumberColumnFilter',
       filterParams: {
@@ -155,9 +164,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Price Difference', 
-      field: 'difference', 
+    {
+      headerName: 'Price Difference',
+      field: 'difference',
       width: 150,
       filter: 'agNumberColumnFilter',
       filterParams: {
@@ -166,9 +175,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Location', 
-      field: 'location', 
+    {
+      headerName: 'Location',
+      field: 'location',
       width: 150,
       filter: 'agTextColumnFilter',
       filterParams: {
@@ -177,9 +186,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Vendor Name', 
-      field: 'vendorName', 
+    {
+      headerName: 'Vendor Name',
+      field: 'vendorName',
       width: 180,
       filter: 'agTextColumnFilter',
       filterParams: {
@@ -188,9 +197,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Reason', 
-      field: 'reason', 
+    {
+      headerName: 'Reason',
+      field: 'reason',
       width: 180,
       filter: 'agTextColumnFilter',
       filterParams: {
@@ -300,9 +309,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Created Time', 
-      field: 'createdTime', 
+    {
+      headerName: 'Created Time',
+      field: 'createdTime',
       width: 150,
       filter: 'agTextColumnFilter',
       filterParams: {
@@ -316,7 +325,7 @@ const DiscardListTable = () => {
           };
           const valueMinutes = parseTime(value);
           const filterMinutes = parseTime(filterText);
-          if (filterOption === 'equals') return valueMinutes == filterMinutes ? 0 : -1;
+          if (filterOption === 'equals') return valueMinutes === filterMinutes ? 0 : -1;
           if (filterOption === 'lessThan') return valueMinutes < filterMinutes ? 0 : -1;
           if (filterOption === 'greaterThan') return valueMinutes > filterMinutes ? 0 : -1;
           return 0;
@@ -324,9 +333,9 @@ const DiscardListTable = () => {
       },
       cellStyle: { display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: '0.875rem', color: '#000000' }
     },
-    { 
-      headerName: 'Created By', 
-      field: 'createdBy', 
+    {
+      headerName: 'Created By',
+      field: 'createdBy',
       width: 150,
       filter: 'agTextColumnFilter',
       filterParams: {
@@ -386,14 +395,15 @@ const DiscardListTable = () => {
   }, [])
 
   const handlePageSizeChange = useCallback(newSize => {
-    localStorage.setItem('discardAssetPageSize', newSize.toString())
-    setPagination(prev => ({
-      ...prev,
-      pageSize: newSize,
-      currentPage: 1,
-      totalPages: Math.ceil(prev.totalItems / newSize)
-    }))
-  }, [])
+  setCookie('discardAssetPageSize', newSize.toString())
+  setPagination(prev => ({
+    ...prev,
+    pageSize: newSize,
+    currentPage: 1,
+    totalPages: Math.ceil(prev.totalItems / newSize)
+  }))
+}, [])
+
 
   if (loading) {
     return (
@@ -409,15 +419,13 @@ const DiscardListTable = () => {
       <Card>
         <CardHeader title='Discarded Assets' />
         <Divider />
-        <div className='flex justify-between flex-col sm:flex-row p-5 gap-y-4'>
+        <div className='p-5 flex justify-between items-center flex-wrap gap-4'>
           <DebouncedInput value={globalFilter} onChange={handleFilterChange} placeholder='Search...' />
-          <Button variant='outlined' 
-          className='max-sm:is-full'
-          startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
+          <Button variant='outlined' startIcon={<i className='ri-upload-2-line' />} onClick={handleExport}>
             Export
           </Button>
         </div>
-        <div className='px-6 ag-theme-alpine' style={{ width: '100%',  }}>
+        <div className='px-6 ag-theme-alpine' style={{ width: '100%', height: 500 }}>
           <AgGridReact
             ref={gridRef}
             rowData={filteredData}
