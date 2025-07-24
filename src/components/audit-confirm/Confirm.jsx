@@ -108,25 +108,7 @@ const Confirm = () => {
     }
   }, [searchParams])
 
-  // Fetch conditions for dropdown
-  // useEffect(() => {
-  //   const fetchConditions = async () => {
-  //     try {
-  //       const response = await axiosInstance.get('/condition/all')
-  //       if (response.data?.status === 200) {
-  //         setConditions(response.data.data || [])
-  //       } else {
-  //         toast.error(response.data?.message || 'Failed to fetch conditions.')
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching conditions:', error)
-  //       toast.error(error.response?.data?.message || 'Failed to fetch conditions.')
-  //     }
-  //   }
-
-  //   fetchConditions()
-  // }, [])
-
+  
   useEffect(() => {
   const fetchConditions = async () => {
     try {
